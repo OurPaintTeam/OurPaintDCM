@@ -57,8 +57,8 @@ std::vector<VAR> makeLineCircleVars(OurPaintDCM::Figures::Point2D* l1,
 namespace OurPaintDCM::System {
 
 RequirementSystem::RequirementSystem(Figures::GeometryStorage* storage,
-    std::optional<std::vector<Utils::ID>> figureScope)
-    : _storage(storage), _figureScope(std::move(figureScope)) {
+    std::optional<std::vector<Utils::ID>> figureScope, GeometryPolicy geometryPolicy)
+    : _storage(storage), _figureScope(std::move(figureScope)), _geometryPolicy(geometryPolicy) {
     rebuildFunctionsAndAliases();
 }
 
@@ -645,8 +645,10 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
             {a->ptrX(),a->ptrY(),b->ptrX(),b->ptrY(),c->ptrX(),c->ptrY()}));
         getFunctions().back()->setFigureIds({ref.id});
     }
-    applyDirectAssignments();
-    synchronizeCoincidentPoints();
+    if (_geometryPolicy == GeometryPolicy::APPLY_ASSIGNMENTS) {
+        applyDirectAssignments();
+        synchronizeCoincidentPoints();
+    }
 }
 
 const RequirementSystem::RequirementEntry* RequirementSystem::getRequirement(Utils::ID reqId) const noexcept {
