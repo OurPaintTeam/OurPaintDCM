@@ -3,6 +3,7 @@
 
 #include "GeometryStorage.h"
 #include "RequirementSystem.h"
+#include "ConstraintDiagnosis.h"
 #include "RequirementDescriptor.h"
 #include "FigureDescriptor.h"
 #include "Graph.h"
@@ -323,6 +324,14 @@ public:
      */
     std::vector<std::vector<Utils::ID>> getAllComponents() const;
 
+    /** Analyze one active component or all components, independently of the solve mode.
+     * Uses original component coordinates and cached bindings without assigning geometry.
+     * @throws std::out_of_range if an explicitly requested component no longer exists.
+     */
+    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
+        std::optional<ComponentID> componentId = std::nullopt,
+        const System::ConstraintDiagnosticOptions& options = {}) const;
+
     /**
      * @brief Read-only access to GeometryStorage (preferred, safe path).
      * @return Const reference; geometry cannot be modified through this accessor.
@@ -445,6 +454,8 @@ private:
     std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
+    ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
+        const System::ConstraintDiagnosticOptions& options) const;
 
     FixedGeometry collectFixedGeometry() const;
     bool pointGroupHasFixConstraint(

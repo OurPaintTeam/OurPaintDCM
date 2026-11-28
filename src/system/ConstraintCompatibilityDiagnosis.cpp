@@ -5,15 +5,17 @@
 #include <stdexcept>
 
 namespace OurPaintDCM::System {
-namespace {
 
-void validateOptions(const ConstraintDiagnosticOptions& options) {
-    for (double value : {options.relativeCoefficientTolerance, options.absoluteResidualTolerance,
-                         options.relativeResidualTolerance})
+void ConstraintDiagnosticOptions::validate() const {
+    for (double value : {relativeCoefficientTolerance, absoluteResidualTolerance, relativeResidualTolerance})
         if (!std::isfinite(value) || value < 0) throw std::invalid_argument("Diagnostic tolerances must be finite and non-negative");
-    if (options.relativeCoefficientTolerance >= 1 || options.relativeResidualTolerance >= 1)
+    if (relativeCoefficientTolerance >= 1 || relativeResidualTolerance >= 1)
         throw std::invalid_argument("Relative diagnostic tolerances must be less than one");
+    if (!std::isfinite(relativeRankTolerance) || relativeRankTolerance <= 0 || relativeRankTolerance >= 1)
+        throw std::invalid_argument("Rank tolerance must be finite and between zero and one");
 }
+
+namespace {
 
 bool representable(long double value) {
     const double converted = static_cast<double>(value);
@@ -151,7 +153,7 @@ public:
 
 ConstraintCompatibilityDiagnosis diagnoseConstraintCompatibility(
     const ConstraintLinearization& input, const ConstraintDiagnosticOptions& options) {
-    validateOptions(options);
+    options.validate();
     auto analysis = Detail::analyzeConstraintRank(input, options.relativeRankTolerance);
     ConstraintCompatibilityDiagnosis result;
     result.basis = analysis.diagnosis;

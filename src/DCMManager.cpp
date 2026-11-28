@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 
 namespace {
@@ -1317,6 +1318,43 @@ std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
             result.emplace_back(comp.begin(), comp.end());
         }
     }
+    return result;
+}
+
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
+    std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
+    options.validate();
+    std::vector<ComponentConstraintDiagnosis> result;
+    result.reserve(componentId ? 1 : _activeComponentCount);
+    if (componentId) {
+        if (*componentId >= _components.size() || _components[*componentId].empty())
+            throw std::out_of_range("Diagnostic component does not exist");
+        result.push_back(diagnoseComponent(*componentId, options));
+        return result;
+    }
+    for (ComponentID id = 0; id < _components.size(); ++id)
+        if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options));
+    return result;
+}
+
+ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID componentId,
+    const System::ConstraintDiagnosticOptions& options) const {
+    prepareComponentBindings(componentId, System::GeometryPolicy::PRESERVE);
+    const auto& component = _solveCache->components.at(componentId);
+    auto input = component.system->linearizeConstraints();
+    ComponentConstraintDiagnosis result{componentId};
+    result.compatibility = System::diagnoseConstraintCompatibility(input, options);
+    result.equations = std::move(input.equations);
+    if (component.decomposition) result.blocks = component.decomposition->blocks;
+    else {
+        result.blocks.push_back({getFiguresInComponent(componentId), getRequirementsInComponent(componentId), {}});
+        auto& block = result.blocks.back();
+        std::ranges::sort(block.figures);
+        std::ranges::sort(block.requirements);
+        block.functionIndices.resize(result.equations.size());
+        std::iota(block.functionIndices.begin(), block.functionIndices.end(), 0);
+    }
+    result.locations = System::locateConstraintGroups(result.equations, result.compatibility, result.blocks);
     return result;
 }
 

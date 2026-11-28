@@ -11,6 +11,7 @@ struct ConstraintDiagnosticOptions {
     double relativeCoefficientTolerance = 1e-10;
     double absoluteResidualTolerance = 1e-6; // Per equation, before applying its binding weight.
     double relativeResidualTolerance = 1e-8;
+    void validate() const;
 };
 
 enum class LinearizedCompatibility { COMPATIBLE, POTENTIAL_CONFLICT, NUMERICALLY_UNDEFINED };
