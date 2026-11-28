@@ -439,10 +439,12 @@ private:
     std::size_t _activeComponentCount = 0;
     Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
     Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
-    std::unique_ptr<SolveCache> _solveCache;
+    mutable std::unique_ptr<SolveCache> _solveCache;
     std::unordered_set<Utils::ID> _pendingEditedFigures;
 
-    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId) const;
+    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
+        System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
+    void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
 
     FixedGeometry collectFixedGeometry() const;
     bool pointGroupHasFixConstraint(

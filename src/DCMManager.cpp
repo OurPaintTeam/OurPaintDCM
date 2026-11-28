@@ -1550,22 +1550,8 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     std::sort(cacheKey.lockedVars.begin(), cacheKey.lockedVars.end());
 
     const auto componentData = [&](ComponentID id) -> SolveCache::Component& {
-        auto found = _solveCache->components.find(id);
-        if (found != _solveCache->components.end() && !found->second.needsRebuild) return found->second;
-        SolveCache::Component component;
-        component.system = buildSubsystem(id);
-        System::ArticulationDecomposition topology;
-        if (found != _solveCache->components.end() && found->second.decomposition) {
-            auto previous = std::move(*found->second.decomposition);
-            found->second.decomposition.reset();
-            topology.articulationPoints = std::move(previous.articulationPoints);
-            for (auto& block : previous.blocks) topology.blocks.push_back(std::move(block.figures));
-        } else {
-            topology = System::decomposeByArticulationPoints(component.system->buildDependencyGraph());
-        }
-        component.decomposition = System::buildConstraintDecomposition(*component.system,
-            std::move(topology));
-        return _solveCache->components.insert_or_assign(id, std::move(component)).first->second;
+        prepareComponentBindings(id, System::GeometryPolicy::APPLY_ASSIGNMENTS);
+        return _solveCache->components.at(id);
     };
 
     auto entryIt = _solveCache->entries.find(cacheKey);
@@ -1737,9 +1723,29 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     return finishSolve();
 }
 
-std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentID componentId) const {
+void DCMManager::prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const {
+    if (!_solveCache) _solveCache = std::make_unique<SolveCache>();
+    auto found = _solveCache->components.find(componentId);
+    if (found != _solveCache->components.end() && !found->second.needsRebuild) return;
+    SolveCache::Component component;
+    component.system = buildSubsystem(componentId, geometryPolicy);
+    System::ArticulationDecomposition topology;
+    if (found != _solveCache->components.end() && found->second.decomposition) {
+        auto previous = std::move(*found->second.decomposition);
+        found->second.decomposition.reset();
+        topology.articulationPoints = std::move(previous.articulationPoints);
+        for (auto& block : previous.blocks) topology.blocks.push_back(std::move(block.figures));
+    } else {
+        topology = System::decomposeByArticulationPoints(component.system->buildDependencyGraph());
+    }
+    component.decomposition = System::buildConstraintDecomposition(*component.system, std::move(topology));
+    _solveCache->components.insert_or_assign(componentId, std::move(component));
+}
+
+std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentID componentId,
+    System::GeometryPolicy geometryPolicy) const {
     auto subsystem = std::make_unique<System::RequirementSystem>(
-        &const_cast<DCMManager*>(this)->_storage, getFiguresInComponent(componentId));
+        &const_cast<DCMManager*>(this)->_storage, getFiguresInComponent(componentId), geometryPolicy);
 
     std::vector<Utils::RequirementDescriptor> descriptors;
     auto reqIds = getRequirementsInComponent(componentId);
