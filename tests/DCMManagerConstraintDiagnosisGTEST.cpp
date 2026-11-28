@@ -211,4 +211,22 @@ TEST(DCMManagerConstraintDiagnosis, EmptyAndRemovedComponentsValidateScopeAndOpt
     EXPECT_THROW(manager.diagnoseConstraints(component), std::out_of_range);
 }
 
+TEST(DCMManagerConstraintDiagnosis, ConflictPriorityIndexesTheOriginalGroupsAndLocations) {
+    DCMManager manager;
+    const auto a = manager.addFigure(FigureDescriptor::point(0, 0));
+    const auto b = manager.addFigure(FigureDescriptor::point(4, 0));
+    const auto c = manager.addFigure(FigureDescriptor::point(8, 0));
+    manager.addRequirement(RequirementDescriptor::pointPointDist(a, b, 4));
+    manager.addRequirement(RequirementDescriptor::pointPointDist(a, b, 5));
+    manager.addRequirement(RequirementDescriptor::pointPointDist(b, c, 4));
+    const auto larger = manager.addRequirement(RequirementDescriptor::pointPointDist(b, c, 7));
+    const auto report = manager.diagnoseConstraints().front();
+    ASSERT_EQ(report.conflictOrder.size(), 2U);
+    const auto first = report.conflictOrder.front();
+    ASSERT_LT(first, report.compatibility.groups.size());
+    const auto& group = report.compatibility.groups[first];
+    EXPECT_NE(std::ranges::find(group.requirementIds, larger), group.requirementIds.end());
+    EXPECT_EQ(report.locations[first].figures, (std::vector<ID>{b, c}));
+}
+
 } // namespace

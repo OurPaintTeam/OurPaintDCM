@@ -1355,6 +1355,7 @@ ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID component
         std::iota(block.functionIndices.begin(), block.functionIndices.end(), 0);
     }
     result.locations = System::locateConstraintGroups(result.equations, result.compatibility, result.blocks);
+    result.conflictOrder = System::orderConstraintConflicts(result.compatibility);
     return result;
 }
 

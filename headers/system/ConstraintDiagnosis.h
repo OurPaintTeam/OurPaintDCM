@@ -21,6 +21,11 @@ struct ConstraintGroupLocation {
     std::span<const ConstraintEquation> equations, const ConstraintCompatibilityDiagnosis& diagnosis,
     std::span<const ConstraintBlock> blocks);
 
+/** Order reliable potential conflicts by decreasing normalized error.
+ * Smaller reconstruction error breaks ties; equal metrics preserve the group order.
+ */
+[[nodiscard]] std::vector<std::size_t> orderConstraintConflicts(const ConstraintCompatibilityDiagnosis& diagnosis);
+
 } // namespace OurPaintDCM::System
 
 namespace OurPaintDCM {
@@ -35,6 +40,7 @@ struct ComponentConstraintDiagnosis {
     System::ConstraintCompatibilityDiagnosis compatibility;
     std::vector<System::ConstraintBlock> blocks;
     std::vector<System::ConstraintGroupLocation> locations;
+    std::vector<std::size_t> conflictOrder;
 };
 
 } // namespace OurPaintDCM

@@ -1,5 +1,6 @@
 #include "ConstraintDiagnosis.h"
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <unordered_map>
 
@@ -53,6 +54,24 @@ std::vector<ConstraintGroupLocation> locateConstraintGroups(std::span<const Cons
     std::vector<ConstraintGroupLocation> result;
     result.reserve(diagnosis.groups.size());
     for (const auto& group : diagnosis.groups) result.push_back(locateGroup(equations, group, owners));
+    return result;
+}
+
+std::vector<std::size_t> orderConstraintConflicts(const ConstraintCompatibilityDiagnosis& diagnosis) {
+    std::vector<std::size_t> result;
+    for (std::size_t index = 0; index < diagnosis.groups.size(); ++index) {
+        const auto& group = diagnosis.groups[index];
+        if (group.status == LinearizedCompatibility::POTENTIAL_CONFLICT
+            && std::isfinite(group.normalizedCompatibilityError) && std::isfinite(group.relativeDependencyError))
+            result.push_back(index);
+    }
+    std::ranges::stable_sort(result, [&](std::size_t left, std::size_t right) {
+        const auto& a = diagnosis.groups[left];
+        const auto& b = diagnosis.groups[right];
+        if (a.normalizedCompatibilityError != b.normalizedCompatibilityError)
+            return a.normalizedCompatibilityError > b.normalizedCompatibilityError;
+        return a.relativeDependencyError < b.relativeDependencyError;
+    });
     return result;
 }
 
