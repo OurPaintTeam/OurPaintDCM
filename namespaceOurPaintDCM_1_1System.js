@@ -3,6 +3,9 @@ var namespaceOurPaintDCM_1_1System =
     [ "ArticulationDecomposition", "structOurPaintDCM_1_1System_1_1ArticulationDecomposition.html", "structOurPaintDCM_1_1System_1_1ArticulationDecomposition" ],
     [ "ConstraintBlock", "structOurPaintDCM_1_1System_1_1ConstraintBlock.html", "structOurPaintDCM_1_1System_1_1ConstraintBlock" ],
     [ "ConstraintDecomposition", "structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html", "structOurPaintDCM_1_1System_1_1ConstraintDecomposition" ],
+    [ "ConstraintEquation", "structOurPaintDCM_1_1System_1_1ConstraintEquation.html", "structOurPaintDCM_1_1System_1_1ConstraintEquation" ],
+    [ "ConstraintLinearization", "structOurPaintDCM_1_1System_1_1ConstraintLinearization.html", "structOurPaintDCM_1_1System_1_1ConstraintLinearization" ],
+    [ "ConstraintRankDiagnosis", "structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html", "structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis" ],
     [ "RequirementFunctionSystem", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem" ],
     [ "RequirementSystem", "classOurPaintDCM_1_1System_1_1RequirementSystem.html", "classOurPaintDCM_1_1System_1_1RequirementSystem" ],
     [ "SolvePipeline", "structOurPaintDCM_1_1System_1_1SolvePipeline.html", "structOurPaintDCM_1_1System_1_1SolvePipeline" ],
@@ -16,6 +19,7 @@ var namespaceOurPaintDCM_1_1System =
     [ "collectFixedAssignments", "namespaceOurPaintDCM_1_1System.html#a902c6da34f88975f4ec46cfd3accacfb", null ],
     [ "collectSolveVariables", "namespaceOurPaintDCM_1_1System.html#acdd7e43f63d66731326db6fd90a68e79", null ],
     [ "decomposeByArticulationPoints", "namespaceOurPaintDCM_1_1System.html#a35f33ea035ad19e75f8da67f7b70a7a7", null ],
+    [ "diagnoseConstraintRank", "namespaceOurPaintDCM_1_1System.html#adeb5566fa839b9ab42c95a924248726f", null ],
     [ "solveSequentialConstraints", "namespaceOurPaintDCM_1_1System.html#ade2b3d8c494eefe5bc89e907c03dd109", null ],
     [ "solveSequentialConstraints", "namespaceOurPaintDCM_1_1System.html#a1b717a199bab841dd348be0f7a7b5a40", null ]
 ];

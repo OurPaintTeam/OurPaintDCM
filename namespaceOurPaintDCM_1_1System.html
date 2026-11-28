@@ -104,6 +104,9 @@ Classes</h2></td></tr>
 <tr class="memitem:ArticulationDecomposition" id="r_ArticulationDecomposition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ArticulationDecomposition.html">ArticulationDecomposition</a></td></tr>
 <tr class="memitem:ConstraintBlock" id="r_ConstraintBlock"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintBlock.html">ConstraintBlock</a></td></tr>
 <tr class="memitem:ConstraintDecomposition" id="r_ConstraintDecomposition"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html">ConstraintDecomposition</a></td></tr>
+<tr class="memitem:ConstraintEquation" id="r_ConstraintEquation"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintEquation.html">ConstraintEquation</a></td></tr>
+<tr class="memitem:ConstraintLinearization" id="r_ConstraintLinearization"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintLinearization.html">ConstraintLinearization</a></td></tr>
+<tr class="memitem:ConstraintRankDiagnosis" id="r_ConstraintRankDiagnosis"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html">ConstraintRankDiagnosis</a></td></tr>
 <tr class="memitem:RequirementFunctionSystem" id="r_RequirementFunctionSystem"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html">RequirementFunctionSystem</a></td></tr>
 <tr class="memitem:RequirementSystem" id="r_RequirementSystem"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classOurPaintDCM_1_1System_1_1RequirementSystem.html">RequirementSystem</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">High-level requirement system bound to GeometryStorage.  <a href="classOurPaintDCM_1_1System_1_1RequirementSystem.html#details">More...</a><br /></td></tr>
@@ -121,6 +124,7 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a35f33ea035ad19e75f8da67f7b70a7a7" id="r_a35f33ea035ad19e75f8da67f7b70a7a7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structOurPaintDCM_1_1System_1_1ArticulationDecomposition.html">ArticulationDecomposition</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35f33ea035ad19e75f8da67f7b70a7a7">decomposeByArticulationPoints</a> (const <a class="el" href="namespaceOurPaintDCM_1_1Figures.html#a058289fcab406e5ed10fd3be51dbb588">Figures::ObjectGraph</a> &amp;graph)</td></tr>
 <tr class="memitem:ad4025f8f976aa31923d09fa718778617" id="r_ad4025f8f976aa31923d09fa718778617"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html">ConstraintDecomposition</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad4025f8f976aa31923d09fa718778617">buildConstraintDecomposition</a> (const <a class="el" href="classOurPaintDCM_1_1System_1_1RequirementSystem.html">RequirementSystem</a> &amp;system, <a class="el" href="structOurPaintDCM_1_1System_1_1ArticulationDecomposition.html">ArticulationDecomposition</a> decomposition)</td></tr>
+<tr class="memitem:adeb5566fa839b9ab42c95a924248726f" id="r_adeb5566fa839b9ab42c95a924248726f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html">ConstraintRankDiagnosis</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adeb5566fa839b9ab42c95a924248726f">diagnoseConstraintRank</a> (const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintLinearization.html">ConstraintLinearization</a> &amp;linearization, double relativeTolerance=1e-8)</td></tr>
 <tr class="memitem:a40040169c220f20c219d6db5a30ea620" id="r_a40040169c220f20c219d6db5a30ea620"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40040169c220f20c219d6db5a30ea620">chooseConstraintSolveOrder</a> (const <a class="el" href="classOurPaintDCM_1_1System_1_1RequirementSystem.html">RequirementSystem</a> &amp;system, const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html">ConstraintDecomposition</a> &amp;plan, std::span&lt; const <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt; editedFigures={})</td></tr>
 <tr class="memitem:ade2b3d8c494eefe5bc89e907c03dd109" id="r_ade2b3d8c494eefe5bc89e907c03dd109"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade2b3d8c494eefe5bc89e907c03dd109">solveSequentialConstraints</a> (const <a class="el" href="classOurPaintDCM_1_1System_1_1RequirementSystem.html">RequirementSystem</a> &amp;system, const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html">ConstraintDecomposition</a> &amp;plan, std::span&lt; const std::size_t &gt; order, const std::unordered_set&lt; <a class="el" href="RequirementFunction_8h.html#ae61d1f6bb7d742deea219e333d97ef70">VAR</a> &gt; &amp;locked, double tolerance, const <a class="el" href="#ac55f80bbe61e977735b00617103f03bd">ConstraintBlockSolver</a> &amp;solveBlock)</td></tr>
 <tr class="memitem:a1b717a199bab841dd348be0f7a7b5a40" id="r_a1b717a199bab841dd348be0f7a7b5a40"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b717a199bab841dd348be0f7a7b5a40">solveSequentialConstraints</a> (const <a class="el" href="classOurPaintDCM_1_1System_1_1RequirementSystem.html">RequirementSystem</a> &amp;system, const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html">ConstraintDecomposition</a> &amp;plan, std::span&lt; const std::size_t &gt; order, const std::unordered_set&lt; <a class="el" href="RequirementFunction_8h.html#ae61d1f6bb7d742deea219e333d97ef70">VAR</a> &gt; &amp;locked, <a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a662e400f96d936b8662d108d7807450a">Utils::SolverType</a> solver, double tolerance, const std::function&lt; void(TaskMatrix &amp;)&gt; &amp;optimize)</td></tr>
@@ -754,6 +758,36 @@ Here is the caller graph for this function:</div>
 <area shape="poly" title=" " alt="" coords="901,640,887,636,861,633,837,635,823,640,817,646,818,656,814,653,812,645,820,636,836,630,861,628,888,631,906,640"/>
 </map>
 </div>
+
+</div>
+</div>
+<a id="adeb5566fa839b9ab42c95a924248726f" name="adeb5566fa839b9ab42c95a924248726f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adeb5566fa839b9ab42c95a924248726f">&#9670;&#160;</a></span>diagnoseConstraintRank()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html">ConstraintRankDiagnosis</a> OurPaintDCM::System::diagnoseConstraintRank </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintLinearization.html">ConstraintLinearization</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>linearization</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>relativeTolerance</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1e-8</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<p>Choose a local differential basis using one rank-revealing sparse QR of J^T. Equilibrates equation and coordinate scales before applying a relative tolerance. Dependence says nothing about compatibility or global nonlinear redundancy. No factorization or nonlinear solve is performed by ordinary solve/DRAG paths. </p>
 
 </div>
 </div>

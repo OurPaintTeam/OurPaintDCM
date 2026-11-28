@@ -42,7 +42,8 @@ var NAVTREE =
       [ "Class Members", "functions.html", [
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
-        [ "Variables", "functions_vars.html", null ],
+        [ "Variables", "functions_vars.html", "functions_vars" ],
+        [ "Enumerations", "functions_enum.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
     ] ],
@@ -59,12 +60,13 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Arc_8h.html",
-"classOurPaintDCM_1_1DCMManager.html#ae6a9d597b8fab7df762474f9c00d5490",
-"classOurPaintDCM_1_1Figures_1_1IDGenerator.html#a10d4994ee732333e277d12a1fa2d16cc",
-"classOurPaintDCM_1_1System_1_1RequirementSystem.html#a36a15818b9622a1f33e27170eb8443a7",
-"namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a3192ed7139265764028ea1ad95a90f1d",
-"structOurPaintDCM_1_1Figures_1_1Line.html#a30c81c2e15387a8158bfba957183b00f",
-"structOurPaintDCM_1_1Utils_1_1FigureUpdateDescriptor.html#a1920fa903ee603d3f9be0b0e725db020"
+"classOurPaintDCM_1_1DCMManager.html#ae301c50aee15145304ac0e1725c9bbe4",
+"classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#af8c35571d12a7a86d789d4e35ee8cf9f",
+"classOurPaintDCM_1_1System_1_1RequirementSystem.html#a26e77bff03890c5c550edb0ca83caa7c",
+"namespaceOurPaintDCM_1_1Function.html",
+"structOurPaintDCM_1_1Figures_1_1FigureRef.html#a90af0d32614c565b4dca6a9061bc6295",
+"structOurPaintDCM_1_1Utils_1_1CircleUpdateDescriptor.html#a4cf1b51469fad62229152cb70eb550c7",
+"structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#ad5cf7656d7dafd7ceb885c13283c4857"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

@@ -100,42 +100,51 @@ $(function(){initNavTree('RequirementFunctionSystem_8cpp.html','',''); });
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="RequirementFunctionSystem_8h_source.html">RequirementFunctionSystem.h</a>&quot;</code><br />
 <code>#include &lt;algorithm&gt;</code><br />
+<code>#include &lt;cmath&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for RequirementFunctionSystem.cpp:</div>
 <div class="dyncontent">
 <div class="center"><img src="RequirementFunctionSystem_8cpp__incl.png" border="0" usemap="#asrc_2system_2RequirementFunctionSystem_8cpp" loading="lazy" alt=""/></div>
 <map name="asrc_2system_2RequirementFunctionSystem_8cpp" id="asrc_2system_2RequirementFunctionSystem_8cpp">
-<area shape="rect" title=" " alt="" coords="506,5,741,50"/>
-<area shape="rect" href="RequirementFunctionSystem_8h.html" title=" " alt="" coords="425,98,646,126"/>
-<area shape="poly" title=" " alt="" coords="603,49,562,89,559,85,598,52"/>
-<area shape="rect" title=" " alt="" coords="671,98,755,126"/>
-<area shape="poly" title=" " alt="" coords="648,48,690,87,685,87,647,53"/>
-<area shape="rect" href="RequirementFunction_8h.html" title=" " alt="" coords="230,174,402,201"/>
-<area shape="poly" title=" " alt="" coords="494,127,370,171,368,166,499,125"/>
-<area shape="rect" title=" " alt="" coords="426,174,645,201"/>
-<area shape="poly" title=" " alt="" coords="537,124,538,159,533,157,534,128"/>
-<area shape="rect" title=" " alt="" coords="670,174,732,201"/>
-<area shape="poly" title=" " alt="" coords="566,124,660,167,655,167,565,129"/>
-<area shape="rect" title=" " alt="" coords="5,249,157,277"/>
-<area shape="poly" title=" " alt="" coords="272,204,138,247,136,242,275,200"/>
-<area shape="rect" href="Enums_8h.html" title=" " alt="" coords="181,249,258,277"/>
-<area shape="poly" title=" " alt="" coords="301,201,250,242,247,237,296,203"/>
-<area shape="rect" href="ID_8h.html" title=" " alt="" coords="292,249,339,277"/>
-<area shape="poly" title=" " alt="" coords="317,200,318,235,313,232,314,204"/>
-<area shape="rect" title=" " alt="" coords="363,249,439,277"/>
-<area shape="poly" title=" " alt="" coords="332,199,377,239,372,239,330,204"/>
-<area shape="rect" title=" " alt="" coords="464,249,538,277"/>
-<area shape="poly" title=" " alt="" coords="349,199,457,243,452,244,348,205"/>
-<area shape="rect" title=" " alt="" coords="71,325,136,353"/>
-<area shape="poly" title=" " alt="" coords="202,277,138,319,136,314,196,278"/>
-<area shape="rect" title=" " alt="" coords="161,325,257,353"/>
-<area shape="poly" title=" " alt="" coords="220,276,215,311,211,308,216,279"/>
-<area shape="rect" title=" " alt="" coords="281,325,350,353"/>
-<area shape="poly" title=" " alt="" coords="318,276,318,311,313,308,314,279"/>
-<area shape="rect" title=" " alt="" coords="374,325,460,353"/>
-<area shape="poly" title=" " alt="" coords="335,275,389,316,384,315,333,280"/>
-<area shape="rect" title=" " alt="" coords="484,325,563,353"/>
-<area shape="poly" title=" " alt="" coords="340,271,351,274,474,319,469,320,349,280,340,276"/>
+<area shape="rect" title=" " alt="" coords="594,5,829,50"/>
+<area shape="rect" href="RequirementFunctionSystem_8h.html" title=" " alt="" coords="424,98,645,126"/>
+<area shape="poly" title=" " alt="" coords="662,52,578,93,575,89,667,49"/>
+<area shape="rect" title=" " alt="" coords="670,98,754,126"/>
+<area shape="poly" title=" " alt="" coords="713,48,714,84,709,81,710,53"/>
+<area shape="rect" title=" " alt="" coords="778,98,840,126"/>
+<area shape="poly" title=" " alt="" coords="738,48,785,88,779,88,737,53"/>
+<area shape="rect" href="RequirementFunction_8h.html" title=" " alt="" coords="230,249,402,277"/>
+<area shape="poly" title=" " alt="" coords="463,127,415,147,391,160,368,176,344,205,327,237,323,233,339,202,365,172,388,155,413,142,468,125"/>
+<area shape="rect" href="ConstraintLinearization_8h.html" title=" " alt="" coords="378,174,562,201"/>
+<area shape="poly" title=" " alt="" coords="525,125,493,164,490,160,521,128"/>
+<area shape="rect" title=" " alt="" coords="568,249,631,277"/>
+<area shape="poly" title=" " alt="" coords="545,123,577,173,597,235,592,233,572,175,544,128"/>
+<area shape="rect" title=" " alt="" coords="637,174,856,201"/>
+<area shape="poly" title=" " alt="" coords="572,124,697,168,691,169,572,129"/>
+<area shape="rect" title=" " alt="" coords="5,325,157,353"/>
+<area shape="poly" title=" " alt="" coords="272,280,138,323,136,318,275,275"/>
+<area shape="rect" href="Enums_8h.html" title=" " alt="" coords="181,325,258,353"/>
+<area shape="poly" title=" " alt="" coords="301,276,250,318,247,313,296,279"/>
+<area shape="rect" href="ID_8h.html" title=" " alt="" coords="292,325,339,353"/>
+<area shape="poly" title=" " alt="" coords="317,275,318,311,313,308,314,280"/>
+<area shape="rect" title=" " alt="" coords="363,325,439,353"/>
+<area shape="poly" title=" " alt="" coords="332,275,377,315,372,314,330,280"/>
+<area shape="rect" title=" " alt="" coords="464,325,538,353"/>
+<area shape="poly" title=" " alt="" coords="349,275,457,319,452,320,348,280"/>
+<area shape="rect" title=" " alt="" coords="71,401,136,428"/>
+<area shape="poly" title=" " alt="" coords="202,353,138,394,136,390,196,354"/>
+<area shape="rect" title=" " alt="" coords="161,401,257,428"/>
+<area shape="poly" title=" " alt="" coords="220,351,215,387,211,384,216,355"/>
+<area shape="rect" title=" " alt="" coords="281,401,350,428"/>
+<area shape="poly" title=" " alt="" coords="318,351,318,387,313,383,314,355"/>
+<area shape="rect" title=" " alt="" coords="374,401,460,428"/>
+<area shape="poly" title=" " alt="" coords="335,351,389,392,384,391,333,356"/>
+<area shape="rect" title=" " alt="" coords="484,401,563,428"/>
+<area shape="poly" title=" " alt="" coords="340,346,351,350,474,395,469,395,349,355,340,352"/>
+<area shape="poly" title=" " alt="" coords="440,203,358,245,356,240,445,201"/>
+<area shape="rect" title=" " alt="" coords="425,249,545,277"/>
+<area shape="poly" title=" " alt="" coords="474,200,482,235,477,233,472,204"/>
+<area shape="poly" title=" " alt="" coords="494,199,566,241,561,242,493,205"/>
 </map>
 </div>
 </div></div><!-- contents -->

@@ -13,6 +13,7 @@ var classOurPaintDCM_1_1System_1_1RequirementFunctionSystem =
     [ "getFunctions", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a6aaf48d77b39798deb8df3eb3e948e23", null ],
     [ "J", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a718ce142122fdc7c47f1051317671f6d", null ],
     [ "JTJ", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a1bfdb4af71b0ab4c4e7c5f7495271cc8", null ],
+    [ "linearizeConstraints", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#afdc78fe5f333b29dcd83523b5f697c79", null ],
     [ "operator=", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a507eec44dc4bd19ac39d2b8999e0f3e9", null ],
     [ "residuals", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a8b0222c6ba954292f695486d88f748d5", null ],
     [ "task", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a2becf1170cec0e64314677eba4d12122", null ],

@@ -15,5 +15,6 @@ var searchData=
   ['newy2_12',['newY2',['../structOurPaintDCM_1_1Utils_1_1LineUpdateDescriptor.html#a20e63f9d1f469055e76533611e379132',1,'OurPaintDCM::Utils::LineUpdateDescriptor::newY2'],['../structOurPaintDCM_1_1Utils_1_1ArcUpdateDescriptor.html#a5ab3a337343dc249a35641cfe9c1efa6',1,'OurPaintDCM::Utils::ArcUpdateDescriptor::newY2']]],
   ['nextid_13',['nextID',['../classOurPaintDCM_1_1Utils_1_1IDGenerator.html#a10d4994ee732333e277d12a1fa2d16cc',1,'OurPaintDCM::Utils::IDGenerator::nextID()'],['../classOurPaintDCM_1_1Figures_1_1IDGenerator.html#a10d4994ee732333e277d12a1fa2d16cc',1,'OurPaintDCM::Figures::IDGenerator::nextID()']]],
   ['notfound_14',['NotFound',['../namespaceOurPaintDCM_1_1Figures.html#a6acd1b74d93332600c2ac10797cc3c5aa38c300f4fc9ce8a77aad4a30de05cad8',1,'OurPaintDCM::Figures']]],
-  ['numericvalidation_2eh_15',['NumericValidation.h',['../NumericValidation_8h.html',1,'']]]
+  ['numerically_5fundefined_15',['NUMERICALLY_UNDEFINED',['../structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html#aa69b9c24d54fe88f9194ddae25ae0427abb4684dec5000f8b6531d965433233ae',1,'OurPaintDCM::System::ConstraintRankDiagnosis']]],
+  ['numericvalidation_2eh_16',['NumericValidation.h',['../NumericValidation_8h.html',1,'']]]
 ];

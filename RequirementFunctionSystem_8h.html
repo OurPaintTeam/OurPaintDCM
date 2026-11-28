@@ -99,6 +99,7 @@ $(function(){initNavTree('RequirementFunctionSystem_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><code>#include &quot;<a class="el" href="RequirementFunction_8h_source.html">RequirementFunction.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="ConstraintLinearization_8h_source.html">ConstraintLinearization.h</a>&quot;</code><br />
 <code>#include &quot;tasks/matrix/SparseLSMTask.h&quot;</code><br />
 <code>#include &lt;vector&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -106,33 +107,39 @@ Include dependency graph for RequirementFunctionSystem.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="RequirementFunctionSystem_8h__incl.png" border="0" usemap="#aheaders_2system_2RequirementFunctionSystem_8h" loading="lazy" alt=""/></div>
 <map name="aheaders_2system_2RequirementFunctionSystem_8h" id="aheaders_2system_2RequirementFunctionSystem_8h">
-<area shape="rect" title=" " alt="" coords="429,5,642,50"/>
-<area shape="rect" href="RequirementFunction_8h.html" title=" " alt="" coords="230,98,402,126"/>
-<area shape="poly" title=" " alt="" coords="475,52,366,95,364,90,480,49"/>
-<area shape="rect" title=" " alt="" coords="426,98,645,126"/>
-<area shape="poly" title=" " alt="" coords="537,48,538,84,533,81,534,53"/>
-<area shape="rect" title=" " alt="" coords="670,98,732,126"/>
-<area shape="poly" title=" " alt="" coords="580,48,664,91,658,91,579,53"/>
-<area shape="rect" title=" " alt="" coords="5,174,157,201"/>
-<area shape="poly" title=" " alt="" coords="272,128,138,171,136,166,275,124"/>
-<area shape="rect" href="Enums_8h.html" title=" " alt="" coords="181,174,258,201"/>
-<area shape="poly" title=" " alt="" coords="301,125,250,166,247,162,296,128"/>
-<area shape="rect" href="ID_8h.html" title=" " alt="" coords="292,174,339,201"/>
-<area shape="poly" title=" " alt="" coords="317,124,318,159,313,157,314,128"/>
-<area shape="rect" title=" " alt="" coords="363,174,439,201"/>
-<area shape="poly" title=" " alt="" coords="332,124,377,163,372,163,330,129"/>
-<area shape="rect" title=" " alt="" coords="464,174,538,201"/>
-<area shape="poly" title=" " alt="" coords="349,124,457,167,452,168,348,129"/>
-<area shape="rect" title=" " alt="" coords="71,249,136,277"/>
-<area shape="poly" title=" " alt="" coords="202,201,138,243,136,238,196,203"/>
-<area shape="rect" title=" " alt="" coords="161,249,257,277"/>
-<area shape="poly" title=" " alt="" coords="220,200,215,236,211,232,216,204"/>
-<area shape="rect" title=" " alt="" coords="281,249,350,277"/>
-<area shape="poly" title=" " alt="" coords="318,200,318,235,313,232,314,204"/>
-<area shape="rect" title=" " alt="" coords="374,249,460,277"/>
-<area shape="poly" title=" " alt="" coords="335,199,389,240,384,240,333,204"/>
-<area shape="rect" title=" " alt="" coords="484,249,563,277"/>
-<area shape="poly" title=" " alt="" coords="340,195,351,199,474,244,469,244,349,204,340,200"/>
+<area shape="rect" title=" " alt="" coords="428,5,641,50"/>
+<area shape="rect" href="RequirementFunction_8h.html" title=" " alt="" coords="230,174,402,201"/>
+<area shape="poly" title=" " alt="" coords="450,52,409,73,368,100,344,129,328,161,324,157,340,126,365,96,406,68,455,49"/>
+<area shape="rect" href="ConstraintLinearization_8h.html" title=" " alt="" coords="378,98,562,126"/>
+<area shape="poly" title=" " alt="" coords="520,49,492,87,488,83,515,52"/>
+<area shape="rect" title=" " alt="" coords="568,174,631,201"/>
+<area shape="poly" title=" " alt="" coords="550,48,577,97,596,160,591,158,572,99,548,53"/>
+<area shape="rect" title=" " alt="" coords="637,98,856,126"/>
+<area shape="poly" title=" " alt="" coords="591,48,701,92,696,92,590,53"/>
+<area shape="rect" title=" " alt="" coords="5,249,157,277"/>
+<area shape="poly" title=" " alt="" coords="272,204,138,247,136,242,275,200"/>
+<area shape="rect" href="Enums_8h.html" title=" " alt="" coords="181,249,258,277"/>
+<area shape="poly" title=" " alt="" coords="301,201,250,242,247,237,296,203"/>
+<area shape="rect" href="ID_8h.html" title=" " alt="" coords="292,249,339,277"/>
+<area shape="poly" title=" " alt="" coords="317,200,318,235,313,232,314,204"/>
+<area shape="rect" title=" " alt="" coords="363,249,439,277"/>
+<area shape="poly" title=" " alt="" coords="332,199,377,239,372,239,330,204"/>
+<area shape="rect" title=" " alt="" coords="464,249,538,277"/>
+<area shape="poly" title=" " alt="" coords="349,199,457,243,452,244,348,205"/>
+<area shape="rect" title=" " alt="" coords="71,325,136,353"/>
+<area shape="poly" title=" " alt="" coords="202,277,138,319,136,314,196,278"/>
+<area shape="rect" title=" " alt="" coords="161,325,257,353"/>
+<area shape="poly" title=" " alt="" coords="220,276,215,311,211,308,216,279"/>
+<area shape="rect" title=" " alt="" coords="281,325,350,353"/>
+<area shape="poly" title=" " alt="" coords="318,276,318,311,313,308,314,279"/>
+<area shape="rect" title=" " alt="" coords="374,325,460,353"/>
+<area shape="poly" title=" " alt="" coords="335,275,389,316,384,315,333,280"/>
+<area shape="rect" title=" " alt="" coords="484,325,563,353"/>
+<area shape="poly" title=" " alt="" coords="340,271,351,274,474,319,469,320,349,280,340,276"/>
+<area shape="poly" title=" " alt="" coords="440,127,358,169,356,164,445,125"/>
+<area shape="rect" title=" " alt="" coords="425,174,545,201"/>
+<area shape="poly" title=" " alt="" coords="474,124,482,159,477,157,472,129"/>
+<area shape="poly" title=" " alt="" coords="494,124,566,166,561,166,493,129"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
