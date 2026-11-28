@@ -4,6 +4,7 @@
 #include "GeometryStorage.h"
 #include "RequirementSystem.h"
 #include "ConstraintDiagnosis.h"
+#include "ConstraintDiagnosticLimits.h"
 #include "RequirementDescriptor.h"
 #include "FigureDescriptor.h"
 #include "Graph.h"
@@ -332,6 +333,15 @@ public:
         std::optional<ComponentID> componentId = std::nullopt,
         const System::ConstraintDiagnosticOptions& options = {}) const;
 
+    /** Apply an explicit per-component QR factor-storage budget to the same diagnosis.
+     * Existing queries remain unlimited. Throws ConstraintDiagnosticLimitExceeded with
+     * no partial result; input/cache, linear workspace, and result memory are separate.
+     */
+    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraintsWithLimits(
+        const System::ConstraintDiagnosticLimits& limits,
+        std::optional<ComponentID> componentId = std::nullopt,
+        const System::ConstraintDiagnosticOptions& options = {}) const;
+
     /** Add a requirement and analyze its component at the pre-addition geometry.
      * The edit is retained, including ordinary direct assignments and coincidence
      * synchronization. The primary report precedes those geometry changes; no solve runs.
@@ -480,7 +490,11 @@ private:
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
-        const System::ConstraintDiagnosticOptions& options) const;
+        const System::ConstraintDiagnosticOptions& options,
+        const System::ConstraintDiagnosticLimits* limits = nullptr) const;
+    std::vector<ComponentConstraintDiagnosis> diagnoseConstraintComponents(
+        std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
+        const System::ConstraintDiagnosticLimits* limits) const;
     void validateDiagnosticComponent(ComponentID componentId) const;
     RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
         const System::ConstraintDiagnosticOptions& options) const;

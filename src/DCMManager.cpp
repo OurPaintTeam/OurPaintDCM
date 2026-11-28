@@ -1328,16 +1328,28 @@ std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
     std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintComponents(componentId, options, nullptr);
+}
+
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintsWithLimits(
+    const System::ConstraintDiagnosticLimits& limits, std::optional<ComponentID> componentId,
+    const System::ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintComponents(componentId, options, &limits);
+}
+
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintComponents(
+    std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
+    const System::ConstraintDiagnosticLimits* limits) const {
     options.validate();
     std::vector<ComponentConstraintDiagnosis> result;
     result.reserve(componentId ? 1 : _activeComponentCount);
     if (componentId) {
         validateDiagnosticComponent(*componentId);
-        result.push_back(diagnoseComponent(*componentId, options));
+        result.push_back(diagnoseComponent(*componentId, options, limits));
         return result;
     }
     for (ComponentID id = 0; id < _components.size(); ++id)
-        if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options));
+        if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options, limits));
     return result;
 }
 
@@ -1347,12 +1359,13 @@ void DCMManager::validateDiagnosticComponent(ComponentID componentId) const {
 }
 
 ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID componentId,
-    const System::ConstraintDiagnosticOptions& options) const {
+    const System::ConstraintDiagnosticOptions& options, const System::ConstraintDiagnosticLimits* limits) const {
     prepareComponentBindings(componentId, System::GeometryPolicy::PRESERVE);
     const auto& component = _solveCache->components.at(componentId);
     auto input = component.system->linearizeConstraints();
     ComponentConstraintDiagnosis result{componentId};
-    result.compatibility = System::diagnoseConstraintCompatibility(input, options);
+    result.compatibility = limits ? System::diagnoseConstraintCompatibilityWithLimits(input, *limits, options)
+        : System::diagnoseConstraintCompatibility(input, options);
     result.equations = std::move(input.equations);
     if (component.decomposition) result.blocks = component.decomposition->blocks;
     else {
