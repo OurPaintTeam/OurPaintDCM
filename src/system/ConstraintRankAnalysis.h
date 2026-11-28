@@ -16,6 +16,9 @@ struct ConstraintRankAnalysis {
 };
 
 ConstraintRankAnalysis analyzeConstraintRank(const ConstraintLinearization& input, double relativeTolerance);
+std::optional<ConstraintRankAnalysis> prepareConstraintRankAnalysis(const ConstraintLinearization& input);
+ConstraintRankAnalysis factorizeConstraintRankAnalysis(const ConstraintLinearization& input,
+    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance);
 
 } // namespace OurPaintDCM::System::Detail
 

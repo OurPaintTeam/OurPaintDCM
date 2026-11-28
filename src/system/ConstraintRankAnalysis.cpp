@@ -6,6 +6,11 @@
 namespace OurPaintDCM::System::Detail {
 namespace {
 
+void validateRankTolerance(double tolerance) {
+    if (!std::isfinite(tolerance) || tolerance <= 0 || tolerance >= 1)
+        throw std::invalid_argument("Rank tolerance must be finite and between zero and one");
+}
+
 bool validLinearization(const ConstraintLinearization& input) {
     if (!input.defined || input.jacobian.rowMutableMode()
         || input.jacobian.rows_size() != input.equations.size()
@@ -72,15 +77,21 @@ double largestColumnNorm(const SparseMatrix<>& matrix) {
 
 } // namespace
 
-ConstraintRankAnalysis analyzeConstraintRank(const ConstraintLinearization& input, double relativeTolerance) {
-    if (!std::isfinite(relativeTolerance) || relativeTolerance <= 0 || relativeTolerance >= 1)
-        throw std::invalid_argument("Rank tolerance must be finite and between zero and one");
+std::optional<ConstraintRankAnalysis> prepareConstraintRankAnalysis(const ConstraintLinearization& input) {
     ConstraintRankAnalysis result;
-    if (!validLinearization(input) || !equilibrate(input, result)) return result;
+    if (!validLinearization(input) || !equilibrate(input, result)) return std::nullopt;
+    result.columnNorm = largestColumnNorm(result.transpose);
+    return result;
+}
+
+ConstraintRankAnalysis factorizeConstraintRankAnalysis(const ConstraintLinearization& input,
+    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance) {
+    validateRankTolerance(relativeTolerance);
+    if (!prepared) return {};
+    auto result = std::move(*prepared);
 
     result.diagnosis.status = ConstraintRankDiagnosis::Status::DEFINED;
     result.diagnosis.rank = 0;
-    result.columnNorm = largestColumnNorm(result.transpose);
     if (result.columnNorm == 0) {
         for (std::size_t row = 0; row < input.equations.size(); ++row)
             if (input.equations[row].weight != 0) result.diagnosis.dependentEquations.push_back(row);
@@ -99,6 +110,11 @@ ConstraintRankAnalysis analyzeConstraintRank(const ConstraintLinearization& inpu
         equations.push_back(row);
     }
     return result;
+}
+
+ConstraintRankAnalysis analyzeConstraintRank(const ConstraintLinearization& input, double relativeTolerance) {
+    validateRankTolerance(relativeTolerance);
+    return factorizeConstraintRankAnalysis(input, prepareConstraintRankAnalysis(input), relativeTolerance);
 }
 
 } // namespace OurPaintDCM::System::Detail
