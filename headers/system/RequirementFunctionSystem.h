@@ -3,6 +3,7 @@
 
 #include "RequirementFunction.h"
 #include "ConstraintLinearization.h"
+#include "ConstraintCompatibilityDiagnosis.h"
 #include "tasks/matrix/SparseLSMTask.h"
 #include <vector>
 
@@ -34,6 +35,7 @@ public:
     // Native weighted J/F and equation origins from the existing cache; never solves or assigns geometry.
     // Includes bound coordinates rather than unused geometry in a RequirementSystem scope.
     ConstraintLinearization linearizeConstraints() const;
+    ConstraintCompatibilityDiagnosis diagnoseCompatibility(const ConstraintDiagnosticOptions& options = {}) const;
     std::vector<VAR> getAllVars() const { return _allVars; }
     Utils::SystemStatus diagnose() const { return diagnoseDetailed().status; }
     virtual Diagnosis diagnoseDetailed() const;

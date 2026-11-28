@@ -56,6 +56,10 @@ ConstraintLinearization RequirementFunctionSystem::linearizeConstraints() const 
     return result;
 }
 
+ConstraintCompatibilityDiagnosis RequirementFunctionSystem::diagnoseCompatibility(const ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintCompatibility(linearizeConstraints(), options);
+}
+
 namespace {
 OurPaintDCM::Utils::SystemStatus convertStatus(SparseLSMTask::DiagnosticStatus status) {
     using Status = SparseLSMTask::DiagnosticStatus;
