@@ -85,7 +85,8 @@ std::optional<ConstraintRankAnalysis> prepareConstraintRankAnalysis(const Constr
 }
 
 ConstraintRankAnalysis factorizeConstraintRankAnalysis(const ConstraintLinearization& input,
-    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance) {
+    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance,
+    std::optional<std::size_t> maxFactorStorageBytes) {
     validateRankTolerance(relativeTolerance);
     if (!prepared) return {};
     auto result = std::move(*prepared);
@@ -100,7 +101,8 @@ ConstraintRankAnalysis factorizeConstraintRankAnalysis(const ConstraintLineariza
 
     result.qr = std::make_unique<SparseQR>(result.transpose);
     result.qr->setPivotThreshold(relativeTolerance * result.columnNorm);
-    result.qr->qrRankRevealing();
+    if (maxFactorStorageBytes) result.qr->qrRankRevealingWithStorageLimit(*maxFactorStorageBytes);
+    else result.qr->qrRankRevealing();
     result.diagnosis.rank = result.qr->rank();
     for (std::size_t column = 0; column < result.qr->colsPermutation().size(); ++column) {
         const auto row = result.qr->colsPermutation()[column];

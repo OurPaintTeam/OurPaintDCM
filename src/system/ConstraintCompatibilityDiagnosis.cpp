@@ -1,4 +1,5 @@
 #include "ConstraintDependencyAnalysis.h"
+#include "ConstraintDiagnosticLimits.h"
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -143,11 +144,15 @@ ConstraintDependency ConstraintDependencyAnalysis::group(std::size_t row, std::s
 } // namespace OurPaintDCM::System::Detail
 
 namespace OurPaintDCM::System {
+namespace {
 
 ConstraintCompatibilityDiagnosis diagnoseConstraintCompatibility(
-    const ConstraintLinearization& input, const ConstraintDiagnosticOptions& options) {
+    const ConstraintLinearization& input, const ConstraintDiagnosticOptions& options,
+    const ConstraintDiagnosticLimits* limits) {
     options.validate();
-    auto analysis = Detail::analyzeConstraintRank(input, options.relativeRankTolerance);
+    auto analysis = limits ? Detail::factorizeConstraintRankAnalysis(input,
+        Detail::prepareConstraintRankAnalysis(input), options.relativeRankTolerance, limits->maxFactorStorageBytes)
+        : Detail::analyzeConstraintRank(input, options.relativeRankTolerance);
     ConstraintCompatibilityDiagnosis result;
     result.basis = analysis.diagnosis;
     if (!result.basis.rank) return result;
@@ -170,6 +175,23 @@ ConstraintCompatibilityDiagnosis diagnoseConstraintCompatibility(
         if (group.status == LinearizedCompatibility::POTENTIAL_CONFLICT) result.status = group.status;
     }
     return result;
+}
+
+} // namespace
+
+ConstraintCompatibilityDiagnosis diagnoseConstraintCompatibility(
+    const ConstraintLinearization& input, const ConstraintDiagnosticOptions& options) {
+    return diagnoseConstraintCompatibility(input, options, nullptr);
+}
+
+ConstraintCompatibilityDiagnosis diagnoseConstraintCompatibilityWithLimits(
+    const ConstraintLinearization& input, const ConstraintDiagnosticLimits& limits,
+    const ConstraintDiagnosticOptions& options) {
+    try {
+        return diagnoseConstraintCompatibility(input, options, &limits);
+    } catch (const SparseQR::StorageLimitExceeded&) {
+        throw ConstraintDiagnosticLimitExceeded{};
+    }
 }
 
 } // namespace OurPaintDCM::System

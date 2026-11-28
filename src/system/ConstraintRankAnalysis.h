@@ -18,7 +18,8 @@ struct ConstraintRankAnalysis {
 ConstraintRankAnalysis analyzeConstraintRank(const ConstraintLinearization& input, double relativeTolerance);
 std::optional<ConstraintRankAnalysis> prepareConstraintRankAnalysis(const ConstraintLinearization& input);
 ConstraintRankAnalysis factorizeConstraintRankAnalysis(const ConstraintLinearization& input,
-    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance);
+    std::optional<ConstraintRankAnalysis> prepared, double relativeTolerance,
+    std::optional<std::size_t> maxFactorStorageBytes = std::nullopt);
 
 } // namespace OurPaintDCM::System::Detail
 
