@@ -1332,14 +1332,18 @@ std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
     std::vector<ComponentConstraintDiagnosis> result;
     result.reserve(componentId ? 1 : _activeComponentCount);
     if (componentId) {
-        if (*componentId >= _components.size() || _components[*componentId].empty())
-            throw std::out_of_range("Diagnostic component does not exist");
+        validateDiagnosticComponent(*componentId);
         result.push_back(diagnoseComponent(*componentId, options));
         return result;
     }
     for (ComponentID id = 0; id < _components.size(); ++id)
         if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options));
     return result;
+}
+
+void DCMManager::validateDiagnosticComponent(ComponentID componentId) const {
+    if (componentId >= _components.size() || _components[componentId].empty())
+        throw std::out_of_range("Diagnostic component does not exist");
 }
 
 ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID componentId,
@@ -1460,6 +1464,15 @@ bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTo
     const bool solved = solveWithLockedVars(componentId, noLockedVars, residualTolerance, edited);
     if (solved) forgetEditedFigures(_solveMode == Utils::SolveMode::GLOBAL ? std::nullopt : componentId);
     return solved;
+}
+
+ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID> componentId,
+    double residualTolerance, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    const auto scope = _solveMode == Utils::SolveMode::GLOBAL ? std::nullopt : componentId;
+    if (scope) validateDiagnosticComponent(*scope);
+    const bool solved = solve(componentId, residualTolerance);
+    return {solved, diagnoseConstraints(scope, options)};
 }
 
 void DCMManager::forgetEditedFigures(std::optional<ComponentID> componentId) {

@@ -51,6 +51,14 @@ struct RequirementChangeDiagnosis {
     ComponentConstraintDiagnosis component;
 };
 
+/** Solve acceptance and a separate analysis of the geometry left by that call.
+ * Failure to satisfy constraints does not establish a conflict or global infeasibility.
+ */
+struct ConstraintSolveDiagnosis {
+    bool constraintsSatisfied = false;
+    std::vector<ComponentConstraintDiagnosis> components;
+};
+
 } // namespace OurPaintDCM
 
 #endif

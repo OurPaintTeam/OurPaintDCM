@@ -418,6 +418,16 @@ public:
     bool solve(std::optional<ComponentID> componentId = std::nullopt,
                double residualTolerance = 1e-6);
 
+    /** Perform one ordinary solve call, then diagnose the geometry it leaves behind.
+     * GLOBAL analyzes all components; LOCAL/DRAG use the requested scope.
+     * Invalid diagnostic options or scope are rejected before solving. This explicit
+     * operation does not add diagnosis to automatic DRAG updates or optimizer iterations.
+     */
+    [[nodiscard]] ConstraintSolveDiagnosis solveWithDiagnosis(
+        std::optional<ComponentID> componentId = std::nullopt,
+        double residualTolerance = 1e-6,
+        const System::ConstraintDiagnosticOptions& options = {});
+
     /**
      * @brief Solve globally with point positions held temporarily for this call.
      *
@@ -471,6 +481,7 @@ private:
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
         const System::ConstraintDiagnosticOptions& options) const;
+    void validateDiagnosticComponent(ComponentID componentId) const;
     RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
         const System::ConstraintDiagnosticOptions& options) const;
 
