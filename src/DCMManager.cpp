@@ -107,6 +107,11 @@ public:
     }
 };
 
+void saveGeometry(GeometrySolveState& state, OurPaintDCM::Figures::GeometryStorage& storage) {
+    for (const auto& ref : storage.pointsWithIds()) state.savePoint(*storage.get<OurPaintDCM::Figures::Point2D>(ref.id));
+    for (const auto& ref : storage.circlesWithIds()) state.saveCircle(*storage.get<OurPaintDCM::Figures::Circle2D>(ref.id));
+}
+
 } // anonymous namespace
 
 struct OurPaintDCM::DCMManager::SolveCache {
@@ -1449,16 +1454,8 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
         validatePointUpdate({target.point, target.x, target.y});
     }
 
-    const auto saveGeometry = [&](GeometrySolveState& state) {
-        for (const auto& ref : _storage.pointsWithIds()) {
-            state.savePoint(*_storage.get<Figures::Point2D>(ref.id));
-        }
-        for (const auto& ref : _storage.circlesWithIds()) {
-            state.saveCircle(*_storage.get<Figures::Circle2D>(ref.id));
-        }
-    };
     GeometrySolveState originalGeometry;
-    saveGeometry(originalGeometry);
+    saveGeometry(originalGeometry, _storage);
     struct RestoreMode {
         Utils::SolveMode& mode;
         Utils::SolveMode previous;
@@ -1509,7 +1506,7 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
 
     // The relaxed attempt starts with the same guesses, not a failed iterate.
     GeometrySolveState preparedGeometry;
-    saveGeometry(preparedGeometry);
+    saveGeometry(preparedGeometry, _storage);
     preparedGeometry.accept();
     std::vector<Utils::ID> edited;
     for (const auto& target : targets) edited.push_back(target.point);
