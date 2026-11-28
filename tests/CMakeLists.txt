@@ -2,6 +2,12 @@
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS *.cpp)
 # Исключаем перформанс-тест drag из автоподхвата
 list(FILTER TEST_SOURCES EXCLUDE REGEX ".*/DragOptimizersBenchmarkGTEST\\.cpp$")
+list(FILTER TEST_SOURCES EXCLUDE REGEX ".*/ConstraintDiagnosticsBenchmark\\.cpp$")
+
+option(DCM_BUILD_DIAGNOSTIC_BENCHMARKS "Build the constraint diagnosis benchmarks" OFF)
+if(DCM_BUILD_DIAGNOSTIC_BENCHMARKS)
+    list(APPEND TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/ConstraintDiagnosticsBenchmark.cpp")
+endif()
 
 find_package(Threads REQUIRED)
 
