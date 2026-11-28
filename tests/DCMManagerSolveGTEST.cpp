@@ -836,7 +836,8 @@ TEST(DCMManagerSharedPointSolveTest, LineConstraintsSolveWithOneSharedEndpoint) 
             } else if (constraint == Constraint::Perpendicular) {
                 EXPECT_NEAR(dx, 0.0, 1e-6);
             } else {
-                EXPECT_NEAR(std::acos(dx / std::hypot(dx, dy)), targetAngle, 1e-6);
+                // The base ray points from shared to a, along -X.
+                EXPECT_NEAR(std::acos(-dx / std::hypot(dx, dy)), targetAngle, 1e-6);
             }
         }
     }
@@ -878,7 +879,8 @@ TEST(DCMManagerSharedPointSolveTest, SeveralLinesCanSatisfyDifferentConstraintsA
     const auto [rx, ry] = delta(r);
     EXPECT_NEAR(py, 0.0, 1e-6);
     EXPECT_NEAR(qx, 0.0, 1e-6);
-    EXPECT_NEAR(std::acos(rx / std::hypot(rx, ry)), targetAngle, 1e-6);
+    // The base ray points from shared to a, along -X.
+    EXPECT_NEAR(std::acos(-rx / std::hypot(rx, ry)), targetAngle, 1e-6);
     for (const auto [dx, dy] : {std::pair{px, py}, std::pair{qx, qy}, std::pair{rx, ry}}) {
         EXPECT_NEAR(std::hypot(dx, dy), 5.0, 1e-6);
     }
