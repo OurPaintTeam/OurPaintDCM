@@ -1364,6 +1364,34 @@ ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID component
     return result;
 }
 
+RequirementChangeDiagnosis DCMManager::diagnoseRequirementChange(Utils::ID requirementId,
+    const System::ConstraintDiagnosticOptions& options) const {
+    const auto& requirement = _requirementRecords.at(requirementId);
+    const auto component = getComponentForFigure(requirement.objectIds.front()).value();
+    return {requirementId, diagnoseComponent(component, options)};
+}
+
+RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(
+    const Utils::RequirementDescriptor& descriptor, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    GeometrySolveState originalGeometry;
+    saveGeometry(originalGeometry, _storage);
+    const auto requirement = addRequirement(descriptor);
+    GeometrySolveState editedGeometry;
+    saveGeometry(editedGeometry, _storage);
+    // Keep the ordinary edit's geometry while reporting the pre-assignment configuration.
+    originalGeometry.restore();
+    originalGeometry.accept();
+    return diagnoseRequirementChange(requirement, options);
+}
+
+RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(Utils::ID requirementId,
+    double newParam, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    updateRequirementParam(requirementId, newParam);
+    return diagnoseRequirementChange(requirementId, options);
+}
+
 const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
     return _storage;
 }

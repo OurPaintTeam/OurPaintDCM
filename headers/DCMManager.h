@@ -332,6 +332,21 @@ public:
         std::optional<ComponentID> componentId = std::nullopt,
         const System::ConstraintDiagnosticOptions& options = {}) const;
 
+    /** Add a requirement and analyze its component at the pre-addition geometry.
+     * The edit is retained, including ordinary direct assignments and coincidence
+     * synchronization. The primary report precedes those geometry changes; no solve runs.
+     */
+    [[nodiscard]] RequirementChangeDiagnosis addRequirementWithDiagnosis(
+        const Utils::RequirementDescriptor& descriptor,
+        const System::ConstraintDiagnosticOptions& options = {});
+
+    /** Update a parameter and analyze its component before any geometry assignments or solve.
+     * The parameter edit is retained even when its linearization has a potential conflict.
+     */
+    [[nodiscard]] RequirementChangeDiagnosis updateRequirementParamWithDiagnosis(
+        Utils::ID requirementId, double newParam,
+        const System::ConstraintDiagnosticOptions& options = {});
+
     /**
      * @brief Read-only access to GeometryStorage (preferred, safe path).
      * @return Const reference; geometry cannot be modified through this accessor.
@@ -455,6 +470,8 @@ private:
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
+        const System::ConstraintDiagnosticOptions& options) const;
+    RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
         const System::ConstraintDiagnosticOptions& options) const;
 
     FixedGeometry collectFixedGeometry() const;

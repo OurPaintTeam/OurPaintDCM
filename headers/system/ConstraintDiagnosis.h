@@ -43,6 +43,14 @@ struct ComponentConstraintDiagnosis {
     std::vector<std::size_t> conflictOrder;
 };
 
+/** Primary analysis of an applied requirement edit at the pre-edit geometry.
+ * The component reflects the updated requirements and their current IDs.
+ */
+struct RequirementChangeDiagnosis {
+    Utils::ID requirementId;
+    ComponentConstraintDiagnosis component;
+};
+
 } // namespace OurPaintDCM
 
 #endif
