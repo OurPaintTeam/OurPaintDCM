@@ -26,6 +26,7 @@ target_include_directories(OurPaintDCM PUBLIC
 
 target_link_libraries(OurPaintDCM PUBLIC Math)
 add_subdirectory(math)
+include(cmake/MLSolver.cmake)
 
 if(PROJECT_IS_TOP_LEVEL)
     enable_testing()

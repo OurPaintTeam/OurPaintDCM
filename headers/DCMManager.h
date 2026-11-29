@@ -378,7 +378,9 @@ public:
     /// @brief Get current solving mode.
     Utils::SolveMode getSolveMode() const noexcept;
 
+    /// Explicit solvers remain selected; ML chooses again after constraint changes.
     void setSolver(Utils::SolverType solver) noexcept;
+    Utils::SolverType getSolver() const noexcept;
 
     /**
      * @brief Solve the constraint system according to the current mode.
@@ -438,7 +440,12 @@ private:
     ComponentID _nextComponentId = 0;
     std::size_t _activeComponentCount = 0;
     Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
-    Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
+    Utils::SolverType _solverType = Utils::SolverType::ML;
+    Utils::SolverType _mlSolverType = Utils::SolverType::LEVENBERG_MARQUARDT;
+    bool _mlSolverDirty = true;
+
+    Utils::SolverType selectedSolver();
+    void invalidateSolverCache() noexcept;
     std::unique_ptr<SolveCache> _solveCache;
     std::unordered_set<Utils::ID> _pendingEditedFigures;
 

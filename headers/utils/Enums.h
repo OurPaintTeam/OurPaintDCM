@@ -141,7 +141,8 @@ enum class SolverType {
     LEVENBERG_MARQUARDT,
     DOGLEG,
     GAUSS_NEWTON,
-    NEWTON
+    NEWTON,
+    ML ///< Learned selection with LM fallback.
 };
 enum class SystemStatus {
     WELL_CONSTRAINED,

@@ -1,5 +1,6 @@
 #include "DCMManager.h"
 #include "SolvePipeline.h"
+#include "system/MLSolverSelection.h"
 #include "ConstraintSolveOrder.h"
 #include "SequentialConstraintSolve.h"
 #include "Function.h"
@@ -34,6 +35,8 @@ std::unique_ptr<MatrixOptimizer> createSolver(OurPaintDCM::Utils::SolverType typ
             return std::make_unique<SparseNewtonGaussSolver>(100, epsilon, epsilon, errorTolerance);
         case SolverType::NEWTON:
             return std::make_unique<SparseNewtonSolver>(100, epsilon, epsilon, errorTolerance);
+        case SolverType::ML:
+            break;
     }
     throw std::invalid_argument("Unknown solver type");
 }
@@ -218,6 +221,7 @@ void DCMManager::restoreSnapshot(const Snapshot& state) {
 }
 
 void DCMManager::invalidateSolveCache() noexcept {
+    _mlSolverDirty = true;
     if (_solveCache == nullptr) {
         return;
     }
@@ -227,6 +231,7 @@ void DCMManager::invalidateSolveCache() noexcept {
 }
 
 void DCMManager::invalidateRequirementSolveCache(Utils::ID requirementId) {
+    _mlSolverDirty = true;
     const auto& objects = _requirementRecords.at(requirementId).objectIds;
     const auto componentId = objects.empty() ? std::nullopt : getComponentForFigure(objects.front());
     if (!componentId) {
@@ -1376,10 +1381,34 @@ void DCMManager::setSolver(Utils::SolverType solver) noexcept {
         return;
     }
     _solverType = solver;
+    _mlSolverDirty = true;
+    invalidateSolverCache();
+}
+
+Utils::SolverType DCMManager::getSolver() const noexcept {
+    return _solverType;
+}
+
+void DCMManager::invalidateSolverCache() noexcept {
     if (_solveCache) {
         _solveCache->entries.clear();
         for (auto& [id, component] : _solveCache->components) component.blocks.clear();
     }
+}
+
+Utils::SolverType DCMManager::selectedSolver() {
+    if (_solverType != Utils::SolverType::ML) return _solverType;
+    if (!_mlSolverDirty) return _mlSolverType;
+    syncRequirementSystemIfNeeded();
+    std::unordered_map<Utils::ID, Utils::ID> representatives;
+    for (const auto& point : _storage.pointsWithIds())
+        representatives[point.id] = _reqSystem.resolvePointRepresentative(point.id);
+    const auto solver = System::selectMLSolver(_storage, _reqSystem, getAllFigures(),
+        getAllRequirements(), representatives);
+    if (_mlSolverType != solver) invalidateSolverCache();
+    _mlSolverType = solver;
+    _mlSolverDirty = false;
+    return solver;
 }
 
 bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTolerance) {
@@ -1543,6 +1572,7 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
         return true;
     }
 
+    const auto solverType = selectedSolver();
     if (_solveCache == nullptr) {
         _solveCache = std::make_unique<SolveCache>();
     }
@@ -1643,14 +1673,14 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
             if (!block.prepared || !std::equal(variables.begin(), variables.end(),
                     block.pipeline.variableOwners.begin(), block.pipeline.variableOwners.end(),
                     [](VAR value, const auto& owner) { return value == owner->value; })) {
-                auto pipeline = System::buildSolvePipeline(bindings, fixed, locked, _solverType);
+                auto pipeline = System::buildSolvePipeline(bindings, fixed, locked, solverType);
                 block.solver.reset();
                 block.pipeline = std::move(pipeline);
                 block.prepared = true;
             }
             if (!block.pipeline.task) return;
             if (!block.solver || block.tolerance != residualTolerance) {
-                block.solver = createSolver(_solverType, residualTolerance);
+                block.solver = createSolver(solverType, residualTolerance);
                 block.tolerance = residualTolerance;
             }
             block.solver->setTask(block.pipeline.task.get());
@@ -1708,7 +1738,7 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     }
 
     if (!entry.prepared) {
-        auto pipeline = System::buildSolvePipeline(system.getFunctions(), entry.fixedAssignments, lockedVars, _solverType);
+        auto pipeline = System::buildSolvePipeline(system.getFunctions(), entry.fixedAssignments, lockedVars, solverType);
         entry.variableOwners = std::move(pipeline.variableOwners);
         entry.task = std::move(pipeline.task);
         entry.hasFunctions = pipeline.hasFunctions;
@@ -1727,14 +1757,23 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     }
 
     if (entry.solver == nullptr || entry.solverResidualTolerance != residualTolerance) {
-        entry.solver = createSolver(_solverType, residualTolerance);
+        entry.solver = createSolver(solverType, residualTolerance);
         entry.solverResidualTolerance = residualTolerance;
     }
     entry.solver->setTask(entry.task.get());
     entry.solver->optimize();
     system.synchronizeCoincidentPoints();
 
-    return finishSolve();
+    const bool solved = finishSolve();
+    if (!solved && _solverType == Utils::SolverType::ML && solverType != Utils::SolverType::LEVENBERG_MARQUARDT) {
+        geometryState.restore();
+        _mlSolverType = Utils::SolverType::LEVENBERG_MARQUARDT;
+        invalidateSolverCache();
+        const bool recovered = solveWithLockedVars(componentId, lockedVars, residualTolerance, editedFigures);
+        geometryState.accept();
+        return recovered;
+    }
+    return solved;
 }
 
 std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentID componentId) const {
