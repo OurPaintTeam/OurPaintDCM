@@ -15,5 +15,6 @@ var searchData=
   ['updatepoint_12',['updatePoint',['../classOurPaintDCM_1_1DCMManager.html#ad89d9a9030c59873211660f23ece2643',1,'OurPaintDCM::DCMManager']]],
   ['updatepoints_13',['updatePoints',['../classOurPaintDCM_1_1DCMManager.html#aa4b216e146ee9727b3fbe6bceaf59ef5',1,'OurPaintDCM::DCMManager']]],
   ['updaterequirementparam_14',['updateRequirementParam',['../classOurPaintDCM_1_1DCMManager.html#af1c24a150cabb5301977c41681901f6c',1,'OurPaintDCM::DCMManager']]],
-  ['updaterequirementweight_15',['updateRequirementWeight',['../classOurPaintDCM_1_1DCMManager.html#a3890aadf43ffcb05d4134ff902b621b0',1,'OurPaintDCM::DCMManager']]]
+  ['updaterequirementparamwithdiagnosis_15',['updateRequirementParamWithDiagnosis',['../classOurPaintDCM_1_1DCMManager.html#ae8233746a9d6e1c2086df1a0b72be444',1,'OurPaintDCM::DCMManager']]],
+  ['updaterequirementweight_16',['updateRequirementWeight',['../classOurPaintDCM_1_1DCMManager.html#a3890aadf43ffcb05d4134ff902b621b0',1,'OurPaintDCM::DCMManager']]]
 ];

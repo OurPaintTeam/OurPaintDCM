@@ -1,0 +1,21 @@
+<map id="OurPaintDCM::DCMManager::prepareComponentBindings" name="OurPaintDCM::DCMManager::prepareComponentBindings">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,166,216,210"/>
+<area shape="poly" id="edge11_Node000001_Node000001" title=" " alt="" coords="59,165,58,156,66,147,84,141,111,139,139,142,158,150,153,151,138,147,110,144,85,146,69,151,63,157,64,165"/>
+<area shape="rect" id="Node000002" href="$namespaceOurPaintDCM_1_1System.html#ad4025f8f976aa31923d09fa718778617" title=" " alt="" coords="269,34,495,78"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="157,163,322,83,319,88,160,167"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1DCMManager.html#a65b8e67a3a308040f6c941c577582629" title=" " alt="" coords="280,166,484,210"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="216,186,267,187,262,189,217,191"/>
+<area shape="rect" id="Node000008" href="$namespaceOurPaintDCM_1_1System.html#a35f33ea035ad19e75f8da67f7b70a7a7" title=" " alt="" coords="264,235,500,280"/>
+<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="201,208,280,230,275,232,201,214"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a6aaf48d77b39798deb8df3eb3e948e23" title=" " alt="" coords="554,5,771,67"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="495,46,540,44,535,46,496,51"/>
+<area shape="poly" id="edge4_Node000004_Node000004" title=" " alt="" coords="331,164,329,156,338,147,355,141,382,139,411,142,430,150,424,151,410,147,382,144,356,146,340,151,334,157,335,166"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1DCMManager.html#aa22d5bb27718720e1e0a8f2977914eae" title="Default constructor." alt="" coords="560,91,764,136"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="468,163,563,140,558,141,469,168"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1DCMManager.html#a7a1a3a3f0652493ed98e66ad5dce72b2" title="Get all figure IDs in a component." alt="" coords="560,184,764,229"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="484,192,548,199,543,199,484,198"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1DCMManager.html#ac31fe1188d0e781a8934df9657f200ee" title="Get all requirement IDs in a component." alt="" coords="548,278,776,322"/>
+<area shape="poly" id="edge8_Node000004_Node000007" title=" " alt="" coords="466,208,501,220,607,270,602,270,499,225,466,214"/>
+<area shape="poly" id="edge7_Node000006_Node000006" title=" " alt="" coords="610,183,608,174,617,165,635,160,662,158,692,160,712,169,706,169,691,165,662,163,636,165,619,170,613,176,614,185"/>
+<area shape="poly" id="edge9_Node000007_Node000007" title=" " alt="" coords="610,276,608,268,617,259,635,253,662,251,692,254,712,263,706,262,691,259,662,256,636,258,619,263,613,269,614,279"/>
+</map>

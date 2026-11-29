@@ -8,6 +8,9 @@ var namespaceOurPaintDCM =
     [ "PointTarget", "structOurPaintDCM_1_1PointTarget.html", "structOurPaintDCM_1_1PointTarget" ],
     [ "TargetSolveResult", "structOurPaintDCM_1_1TargetSolveResult.html", "structOurPaintDCM_1_1TargetSolveResult" ],
     [ "DCMManager", "classOurPaintDCM_1_1DCMManager.html", "classOurPaintDCM_1_1DCMManager" ],
+    [ "ComponentConstraintDiagnosis", "structOurPaintDCM_1_1ComponentConstraintDiagnosis.html", "structOurPaintDCM_1_1ComponentConstraintDiagnosis" ],
+    [ "RequirementChangeDiagnosis", "structOurPaintDCM_1_1RequirementChangeDiagnosis.html", "structOurPaintDCM_1_1RequirementChangeDiagnosis" ],
+    [ "ConstraintSolveDiagnosis", "structOurPaintDCM_1_1ConstraintSolveDiagnosis.html", "structOurPaintDCM_1_1ConstraintSolveDiagnosis" ],
     [ "ComponentGraph", "namespaceOurPaintDCM.html#a404217416cd44f4a6911ae190dcaaeb6", null ],
     [ "ComponentID", "namespaceOurPaintDCM.html#a9385210ca2d2076755e7bfa3a72657d6", null ],
     [ "TargetPolicy", "namespaceOurPaintDCM.html#ad151bf1d7804f784ece03d94afeaf435", [

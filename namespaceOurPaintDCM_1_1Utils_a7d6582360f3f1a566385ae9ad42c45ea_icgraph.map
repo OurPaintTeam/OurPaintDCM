@@ -1,126 +1,127 @@
 <map id="OurPaintDCM::Utils::requireNonNegative" name="OurPaintDCM::Utils::requireNonNegative">
-<area shape="rect" id="Node000001" title=" " alt="" coords="1582,149,1743,194"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a437365f2eb6fd5e1bd6fe4ecc081b240" title="Creates a figure from aggregated FigureData (may create nested points)." alt="" coords="1301,31,1534,75"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1598,143,1466,78,1465,73,1603,141"/>
-<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1DCMManager.html#ac5f54dee9e4c4d772df2263940482837" title=" " alt="" coords="1316,149,1519,194"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1564,173,1521,174,1518,169,1569,170"/>
-<area shape="rect" id="Node000013" href="$namespaceOurPaintDCM_1_1Utils.html#a64c2112258e35049b903035ee8a57995" title=" " alt="" coords="1301,935,1534,979"/>
-<area shape="poly" id="edge26_Node000001_Node000013" title=" " alt="" coords="1651,206,1428,935,1424,933,1649,211"/>
-<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="1035,5,1253,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1283,42,1255,40,1252,35,1288,39"/>
-<area shape="poly" id="edge21_Node000004_Node000004" title=" " alt="" coords="1456,135,1443,130,1418,128,1395,130,1381,135,1375,141,1376,149,1371,148,1370,139,1378,130,1394,125,1418,123,1444,125,1461,133"/>
-<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1DCMManager.html#a7121e326733ecb077bf826735d65cf1f" title=" " alt="" coords="1042,149,1246,194"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1298,173,1247,174,1244,169,1302,170"/>
-<area shape="rect" id="Node000010" href="$classOurPaintDCM_1_1DCMManager.html#a7800a77f42e8b10fe3938c4c25086acf" title="Update multiple circles in one batch." alt="" coords="782,71,985,115"/>
-<area shape="poly" id="edge20_Node000004_Node000010" title=" " alt="" coords="1349,144,1303,129,1252,116,1184,105,1114,98,987,93,984,88,1114,92,1184,99,1254,110,1304,124,1353,142"/>
-<area shape="rect" id="Node000012" href="$classOurPaintDCM_1_1DCMManager.html#a2844669aaa96262f04def7e8738d4105" title=" " alt="" coords="1042,243,1246,287"/>
-<area shape="poly" id="edge22_Node000004_Node000012" title=" " alt="" coords="1334,201,1213,244,1210,240,1337,198"/>
-<area shape="poly" id="edge5_Node000005_Node000005" title=" " alt="" coords="1185,135,1171,130,1144,128,1119,130,1104,135,1098,141,1100,149,1094,149,1093,139,1101,130,1118,125,1144,123,1172,125,1190,133"/>
-<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1DCMManager.html#a72eb2fceacf81daad2ec336d9e0c4c52" title=" " alt="" coords="780,164,987,209"/>
-<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="1024,180,989,183,986,178,1029,177"/>
-<area shape="poly" id="edge14_Node000005_Node000010" title=" " alt="" coords="1050,146,961,118,959,114,1055,143"/>
-<area shape="poly" id="edge7_Node000006_Node000006" title=" " alt="" coords="925,150,910,145,883,143,859,145,844,149,838,155,839,164,834,163,833,154,841,145,858,139,884,137,912,140,930,148"/>
-<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1DCMManager.html#a267a1fec206f3efa4b5af88cd31e7b9b" title="Update multiple figures of arbitrary types in one batch." alt="" coords="518,164,722,209"/>
-<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="763,188,724,188,721,184,767,185"/>
-<area shape="poly" id="edge13_Node000007_Node000007" title=" " alt="" coords="662,150,647,145,620,143,596,145,580,149,574,155,576,163,570,163,569,154,577,145,595,139,620,137,648,140,666,148"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1589,149,1750,194"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a437365f2eb6fd5e1bd6fe4ecc081b240" title="Creates a figure from aggregated FigureData (may create nested points)." alt="" coords="1308,31,1541,75"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1605,143,1473,78,1472,73,1610,141"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1DCMManager.html#ac5f54dee9e4c4d772df2263940482837" title=" " alt="" coords="1323,149,1526,194"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1571,173,1528,174,1525,169,1576,170"/>
+<area shape="rect" id="Node000013" href="$namespaceOurPaintDCM_1_1Utils.html#a64c2112258e35049b903035ee8a57995" title=" " alt="" coords="1308,892,1541,937"/>
+<area shape="poly" id="edge26_Node000001_Node000013" title=" " alt="" coords="1657,206,1436,893,1431,890,1655,211"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="1042,5,1260,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1290,42,1262,40,1259,35,1295,39"/>
+<area shape="poly" id="edge21_Node000004_Node000004" title=" " alt="" coords="1463,135,1450,130,1425,128,1402,130,1388,135,1382,141,1383,149,1378,148,1377,139,1385,130,1401,125,1425,123,1451,125,1468,133"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1DCMManager.html#a7121e326733ecb077bf826735d65cf1f" title=" " alt="" coords="1049,149,1252,194"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1305,173,1254,174,1251,169,1309,170"/>
+<area shape="rect" id="Node000010" href="$classOurPaintDCM_1_1DCMManager.html#a7800a77f42e8b10fe3938c4c25086acf" title="Update multiple circles in one batch." alt="" coords="789,71,992,115"/>
+<area shape="poly" id="edge20_Node000004_Node000010" title=" " alt="" coords="1356,144,1310,129,1259,116,1191,105,1121,98,994,93,991,88,1121,92,1191,99,1261,110,1311,124,1360,142"/>
+<area shape="rect" id="Node000012" href="$classOurPaintDCM_1_1DCMManager.html#a2844669aaa96262f04def7e8738d4105" title=" " alt="" coords="1049,243,1252,287"/>
+<area shape="poly" id="edge22_Node000004_Node000012" title=" " alt="" coords="1341,201,1220,244,1217,240,1344,198"/>
+<area shape="poly" id="edge5_Node000005_Node000005" title=" " alt="" coords="1192,135,1178,130,1151,128,1126,130,1111,135,1105,141,1107,149,1101,149,1100,139,1108,130,1125,125,1151,123,1179,125,1197,133"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1DCMManager.html#a72eb2fceacf81daad2ec336d9e0c4c52" title=" " alt="" coords="787,164,994,209"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="1031,180,996,183,993,178,1036,177"/>
+<area shape="poly" id="edge14_Node000005_Node000010" title=" " alt="" coords="1057,146,968,118,966,114,1062,143"/>
+<area shape="poly" id="edge7_Node000006_Node000006" title=" " alt="" coords="932,150,917,145,890,143,866,145,851,149,845,155,846,164,841,163,840,154,848,145,865,139,891,137,919,140,937,148"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1DCMManager.html#a267a1fec206f3efa4b5af88cd31e7b9b" title="Update multiple figures of arbitrary types in one batch." alt="" coords="522,164,725,209"/>
+<area shape="poly" id="edge8_Node000006_Node000007" title=" " alt="" coords="770,188,728,188,724,184,774,185"/>
+<area shape="poly" id="edge13_Node000007_Node000007" title=" " alt="" coords="666,150,651,145,624,143,599,145,583,149,577,155,579,163,573,163,572,154,580,145,598,139,624,137,652,140,671,148"/>
 <area shape="rect" id="Node000008" href="$classOurPaintDCM_1_1DCMManager.html#a8630b7c30625dd4668be0fba4c853eb0" title=" " alt="" coords="5,164,209,209"/>
-<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="501,188,211,188,207,184,505,184"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="504,188,211,188,207,184,508,184"/>
 <area shape="rect" id="Node000009" href="$classOurPaintDCM_1_1DCMManager.html#a342103be682e540f0e41761d6a806b76" title="Update any supported figure by unified update descriptor." alt="" coords="257,248,460,293"/>
-<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="529,216,509,224,430,249,426,246,507,218,532,212"/>
+<area shape="poly" id="edge10_Node000007_Node000009" title=" " alt="" coords="530,216,509,224,429,249,425,246,507,218,533,212"/>
 <area shape="poly" id="edge11_Node000009_Node000008" title=" " alt="" coords="273,244,178,212,175,207,277,241"/>
 <area shape="poly" id="edge12_Node000009_Node000009" title=" " alt="" coords="398,234,384,229,358,227,335,229,320,233,314,239,316,247,310,248,309,238,317,229,334,223,358,221,385,224,403,231"/>
-<area shape="poly" id="edge15_Node000010_Node000008" title=" " alt="" coords="779,68,670,49,538,36,467,35,396,40,325,51,258,70,219,89,183,114,130,165,125,162,180,110,216,84,256,65,324,46,395,35,467,30,538,31,671,44,784,65"/>
-<area shape="poly" id="edge19_Node000010_Node000010" title=" " alt="" coords="925,57,910,52,883,49,859,51,844,56,838,62,839,70,834,70,833,60,841,52,858,46,884,44,912,46,930,54"/>
+<area shape="poly" id="edge15_Node000010_Node000008" title=" " alt="" coords="786,68,676,49,542,36,470,35,398,40,326,51,258,70,219,89,183,114,130,165,125,162,180,110,216,84,256,65,325,46,397,34,470,30,542,30,677,43,791,65"/>
+<area shape="poly" id="edge19_Node000010_Node000010" title=" " alt="" coords="932,57,917,52,890,49,866,51,851,56,845,62,846,70,841,70,840,60,848,52,865,46,891,44,919,46,937,54"/>
 <area shape="rect" id="Node000011" href="$classOurPaintDCM_1_1DCMManager.html#a599c3ced30dd7aeffc7e2c51b9c58f41" title="Update circle center and/or radius." alt="" coords="257,104,460,149"/>
-<area shape="poly" id="edge16_Node000010_Node000011" title=" " alt="" coords="765,102,462,122,459,118,768,98"/>
+<area shape="poly" id="edge16_Node000010_Node000011" title=" " alt="" coords="771,102,462,122,459,118,775,98"/>
 <area shape="poly" id="edge17_Node000011_Node000008" title=" " alt="" coords="246,155,205,165,201,162,249,151"/>
 <area shape="poly" id="edge18_Node000011_Node000011" title=" " alt="" coords="398,90,384,85,358,83,335,85,320,89,314,95,316,103,310,104,309,94,317,85,334,79,358,77,385,80,403,87"/>
-<area shape="poly" id="edge23_Node000012_Node000006" title=" " alt="" coords="1050,239,961,212,959,207,1055,236"/>
-<area shape="poly" id="edge24_Node000012_Node000007" title=" " alt="" coords="1025,255,907,242,780,224,721,212,719,207,781,218,908,237,1029,252"/>
-<area shape="poly" id="edge25_Node000012_Node000012" title=" " alt="" coords="1185,229,1171,224,1144,221,1119,223,1104,228,1098,234,1100,242,1094,242,1093,232,1101,224,1118,218,1144,216,1172,218,1190,226"/>
-<area shape="rect" id="Node000014" href="$structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a99f0e928eebfacb51d696d0f76941b6e" title="Validate that descriptor has correct number of objects for its type." alt="" coords="1054,1606,1234,1668"/>
-<area shape="poly" id="edge27_Node000013_Node000014" title=" " alt="" coords="1403,991,1160,1607,1155,1605,1400,996"/>
-<area shape="rect" id="Node000015" href="$classOurPaintDCM_1_1DCMManager.html#ae497fb8e8aef91685c75adaaad740a1f" title="Add a new requirement using descriptor." alt="" coords="257,2595,460,2639"/>
-<area shape="poly" id="edge28_Node000014_Node000015" title=" " alt="" coords="1138,1681,1097,1974,1061,2181,1015,2404,959,2625,928,2729,894,2826,857,2912,819,2987,778,3047,734,3090,705,3110,676,3124,648,3132,620,3135,593,3132,565,3123,536,3109,506,3090,478,3057,453,3007,430,2945,410,2876,379,2739,362,2642,364,2637,384,2738,415,2874,435,2943,458,3005,483,3054,510,3086,539,3105,567,3119,594,3127,621,3130,647,3127,674,3119,702,3105,731,3086,773,3043,814,2984,853,2910,889,2824,923,2728,954,2624,1010,2403,1056,2180,1092,1973,1136,1685"/>
-<area shape="rect" id="Node000016" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a83793b5b89f46cb835972736f83f02f2" title="Add a requirement using a descriptor (unified high&#45;level interface)." alt="" coords="801,1606,966,1668"/>
-<area shape="poly" id="edge31_Node000014_Node000016" title=" " alt="" coords="1036,1638,968,1639,965,1635,1040,1636"/>
-<area shape="poly" id="edge30_Node000015_Node000008" title=" " alt="" coords="346,2579,303,2362,276,2215,254,2064,220,1773,190,1477,146,912,119,459,109,212,109,207,124,459,151,911,196,1476,225,1773,259,2063,282,2214,308,2361,352,2580"/>
-<area shape="poly" id="edge29_Node000015_Node000015" title=" " alt="" coords="398,2580,384,2576,358,2573,335,2575,320,2580,314,2586,316,2595,311,2594,309,2585,317,2576,334,2570,358,2568,385,2571,403,2579"/>
-<area shape="rect" id="Node000017" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1a0cc2370e25d558644ceeba4df39a36" title=" " alt="" coords="276,1990,440,2052"/>
-<area shape="poly" id="edge32_Node000016_Node000017" title=" " alt="" coords="880,1590,879,1379,873,1235,862,1082,844,931,817,795,800,736,779,686,757,645,731,615,703,594,675,579,647,569,620,566,592,569,565,578,537,593,510,615,491,643,474,692,458,759,444,841,419,1039,399,1263,374,1705,363,1990,358,1990,368,1705,394,1263,414,1038,438,840,453,758,469,691,487,641,506,611,534,589,563,573,591,564,620,561,648,564,677,574,706,589,734,611,761,642,784,684,805,735,822,794,849,931,867,1081,878,1235,884,1379,886,1591"/>
-<area shape="rect" id="Node000018" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1eb6992b2b5c75e34e5c4d084303c0e9" title=" " alt="" coords="538,625,702,686"/>
-<area shape="poly" id="edge34_Node000016_Node000018" title=" " alt="" coords="878,1590,868,1400,858,1271,844,1134,825,998,800,874,769,771,750,731,730,700,717,687,704,678,702,673,720,683,734,697,755,728,773,769,805,872,830,997,849,1133,864,1271,874,1400,883,1591"/>
-<area shape="rect" id="Node000019" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a19a0efbb68c751c0c41f8751ff0e3a3b" title=" " alt="" coords="538,710,702,772"/>
-<area shape="poly" id="edge35_Node000016_Node000019" title=" " alt="" coords="877,1590,865,1415,839,1175,820,1052,795,941,765,849,749,813,730,785,717,773,703,763,702,758,720,769,734,782,753,810,770,847,800,940,825,1051,844,1174,870,1414,883,1591"/>
-<area shape="rect" id="Node000020" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae0fe011c029c57565e4b49069c77fd87" title=" " alt="" coords="538,796,702,857"/>
-<area shape="poly" id="edge37_Node000016_Node000020" title=" " alt="" coords="876,1590,862,1431,834,1216,814,1108,790,1009,763,927,747,895,730,871,717,858,704,849,702,844,720,854,734,867,752,892,767,925,796,1007,819,1107,839,1215,867,1431,882,1591"/>
-<area shape="rect" id="Node000021" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a8c343229dbfbf8badf9d0db172d2e4b5" title="Add arc&#45;center perpendicular&#45;bisector constraint by ID." alt="" coords="508,881,732,942"/>
-<area shape="poly" id="edge38_Node000016_Node000021" title=" " alt="" coords="875,1590,858,1448,828,1258,809,1163,786,1076,760,1005,745,977,730,956,721,945,720,940,734,953,750,975,764,1003,791,1075,814,1162,834,1257,863,1447,880,1591"/>
-<area shape="rect" id="Node000022" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#af56a89a8522bbf3edf727b64ba370969" title=" " alt="" coords="538,966,702,1028"/>
-<area shape="poly" id="edge39_Node000016_Node000022" title=" " alt="" coords="873,1590,854,1464,823,1300,803,1218,781,1144,757,1083,730,1041,703,1020,702,1015,734,1038,761,1081,786,1142,808,1217,828,1299,859,1463,879,1591"/>
-<area shape="rect" id="Node000023" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a9c91e4d20ba8ce72bd144e610a4d6d0e" title=" " alt="" coords="538,1052,702,1113"/>
-<area shape="poly" id="edge40_Node000016_Node000023" title=" " alt="" coords="879,1590,872,1496,863,1436,850,1372,831,1307,805,1242,772,1181,730,1127,704,1106,702,1101,734,1123,776,1178,810,1240,836,1305,855,1371,868,1435,877,1495,884,1591"/>
-<area shape="rect" id="Node000024" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a21c9ceca2c22eebc4e434fb9b3b51ab4" title=" " alt="" coords="531,1137,709,1198"/>
-<area shape="poly" id="edge41_Node000016_Node000024" title=" " alt="" coords="876,1590,864,1511,839,1410,820,1357,796,1305,766,1256,730,1212,710,1196,709,1190,734,1208,771,1253,801,1302,825,1354,844,1408,869,1510,881,1591"/>
-<area shape="rect" id="Node000025" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a26e77bff03890c5c550edb0ca83caa7c" title=" " alt="" coords="538,1222,702,1284"/>
-<area shape="poly" id="edge42_Node000016_Node000025" title=" " alt="" coords="871,1590,855,1526,827,1448,786,1368,760,1331,731,1298,704,1278,702,1273,734,1294,765,1327,791,1365,832,1446,860,1525,876,1591"/>
-<area shape="rect" id="Node000026" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a76ba33b93572f2e89f05b84bdf535a54" title=" " alt="" coords="538,1308,702,1369"/>
-<area shape="poly" id="edge43_Node000016_Node000026" title=" " alt="" coords="864,1591,843,1544,814,1488,777,1432,731,1383,703,1365,702,1360,734,1379,781,1429,819,1485,848,1542,869,1592"/>
-<area shape="rect" id="Node000027" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aa7730b0f7b9e3c39b8b6b09ef33e6ada" title=" " alt="" coords="538,1393,702,1454"/>
-<area shape="poly" id="edge44_Node000016_Node000027" title=" " alt="" coords="851,1594,799,1530,767,1497,731,1469,703,1452,702,1447,734,1464,770,1494,803,1527,856,1593"/>
-<area shape="rect" id="Node000028" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1d2ab3353d36a616b6ae28d6f050a361" title=" " alt="" coords="538,1478,702,1540"/>
-<area shape="poly" id="edge45_Node000016_Node000028" title=" " alt="" coords="816,1599,731,1554,704,1541,702,1536,734,1549,821,1597"/>
-<area shape="rect" id="Node000029" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#afdd5741b1f8dcf7131eb29c048574cef" title=" " alt="" coords="538,1564,702,1625"/>
-<area shape="poly" id="edge46_Node000016_Node000029" title=" " alt="" coords="784,1623,704,1610,702,1605,788,1620"/>
-<area shape="rect" id="Node000030" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ac466f9644e6e868ae0fe6e762af71321" title="Fix a circle (center and radius) at its current position." alt="" coords="538,1649,702,1710"/>
-<area shape="poly" id="edge48_Node000016_Node000030" title=" " alt="" coords="784,1654,704,1669,701,1664,788,1651"/>
-<area shape="rect" id="Node000031" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#affa87d2377d064e0ec45687b246adc6b" title="Fix a line (both endpoints) at its current position." alt="" coords="538,1734,702,1796"/>
-<area shape="poly" id="edge49_Node000016_Node000031" title=" " alt="" coords="817,1678,734,1725,704,1737,701,1733,731,1720,820,1674"/>
-<area shape="rect" id="Node000032" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ad40b5a666e77e66f4b59e7cbc267bf6a" title="Fix a point at its current position." alt="" coords="538,1820,702,1881"/>
-<area shape="poly" id="edge50_Node000016_Node000032" title=" " alt="" coords="852,1683,803,1747,770,1780,734,1810,704,1826,701,1823,731,1805,767,1777,799,1744,855,1678"/>
-<area shape="rect" id="Node000033" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a090214a76b5dc63ba09897bac0f2e9d3" title="Add horizontal&#45;line constraint by ID." alt="" coords="538,1905,702,1966"/>
-<area shape="poly" id="edge51_Node000016_Node000033" title=" " alt="" coords="868,1680,848,1732,819,1789,781,1845,734,1895,705,1914,701,1910,731,1891,777,1842,814,1786,843,1730,865,1685"/>
-<area shape="rect" id="Node000034" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#acd956357db48bd2b5f0d0ef36c2c6259" title=" " alt="" coords="538,1990,702,2052"/>
-<area shape="poly" id="edge52_Node000016_Node000034" title=" " alt="" coords="875,1681,860,1749,832,1828,791,1909,765,1947,734,1980,705,2000,701,1997,731,1976,760,1943,786,1906,827,1826,855,1748,873,1686"/>
-<area shape="rect" id="Node000035" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab7272e28537c744756bc1356cd045ff3" title=" " alt="" coords="538,2076,702,2137"/>
-<area shape="poly" id="edge54_Node000016_Node000035" title=" " alt="" coords="879,1681,869,1764,844,1866,825,1920,801,1972,771,2021,734,2066,705,2087,701,2083,731,2062,766,2018,796,1969,820,1917,839,1864,864,1763,877,1686"/>
-<area shape="rect" id="Node000036" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a6342987e5432d4882aa87a2b75177010" title="Add line&#45;circle distance constraint by IDs." alt="" coords="538,2161,702,2222"/>
-<area shape="poly" id="edge56_Node000016_Node000036" title=" " alt="" coords="883,1681,877,1779,868,1839,855,1903,836,1969,810,2034,776,2096,734,2151,705,2173,701,2169,730,2147,772,2093,805,2032,831,1967,850,1902,863,1838,872,1778,881,1686"/>
-<area shape="rect" id="Node000037" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae80f0be1191f5e4cea9e36b6543e109d" title=" " alt="" coords="536,2246,704,2308"/>
-<area shape="poly" id="edge57_Node000016_Node000037" title=" " alt="" coords="877,1681,859,1811,828,1975,808,2057,786,2132,761,2193,734,2236,707,2257,703,2253,730,2233,757,2191,781,2130,803,2056,823,1974,854,1810,875,1686"/>
-<area shape="rect" id="Node000038" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a0e9a8ad04cc56cca3511a3c2faa33bbc" title="Add angle&#45;between&#45;lines constraint by IDs." alt="" coords="538,2332,702,2393"/>
-<area shape="poly" id="edge58_Node000016_Node000038" title=" " alt="" coords="879,1681,863,1827,834,2017,814,2112,791,2199,764,2271,750,2299,734,2322,705,2344,701,2340,730,2318,745,2297,760,2269,786,2198,809,2111,828,2016,858,1826,877,1686"/>
-<area shape="rect" id="Node000039" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#af6a679a9af232e3fb475b5aa4afa5adb" title=" " alt="" coords="538,2417,702,2478"/>
-<area shape="poly" id="edge59_Node000016_Node000039" title=" " alt="" coords="880,1681,867,1843,839,2059,819,2167,796,2267,767,2349,752,2382,734,2407,720,2420,705,2430,701,2426,717,2416,730,2403,747,2379,763,2347,790,2265,814,2166,834,2058,862,1843,878,1686"/>
-<area shape="rect" id="Node000040" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a94161cac4e0347106d9eca8be3246dfd" title="Add parallel&#45;lines constraint by IDs." alt="" coords="538,2502,702,2564"/>
-<area shape="poly" id="edge61_Node000016_Node000040" title=" " alt="" coords="881,1681,870,1860,844,2100,825,2223,800,2334,770,2427,753,2464,734,2492,720,2505,704,2515,701,2511,717,2501,730,2489,749,2461,765,2425,795,2333,820,2222,839,2099,865,1859,879,1686"/>
-<area shape="rect" id="Node000041" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab34a6d3e1ba2dc93955e7acde536a7fb" title="Add perpendicular&#45;lines constraint by IDs." alt="" coords="522,2588,718,2649"/>
-<area shape="poly" id="edge62_Node000016_Node000041" title=" " alt="" coords="882,1681,874,1874,864,2003,849,2141,830,2277,805,2402,773,2505,755,2546,734,2577,720,2591,717,2587,730,2574,750,2543,769,2503,800,2400,825,2276,844,2140,858,2003,868,1874,880,1686"/>
-<area shape="rect" id="Node000042" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aefd4fb76785f5539a9297d3403894dd4" title="Add line&#45;on&#45;circle constraint by IDs." alt="" coords="538,2673,702,2734"/>
-<area shape="poly" id="edge63_Node000016_Node000042" title=" " alt="" coords="882,1681,877,1890,868,2031,854,2182,835,2331,810,2469,794,2530,776,2583,757,2628,734,2663,720,2676,704,2686,701,2682,717,2672,730,2659,752,2625,772,2581,789,2528,805,2468,830,2331,849,2181,862,2030,871,1890,880,1686"/>
-<area shape="rect" id="Node000043" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#abdec8ba9cfb8eb7a2b086fbefcc6e852" title=" " alt="" coords="538,2758,702,2820"/>
-<area shape="poly" id="edge64_Node000016_Node000043" title=" " alt="" coords="883,1681,879,1905,872,2058,859,2222,841,2386,814,2536,798,2602,779,2661,758,2710,734,2748,721,2762,704,2772,702,2767,717,2757,730,2745,754,2707,774,2659,793,2601,809,2535,835,2385,854,2222,866,2058,874,1905,881,1686"/>
-<area shape="rect" id="Node000044" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a03f35ae2d8a6a0fd64a6c94c70617355" title=" " alt="" coords="531,2844,709,2905"/>
-<area shape="poly" id="edge66_Node000016_Node000044" title=" " alt="" coords="883,1681,882,1921,876,2086,864,2263,846,2440,819,2603,802,2675,782,2739,760,2792,734,2833,711,2854,708,2849,730,2830,755,2790,777,2737,797,2674,814,2602,840,2440,859,2263,870,2085,877,1921,882,1686"/>
-<area shape="rect" id="Node000045" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aa27d226454c79626d2883d452227300e" title=" " alt="" coords="538,2929,702,2990"/>
-<area shape="poly" id="edge68_Node000016_Node000045" title=" " alt="" coords="884,1680,885,1935,880,2112,869,2303,851,2494,824,2670,806,2748,786,2816,762,2874,734,2919,720,2933,704,2943,701,2938,717,2928,730,2915,757,2872,780,2815,801,2747,818,2669,845,2493,864,2303,874,2111,879,1934,882,1685"/>
-<area shape="rect" id="Node000046" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a92dd83622c0f7193f30f5110983321e3" title=" " alt="" coords="538,3014,702,3076"/>
-<area shape="poly" id="edge69_Node000016_Node000046" title=" " alt="" coords="881,1681,866,1970,835,2388,815,2598,791,2784,764,2925,750,2973,734,3004,720,3018,703,3029,702,3024,717,3014,730,3001,745,2971,759,2924,786,2783,810,2598,830,2388,861,1970,879,1686"/>
-<area shape="rect" id="Node000047" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aac6cef4fd8e57b9e3608ac457b5fe715" title="Add point&#45;line distance constraint by IDs." alt="" coords="538,233,702,294"/>
-<area shape="poly" id="edge70_Node000016_Node000047" title=" " alt="" coords="877,1590,860,1311,829,904,808,700,785,520,759,383,745,336,730,308,717,295,703,285,702,280,720,291,734,305,750,334,764,382,790,519,814,699,834,904,866,1310,882,1591"/>
-<area shape="rect" id="Node000048" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab233bc2f7225f7f0639f96610c81f14f" title=" " alt="" coords="538,318,702,380"/>
-<area shape="poly" id="edge71_Node000016_Node000048" title=" " alt="" coords="880,1590,878,1345,873,1173,862,987,843,802,816,632,799,557,779,491,756,436,730,393,717,380,703,370,701,366,720,376,734,390,761,433,784,489,804,555,822,631,849,801,867,987,878,1172,884,1344,885,1591"/>
-<area shape="rect" id="Node000049" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a52b1e82d43d52b158da2fdf3deef35ac" title=" " alt="" coords="538,404,702,465"/>
-<area shape="poly" id="edge73_Node000016_Node000049" title=" " alt="" coords="880,1591,876,1361,869,1201,857,1028,838,857,812,699,795,630,776,569,755,518,730,479,717,466,704,456,702,451,721,462,734,475,759,515,781,567,800,628,817,698,844,856,862,1028,874,1200,881,1360,885,1592"/>
-<area shape="rect" id="Node000050" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a6b6645773c95ffa7ecc9f36aa0419e7a" title="Add point&#45;on&#45;line constraint by IDs." alt="" coords="538,489,702,550"/>
-<area shape="poly" id="edge74_Node000016_Node000050" title=" " alt="" coords="879,1590,871,1376,863,1230,849,1073,830,916,805,773,789,709,772,654,752,607,730,571,717,557,704,547,702,542,721,553,734,567,757,604,777,652,794,708,810,772,836,916,855,1072,868,1229,877,1376,884,1591"/>
-<area shape="poly" id="edge33_Node000017_Node000017" title=" " alt="" coords="397,1977,383,1971,358,1969,337,1971,322,1976,315,1982,314,1991,309,1989,310,1980,320,1971,336,1965,358,1964,385,1966,402,1975"/>
-<area shape="poly" id="edge36_Node000019_Node000017" title=" " alt="" coords="524,770,510,785,484,829,460,885,440,953,423,1031,396,1206,378,1395,368,1584,363,1756,362,1990,357,1989,358,1756,363,1584,373,1395,391,1205,418,1030,435,952,455,884,479,826,506,782,526,765"/>
-<area shape="poly" id="edge47_Node000029_Node000017" title=" " alt="" coords="523,1626,510,1639,475,1680,446,1726,422,1776,403,1826,378,1919,366,1991,361,1989,373,1918,398,1824,417,1773,441,1724,471,1677,506,1635,526,1621"/>
-<area shape="poly" id="edge53_Node000034_Node000017" title=" " alt="" coords="520,2023,442,2023,440,2019,525,2019"/>
-<area shape="poly" id="edge55_Node000035_Node000017" title=" " alt="" coords="521,2076,442,2050,440,2045,526,2074"/>
-<area shape="poly" id="edge60_Node000039_Node000017" title=" " alt="" coords="522,2419,506,2407,471,2365,441,2318,417,2269,398,2218,373,2124,363,2055,363,2049,378,2123,403,2216,422,2266,446,2316,475,2362,510,2403,527,2418"/>
-<area shape="poly" id="edge65_Node000043_Node000017" title=" " alt="" coords="522,2761,506,2748,494,2715,477,2646,434,2440,364,2055,366,2050,440,2439,482,2645,499,2713,510,2745,527,2761"/>
-<area shape="poly" id="edge67_Node000044_Node000017" title=" " alt="" coords="516,2842,506,2833,482,2799,468,2767,462,2736,460,2705,463,2639,462,2601,457,2559,364,2055,367,2050,463,2558,468,2601,468,2639,466,2705,467,2735,473,2765,487,2796,510,2830,521,2842"/>
-<area shape="poly" id="edge72_Node000048_Node000017" title=" " alt="" coords="524,378,510,393,492,430,476,490,460,570,446,667,422,899,402,1160,375,1668,363,1990,358,1989,370,1668,396,1159,416,899,441,667,455,569,471,489,487,428,506,390,526,373"/>
+<area shape="poly" id="edge23_Node000012_Node000006" title=" " alt="" coords="1057,239,968,212,966,207,1062,236"/>
+<area shape="poly" id="edge24_Node000012_Node000007" title=" " alt="" coords="1032,255,914,242,787,224,727,212,724,207,788,218,915,237,1036,252"/>
+<area shape="poly" id="edge25_Node000012_Node000012" title=" " alt="" coords="1192,229,1178,224,1151,221,1126,223,1111,228,1105,234,1107,242,1101,242,1100,232,1108,224,1125,218,1151,216,1179,218,1197,226"/>
+<area shape="rect" id="Node000014" href="$structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a99f0e928eebfacb51d696d0f76941b6e" title="Validate that descriptor has correct number of objects for its type." alt="" coords="1061,1564,1241,1625"/>
+<area shape="poly" id="edge27_Node000013_Node000014" title=" " alt="" coords="1410,949,1167,1564,1162,1562,1407,953"/>
+<area shape="rect" id="Node000015" href="$classOurPaintDCM_1_1DCMManager.html#ae497fb8e8aef91685c75adaaad740a1f" title="Add a new requirement using descriptor." alt="" coords="789,3039,992,3083"/>
+<area shape="poly" id="edge28_Node000014_Node000015" title=" " alt="" coords="1144,1640,898,3039,893,3037,1139,1641"/>
+<area shape="rect" id="Node000017" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a83793b5b89f46cb835972736f83f02f2" title="Add a requirement using a descriptor (unified high&#45;level interface)." alt="" coords="808,1564,973,1625"/>
+<area shape="poly" id="edge33_Node000014_Node000017" title=" " alt="" coords="1043,1596,975,1597,972,1592,1047,1593"/>
+<area shape="poly" id="edge32_Node000015_Node000008" title=" " alt="" coords="830,3090,757,3118,716,3128,672,3135,628,3137,585,3132,544,3120,506,3098,447,3048,399,2998,361,2948,331,2897,309,2846,293,2793,283,2739,277,2684,274,2567,275,2441,271,2302,265,2228,254,2149,209,1846,175,1535,149,1230,130,943,111,469,108,211,109,206,116,469,136,943,154,1230,180,1535,215,1845,259,2149,270,2227,277,2302,281,2441,280,2567,283,2684,289,2739,299,2792,314,2844,336,2895,365,2945,403,2995,451,3044,510,3093,546,3115,586,3127,628,3131,672,3130,715,3123,756,3113,825,3090"/>
+<area shape="poly" id="edge29_Node000015_Node000015" title=" " alt="" coords="932,3023,917,3020,890,3017,866,3019,851,3024,845,3030,846,3040,842,3037,840,3028,848,3020,865,3014,891,3012,919,3014,937,3024"/>
+<area shape="rect" id="Node000016" href="$classOurPaintDCM_1_1DCMManager.html#a025998d10beb0c0b09bd3f440e89e346" title=" " alt="" coords="508,3039,739,3083"/>
+<area shape="poly" id="edge30_Node000015_Node000016" title=" " alt="" coords="771,3061,740,3064,740,3058,776,3061"/>
+<area shape="poly" id="edge31_Node000016_Node000016" title=" " alt="" coords="666,3023,651,3020,624,3017,599,3019,583,3024,577,3030,578,3040,574,3037,572,3028,580,3020,598,3014,624,3012,652,3014,671,3024"/>
+<area shape="rect" id="Node000018" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1a0cc2370e25d558644ceeba4df39a36" title=" " alt="" coords="276,2076,440,2137"/>
+<area shape="poly" id="edge34_Node000017_Node000018" title=" " alt="" coords="886,1548,880,1361,873,1235,860,1102,841,972,815,855,799,805,781,761,760,726,738,700,719,690,692,682,623,676,555,682,528,690,510,700,491,729,474,778,458,844,444,926,419,1124,399,1349,374,1790,363,2076,358,2075,368,1790,394,1348,414,1124,438,926,453,843,469,776,487,726,506,696,526,685,554,677,623,670,693,677,721,685,741,696,765,723,786,759,804,803,820,854,846,971,865,1102,878,1235,886,1360,892,1549"/>
+<area shape="rect" id="Node000019" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1eb6992b2b5c75e34e5c4d084303c0e9" title=" " alt="" coords="542,710,706,772"/>
+<area shape="poly" id="edge36_Node000017_Node000019" title=" " alt="" coords="884,1548,871,1380,844,1153,824,1037,800,932,771,845,755,811,737,785,723,772,707,762,705,757,726,768,741,782,759,809,776,843,805,930,829,1036,849,1152,876,1380,889,1548"/>
+<area shape="rect" id="Node000020" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a19a0efbb68c751c0c41f8751ff0e3a3b" title=" " alt="" coords="542,796,706,857"/>
+<area shape="poly" id="edge37_Node000017_Node000020" title=" " alt="" coords="883,1547,867,1396,838,1194,819,1092,795,999,768,923,753,894,737,871,722,857,707,847,705,842,726,853,741,867,758,891,773,921,800,998,824,1091,844,1193,872,1395,888,1548"/>
+<area shape="rect" id="Node000021" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae0fe011c029c57565e4b49069c77fd87" title=" " alt="" coords="542,881,706,942"/>
+<area shape="poly" id="edge39_Node000017_Node000021" title=" " alt="" coords="881,1548,863,1413,833,1236,813,1148,791,1067,765,1001,737,956,723,943,707,933,705,928,726,939,741,953,770,999,796,1066,818,1146,838,1235,869,1412,887,1548"/>
+<area shape="rect" id="Node000022" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a8c343229dbfbf8badf9d0db172d2e4b5" title="Add arc&#45;center perpendicular&#45;bisector constraint by ID." alt="" coords="512,966,736,1028"/>
+<area shape="poly" id="edge40_Node000017_Node000022" title=" " alt="" coords="887,1548,883,1446,875,1381,862,1311,844,1239,817,1168,782,1101,737,1041,727,1031,726,1026,741,1038,787,1098,822,1166,849,1237,868,1310,880,1380,888,1446,893,1549"/>
+<area shape="rect" id="Node000023" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#af56a89a8522bbf3edf727b64ba370969" title=" " alt="" coords="542,1052,706,1113"/>
+<area shape="poly" id="edge41_Node000017_Node000023" title=" " alt="" coords="885,1548,875,1461,852,1348,833,1289,808,1231,776,1176,737,1127,722,1114,707,1105,705,1100,725,1110,741,1123,781,1173,813,1228,838,1287,857,1347,881,1460,890,1549"/>
+<area shape="rect" id="Node000024" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a9c91e4d20ba8ce72bd144e610a4d6d0e" title=" " alt="" coords="542,1137,706,1198"/>
+<area shape="poly" id="edge42_Node000017_Node000024" title=" " alt="" coords="881,1548,867,1476,840,1386,822,1339,798,1293,771,1250,738,1212,707,1191,706,1186,741,1208,775,1247,803,1291,827,1337,846,1384,872,1475,886,1549"/>
+<area shape="rect" id="Node000025" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a21c9ceca2c22eebc4e434fb9b3b51ab4" title=" " alt="" coords="534,1222,713,1284"/>
+<area shape="poly" id="edge43_Node000017_Node000025" title=" " alt="" coords="875,1548,857,1492,828,1425,789,1357,765,1326,738,1298,714,1281,712,1275,741,1294,769,1322,793,1354,833,1423,862,1490,880,1549"/>
+<area shape="rect" id="Node000026" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a26e77bff03890c5c550edb0ca83caa7c" title=" " alt="" coords="542,1308,706,1369"/>
+<area shape="poly" id="edge44_Node000017_Node000026" title=" " alt="" coords="865,1550,844,1511,814,1466,779,1422,738,1383,707,1364,706,1359,741,1379,783,1418,819,1463,848,1508,871,1550"/>
+<area shape="rect" id="Node000027" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a76ba33b93572f2e89f05b84bdf535a54" title=" " alt="" coords="542,1393,706,1454"/>
+<area shape="poly" id="edge45_Node000017_Node000027" title=" " alt="" coords="846,1553,797,1510,738,1469,707,1452,705,1447,741,1464,800,1506,851,1552"/>
+<area shape="rect" id="Node000028" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aa7730b0f7b9e3c39b8b6b09ef33e6ada" title=" " alt="" coords="542,1478,706,1540"/>
+<area shape="poly" id="edge46_Node000017_Node000028" title=" " alt="" coords="791,1565,707,1538,705,1533,796,1562"/>
+<area shape="rect" id="Node000029" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1d2ab3353d36a616b6ae28d6f050a361" title=" " alt="" coords="542,1564,706,1625"/>
+<area shape="poly" id="edge47_Node000017_Node000029" title=" " alt="" coords="790,1596,707,1597,705,1592,795,1593"/>
+<area shape="rect" id="Node000030" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#afdd5741b1f8dcf7131eb29c048574cef" title=" " alt="" coords="542,1649,706,1710"/>
+<area shape="poly" id="edge48_Node000017_Node000030" title=" " alt="" coords="792,1627,708,1656,704,1651,795,1623"/>
+<area shape="rect" id="Node000031" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ac466f9644e6e868ae0fe6e762af71321" title="Fix a circle (center and radius) at its current position." alt="" coords="542,1734,706,1796"/>
+<area shape="poly" id="edge50_Node000017_Node000031" title=" " alt="" coords="847,1638,800,1683,741,1725,708,1741,704,1737,738,1720,797,1679,850,1634"/>
+<area shape="rect" id="Node000032" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#affa87d2377d064e0ec45687b246adc6b" title="Fix a line (both endpoints) at its current position." alt="" coords="542,1820,706,1881"/>
+<area shape="poly" id="edge51_Node000017_Node000032" title=" " alt="" coords="869,1637,848,1680,819,1726,783,1771,741,1810,708,1829,704,1825,738,1806,779,1767,814,1723,844,1678,867,1641"/>
+<area shape="rect" id="Node000033" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ad40b5a666e77e66f4b59e7cbc267bf6a" title="Fix a point at its current position." alt="" coords="542,1905,706,1966"/>
+<area shape="poly" id="edge52_Node000017_Node000033" title=" " alt="" coords="879,1638,862,1698,833,1766,793,1835,769,1867,741,1895,708,1916,704,1912,738,1891,765,1863,789,1832,828,1764,857,1696,877,1643"/>
+<area shape="rect" id="Node000034" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a090214a76b5dc63ba09897bac0f2e9d3" title="Add horizontal&#45;line constraint by ID." alt="" coords="542,1990,706,2052"/>
+<area shape="poly" id="edge53_Node000017_Node000034" title=" " alt="" coords="885,1638,872,1714,846,1804,827,1852,803,1898,775,1941,741,1980,708,2002,704,1999,738,1976,771,1938,798,1895,822,1849,840,1803,867,1712,883,1643"/>
+<area shape="rect" id="Node000035" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#acd956357db48bd2b5f0d0ef36c2c6259" title=" " alt="" coords="542,2076,706,2137"/>
+<area shape="poly" id="edge54_Node000017_Node000035" title=" " alt="" coords="888,1638,881,1729,857,1842,838,1902,813,1961,781,2016,741,2066,725,2079,708,2089,704,2085,722,2074,737,2062,776,2013,808,1958,833,1900,852,1840,875,1728,886,1643"/>
+<area shape="rect" id="Node000036" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab7272e28537c744756bc1356cd045ff3" title=" " alt="" coords="542,2161,706,2222"/>
+<area shape="poly" id="edge56_Node000017_Node000036" title=" " alt="" coords="891,1638,888,1743,880,1808,868,1879,849,1951,822,2023,787,2090,741,2151,725,2165,708,2175,704,2171,722,2160,737,2147,782,2087,817,2021,844,1950,862,1877,875,1807,883,1742,889,1643"/>
+<area shape="rect" id="Node000037" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a6342987e5432d4882aa87a2b75177010" title="Add line&#45;circle distance constraint by IDs." alt="" coords="542,2246,706,2308"/>
+<area shape="poly" id="edge58_Node000017_Node000037" title=" " alt="" coords="885,1638,869,1777,838,1954,818,2042,796,2123,770,2190,741,2236,726,2250,708,2260,705,2256,723,2246,737,2233,765,2187,791,2121,813,2041,833,1953,863,1776,883,1643"/>
+<area shape="rect" id="Node000038" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae80f0be1191f5e4cea9e36b6543e109d" title=" " alt="" coords="540,2332,708,2393"/>
+<area shape="poly" id="edge59_Node000017_Node000038" title=" " alt="" coords="886,1638,872,1793,844,1996,824,2098,800,2191,773,2268,758,2298,741,2321,727,2335,710,2345,707,2341,723,2331,737,2318,753,2295,768,2266,795,2189,819,2097,838,1995,867,1793,884,1643"/>
+<area shape="rect" id="Node000039" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a0e9a8ad04cc56cca3511a3c2faa33bbc" title="Add angle&#45;between&#45;lines constraint by IDs." alt="" coords="542,2417,706,2478"/>
+<area shape="poly" id="edge60_Node000017_Node000039" title=" " alt="" coords="887,1638,876,1809,849,2037,829,2153,805,2258,776,2346,759,2380,741,2407,726,2421,708,2432,705,2427,723,2417,737,2403,755,2377,771,2344,800,2257,824,2151,844,2036,871,1808,886,1643"/>
+<area shape="rect" id="Node000040" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#af6a679a9af232e3fb475b5aa4afa5adb" title=" " alt="" coords="542,2502,706,2564"/>
+<area shape="poly" id="edge61_Node000017_Node000040" title=" " alt="" coords="888,1638,879,1824,854,2078,835,2207,810,2326,779,2424,761,2462,741,2492,726,2507,708,2517,705,2513,723,2502,737,2489,757,2460,774,2422,805,2324,830,2206,849,2077,874,1824,886,1643"/>
+<area shape="rect" id="Node000041" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a94161cac4e0347106d9eca8be3246dfd" title="Add parallel&#45;lines constraint by IDs." alt="" coords="542,2588,706,2649"/>
+<area shape="poly" id="edge63_Node000017_Node000041" title=" " alt="" coords="889,1638,882,1839,873,1974,859,2119,840,2262,815,2393,782,2501,763,2544,741,2577,726,2592,708,2603,705,2598,723,2588,737,2574,758,2542,777,2500,810,2392,835,2261,854,2118,868,1974,877,1839,887,1643"/>
+<area shape="rect" id="Node000042" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab34a6d3e1ba2dc93955e7acde536a7fb" title="Add perpendicular&#45;lines constraint by IDs." alt="" coords="526,2673,722,2734"/>
+<area shape="poly" id="edge64_Node000017_Node000042" title=" " alt="" coords="890,1638,885,1855,877,2002,864,2160,845,2316,819,2460,803,2524,785,2579,765,2626,741,2663,724,2679,720,2675,737,2659,760,2624,780,2578,798,2522,814,2459,840,2316,859,2159,872,2002,880,1855,888,1643"/>
+<area shape="rect" id="Node000043" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aefd4fb76785f5539a9297d3403894dd4" title="Add line&#45;on&#45;circle constraint by IDs." alt="" coords="542,2758,706,2820"/>
+<area shape="poly" id="edge65_Node000017_Node000043" title=" " alt="" coords="890,1638,888,1870,881,2029,869,2200,851,2371,824,2527,807,2596,788,2657,766,2708,741,2748,726,2763,707,2774,705,2769,723,2759,737,2745,762,2706,783,2655,802,2595,819,2526,845,2370,864,2200,876,2029,883,1870,888,1643"/>
+<area shape="rect" id="Node000044" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#abdec8ba9cfb8eb7a2b086fbefcc6e852" title=" " alt="" coords="542,2844,706,2905"/>
+<area shape="poly" id="edge66_Node000017_Node000044" title=" " alt="" coords="891,1638,891,1885,885,2056,874,2241,856,2425,829,2594,811,2669,791,2735,768,2790,741,2833,726,2848,707,2859,705,2854,723,2844,737,2830,763,2788,786,2733,806,2668,823,2593,850,2424,869,2240,880,2056,885,1885,889,1643"/>
+<area shape="rect" id="Node000045" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a03f35ae2d8a6a0fd64a6c94c70617355" title=" " alt="" coords="534,2929,713,2990"/>
+<area shape="poly" id="edge68_Node000017_Node000045" title=" " alt="" coords="888,1638,873,1920,841,2324,821,2527,797,2706,771,2842,757,2889,741,2919,714,2941,712,2936,737,2915,752,2887,766,2841,792,2705,815,2526,836,2324,867,1919,886,1643"/>
+<area shape="rect" id="Node000046" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aa27d226454c79626d2883d452227300e" title=" " alt="" coords="542,233,706,294"/>
+<area shape="poly" id="edge70_Node000017_Node000046" title=" " alt="" coords="884,1548,867,1277,835,883,814,686,791,512,765,380,751,335,737,308,723,294,707,284,705,279,726,290,741,305,756,333,770,379,796,511,820,685,840,883,872,1276,889,1549"/>
+<area shape="rect" id="Node000047" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a92dd83622c0f7193f30f5110983321e3" title=" " alt="" coords="542,318,706,380"/>
+<area shape="poly" id="edge71_Node000017_Node000047" title=" " alt="" coords="887,1547,884,1310,878,1144,867,965,848,786,822,623,805,550,785,487,763,434,737,393,723,379,707,369,705,364,726,375,741,390,767,432,790,485,810,549,827,622,854,786,872,964,883,1143,890,1310,892,1549"/>
+<area shape="rect" id="Node000048" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#aac6cef4fd8e57b9e3608ac457b5fe715" title="Add point&#45;line distance constraint by IDs." alt="" coords="542,404,706,465"/>
+<area shape="poly" id="edge72_Node000017_Node000048" title=" " alt="" coords="886,1547,882,1324,874,1170,862,1005,843,840,817,690,801,623,782,565,761,516,737,479,723,465,707,454,705,449,726,460,741,475,766,514,787,563,806,622,822,688,848,840,867,1004,879,1170,887,1324,892,1548"/>
+<area shape="rect" id="Node000049" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab233bc2f7225f7f0639f96610c81f14f" title=" " alt="" coords="542,489,706,550"/>
+<area shape="poly" id="edge73_Node000017_Node000049" title=" " alt="" coords="886,1548,879,1340,870,1198,857,1046,838,896,812,757,797,696,779,643,759,598,737,564,723,550,707,540,705,535,726,546,741,561,764,596,784,641,802,695,818,756,843,895,862,1046,876,1198,884,1340,891,1549"/>
+<area shape="rect" id="Node000050" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a52b1e82d43d52b158da2fdf3deef35ac" title=" " alt="" coords="542,574,706,636"/>
+<area shape="poly" id="edge75_Node000017_Node000050" title=" " alt="" coords="885,1548,874,1358,850,1092,830,956,806,831,775,728,757,687,737,656,722,641,707,630,705,625,726,637,741,653,762,685,780,726,811,830,836,955,855,1091,880,1357,890,1549"/>
+<area shape="poly" id="edge35_Node000018_Node000018" title=" " alt="" coords="397,2062,383,2057,358,2054,337,2056,322,2061,315,2067,314,2076,309,2075,310,2065,320,2056,336,2051,358,2049,385,2052,402,2060"/>
+<area shape="poly" id="edge38_Node000020_Node000018" title=" " alt="" coords="527,853,510,871,483,914,460,971,440,1039,422,1116,396,1291,378,1480,368,1669,363,1841,362,2075,357,2075,357,1841,362,1669,373,1480,390,1290,417,1115,435,1037,455,969,479,912,506,867,529,849"/>
+<area shape="poly" id="edge49_Node000030_Node000018" title=" " alt="" coords="526,1709,510,1724,475,1765,446,1811,422,1861,403,1911,378,2005,366,2076,360,2075,373,2003,398,1909,417,1858,441,1809,471,1762,506,1720,529,1705"/>
+<area shape="poly" id="edge55_Node000035_Node000018" title=" " alt="" coords="524,2108,442,2109,440,2104,528,2105"/>
+<area shape="poly" id="edge57_Node000036_Node000018" title=" " alt="" coords="524,2162,442,2135,440,2130,529,2159"/>
+<area shape="poly" id="edge62_Node000040_Node000018" title=" " alt="" coords="525,2506,506,2492,471,2451,441,2404,417,2354,398,2304,373,2209,363,2140,363,2135,378,2208,403,2302,422,2352,446,2401,475,2447,510,2488,530,2505"/>
+<area shape="poly" id="edge67_Node000044_Node000018" title=" " alt="" coords="525,2849,506,2833,489,2809,473,2777,445,2696,421,2598,402,2492,374,2284,362,2140,363,2135,379,2283,407,2491,427,2597,450,2695,478,2775,494,2806,510,2830,531,2849"/>
+<area shape="poly" id="edge69_Node000045_Node000018" title=" " alt="" coords="519,2930,506,2919,487,2891,470,2855,440,2763,416,2653,397,2532,370,2299,361,2140,362,2135,376,2298,402,2531,421,2652,446,2762,475,2853,492,2888,510,2915,524,2930"/>
+<area shape="poly" id="edge74_Node000049_Node000018" title=" " alt="" coords="526,547,510,564,493,599,477,655,448,822,424,1041,404,1287,376,1768,363,2075,358,2075,371,1768,399,1287,419,1040,443,822,472,654,488,597,506,561,529,542"/>
 </map>

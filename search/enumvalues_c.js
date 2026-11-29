@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['well_5fconstrained_0',['WELL_CONSTRAINED',['../namespaceOurPaintDCM_1_1Utils.html#ae51395db4b382114f464d061563658caaa6fe173e0f8c78314af47a9713c5e85e',1,'OurPaintDCM::Utils']]]
+  ['second_5fcontains_5ffirst_0',['SECOND_CONTAINS_FIRST',['../namespaceOurPaintDCM_1_1Utils.html#ab645409a2e80572dfe1eb4a90d52c83eae2f17fe892955d9c9dd80ebbe55108ad',1,'OurPaintDCM::Utils']]],
+  ['singular_5fsystem_1',['SINGULAR_SYSTEM',['../namespaceOurPaintDCM_1_1Utils.html#ae51395db4b382114f464d061563658caa718dd381fba412c630106d7a86168c91',1,'OurPaintDCM::Utils']]]
 ];

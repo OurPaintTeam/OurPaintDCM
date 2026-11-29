@@ -37,5 +37,6 @@ var searchData=
   ['getvarcount_34',['getVarCount',['../classOurPaintDCM_1_1Function_1_1RequirementFunction.html#aee8bda40c087840aecc12697bbfff445',1,'OurPaintDCM::Function::RequirementFunction']]],
   ['getvariables_35',['getVariables',['../classOurPaintDCM_1_1Requirements_1_1Components.html#a12dc18c89ae78e0f34580c71f9fd4863',1,'OurPaintDCM::Requirements::Components']]],
   ['getvars_36',['getVars',['../classOurPaintDCM_1_1Function_1_1RequirementFunction.html#ae1be5f653f54ff560635322a6892086e',1,'OurPaintDCM::Function::RequirementFunction']]],
-  ['getweight_37',['getWeight',['../classOurPaintDCM_1_1Function_1_1RequirementFunction.html#ade767e09c4f222ae5446ef14370082fe',1,'OurPaintDCM::Function::RequirementFunction']]]
+  ['getweight_37',['getWeight',['../classOurPaintDCM_1_1Function_1_1RequirementFunction.html#ade767e09c4f222ae5446ef14370082fe',1,'OurPaintDCM::Function::RequirementFunction']]],
+  ['group_38',['group',['../classOurPaintDCM_1_1System_1_1Detail_1_1ConstraintDependencyAnalysis.html#a03e0c8a1fc1f4a7f184e5d8b85bb1adf',1,'OurPaintDCM::System::Detail::ConstraintDependencyAnalysis::group(std::size_t row, std::size_t factorColumn)'],['../classOurPaintDCM_1_1System_1_1Detail_1_1ConstraintDependencyAnalysis.html#aba31ec1a878b3d2429407e2c04667b3e',1,'OurPaintDCM::System::Detail::ConstraintDependencyAnalysis::group(std::size_t row, std::vector&lt; double &gt; coefficients)']]]
 ];

@@ -7,6 +7,7 @@ var classOurPaintDCM_1_1System_1_1RequirementFunctionSystem =
     [ "addFunction", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#aecf2c9fa7cd06edf3b6c169cf75bb6f0", null ],
     [ "clear", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a824715e0a62df24ff842b8d4e67f5244", null ],
     [ "diagnose", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a8f96c81bb276723a0af91a99aa62806e", null ],
+    [ "diagnoseCompatibility", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a052c15af6f861bccbc75532627148432", null ],
     [ "diagnoseDetailed", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#ad290244ff6adac1d6c6edf89998fdd2d", null ],
     [ "diagnoseWithVariables", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#af41864537cc4cee1e025bfa176cc4d5d", null ],
     [ "getAllVars", "classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#ae7f159304006054961ea105b3c0af26b", null ],

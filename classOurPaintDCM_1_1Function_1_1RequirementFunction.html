@@ -113,12 +113,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aeedcead25664bba7c01762747ed41c91" id="r_aeedcead25664bba7c01762747ed41c91"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeedcead25664bba7c01762747ed41c91">tryGetAssignment</a> (<a class="el" href="RequirementFunction_8h.html#ae61d1f6bb7d742deea219e333d97ef70">VAR</a> &amp;variable, double &amp;target) const</td></tr>
 <tr class="memitem:aa0eaba049d9586082d4cac16711b1199" id="r_aa0eaba049d9586082d4cac16711b1199"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0eaba049d9586082d4cac16711b1199">setRequirementId</a> (<a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> id)</td></tr>
 <tr class="memitem:aa3f876c8713cc53df76a6304d1d99303" id="r_aa3f876c8713cc53df76a6304d1d99303"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa3f876c8713cc53df76a6304d1d99303">requirementId</a> () const</td></tr>
+<tr class="memitem:ab3e308c6c1a80e22a5fecba087070e2e" id="r_ab3e308c6c1a80e22a5fecba087070e2e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3e308c6c1a80e22a5fecba087070e2e">setFigureIds</a> (std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt; ids)</td></tr>
+<tr class="memitem:add079df25a3d7d0f374139f5d7d77aea" id="r_add079df25a3d7d0f374139f5d7d77aea"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#add079df25a3d7d0f374139f5d7d77aea">figureIds</a> () const noexcept</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pri-attribs" class="groupheader"><a id="pri-attribs" name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a575e92f0ffc1de3b65dd70a81484c492" id="r_a575e92f0ffc1de3b65dd70a81484c492"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9">Utils::RequirementType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a575e92f0ffc1de3b65dd70a81484c492">_type</a></td></tr>
 <tr class="memitem:a37ee9afda411f49c6a4f907e4d335f95" id="r_a37ee9afda411f49c6a4f907e4d335f95"><td class="memItemLeft" align="right" valign="top">std::shared_ptr&lt;::ErrorFunction &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a37ee9afda411f49c6a4f907e4d335f95">_math</a></td></tr>
 <tr class="memitem:aa7761cb62d3a981af68cbcbc4f47f08f" id="r_aa7761cb62d3a981af68cbcbc4f47f08f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7761cb62d3a981af68cbcbc4f47f08f">_requirementId</a></td></tr>
+<tr class="memitem:a5e79f1f16b40fc4ea44b79f554ccd4dc" id="r_a5e79f1f16b40fc4ea44b79f554ccd4dc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5e79f1f16b40fc4ea44b79f554ccd4dc">_figureIds</a></td></tr>
 </table>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae93f895112a99a1209a7d7fa8ee04b8a" name="ae93f895112a99a1209a7d7fa8ee04b8a"></a>
@@ -151,6 +154,31 @@ Private Attributes</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="add079df25a3d7d0f374139f5d7d77aea" name="add079df25a3d7d0f374139f5d7d77aea"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add079df25a3d7d0f374139f5d7d77aea">&#9670;&#160;</a></span>figureIds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt; &amp; OurPaintDCM::Function::RequirementFunction::figureIds </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a56451644d5308a3362626182f98b95e9" name="a56451644d5308a3362626182f98b95e9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a56451644d5308a3362626182f98b95e9">&#9670;&#160;</a></span>getType()</h2>
 
@@ -331,6 +359,31 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="ab3e308c6c1a80e22a5fecba087070e2e" name="ab3e308c6c1a80e22a5fecba087070e2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3e308c6c1a80e22a5fecba087070e2e">&#9670;&#160;</a></span>setFigureIds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void OurPaintDCM::Function::RequirementFunction::setFigureIds </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>ids</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aa0eaba049d9586082d4cac16711b1199" name="aa0eaba049d9586082d4cac16711b1199"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aa0eaba049d9586082d4cac16711b1199">&#9670;&#160;</a></span>setRequirementId()</h2>
 
@@ -421,6 +474,28 @@ Here is the call graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a5e79f1f16b40fc4ea44b79f554ccd4dc" name="a5e79f1f16b40fc4ea44b79f554ccd4dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5e79f1f16b40fc4ea44b79f554ccd4dc">&#9670;&#160;</a></span>_figureIds</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;<a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">Utils::ID</a>&gt; OurPaintDCM::Function::RequirementFunction::_figureIds</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel private">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a37ee9afda411f49c6a4f907e4d335f95" name="a37ee9afda411f49c6a4f907e4d335f95"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a37ee9afda411f49c6a4f907e4d335f95">&#9670;&#160;</a></span>_math</h2>
 

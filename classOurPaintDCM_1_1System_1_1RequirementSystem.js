@@ -1,7 +1,7 @@
 var classOurPaintDCM_1_1System_1_1RequirementSystem =
 [
     [ "RequirementEntry", "structOurPaintDCM_1_1System_1_1RequirementSystem_1_1RequirementEntry.html", "structOurPaintDCM_1_1System_1_1RequirementSystem_1_1RequirementEntry" ],
-    [ "RequirementSystem", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a2a4882cce4abdf34b7cec0618f436116", null ],
+    [ "RequirementSystem", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae7901c398d39925054f7b35d140ba7b4", null ],
     [ "addArcAngle", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1eb6992b2b5c75e34e5c4d084303c0e9", null ],
     [ "addArcArcMidpoint", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a19a0efbb68c751c0c41f8751ff0e3a3b", null ],
     [ "addArcArcTangent", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#ae0fe011c029c57565e4b49069c77fd87", null ],
@@ -69,6 +69,7 @@ var classOurPaintDCM_1_1System_1_1RequirementSystem =
     [ "::OurPaintDCM::DCMManager", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1a0cc2370e25d558644ceeba4df39a36", null ],
     [ "_coincidentPointGroups", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a113d8c528952be24d359ebbb788412dd", null ],
     [ "_figureScope", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a12e3acc09fb8f51c80d6549e3b7a073c", null ],
+    [ "_geometryPolicy", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a02d291fa9ef0ee5b92b71477009b66e4", null ],
     [ "_pointRepresentative", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#aec656f7a27c0130de6d0fb6b5a3393d2", null ],
     [ "_reqIdGen", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#af08a754bfa775add4dbe52c49e797d6a", null ],
     [ "_requirements", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a36a15818b9622a1f33e27170eb8443a7", null ],

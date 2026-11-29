@@ -37,9 +37,20 @@ var annotated_dup =
         [ "Components", "classOurPaintDCM_1_1Requirements_1_1Components.html", "classOurPaintDCM_1_1Requirements_1_1Components" ]
       ] ],
       [ "System", "namespaceOurPaintDCM_1_1System.html", [
+        [ "Detail", "namespaceOurPaintDCM_1_1System_1_1Detail.html", [
+          [ "ConstraintDependencyAnalysis", "classOurPaintDCM_1_1System_1_1Detail_1_1ConstraintDependencyAnalysis.html", "classOurPaintDCM_1_1System_1_1Detail_1_1ConstraintDependencyAnalysis" ],
+          [ "ConstraintRankAnalysis", "structOurPaintDCM_1_1System_1_1Detail_1_1ConstraintRankAnalysis.html", "structOurPaintDCM_1_1System_1_1Detail_1_1ConstraintRankAnalysis" ]
+        ] ],
         [ "ArticulationDecomposition", "structOurPaintDCM_1_1System_1_1ArticulationDecomposition.html", "structOurPaintDCM_1_1System_1_1ArticulationDecomposition" ],
+        [ "ConstraintDiagnosticOptions", "structOurPaintDCM_1_1System_1_1ConstraintDiagnosticOptions.html", "structOurPaintDCM_1_1System_1_1ConstraintDiagnosticOptions" ],
+        [ "ConstraintDependencyTerm", "structOurPaintDCM_1_1System_1_1ConstraintDependencyTerm.html", "structOurPaintDCM_1_1System_1_1ConstraintDependencyTerm" ],
+        [ "ConstraintDependency", "structOurPaintDCM_1_1System_1_1ConstraintDependency.html", "structOurPaintDCM_1_1System_1_1ConstraintDependency" ],
+        [ "ConstraintCompatibilityDiagnosis", "structOurPaintDCM_1_1System_1_1ConstraintCompatibilityDiagnosis.html", "structOurPaintDCM_1_1System_1_1ConstraintCompatibilityDiagnosis" ],
         [ "ConstraintBlock", "structOurPaintDCM_1_1System_1_1ConstraintBlock.html", "structOurPaintDCM_1_1System_1_1ConstraintBlock" ],
         [ "ConstraintDecomposition", "structOurPaintDCM_1_1System_1_1ConstraintDecomposition.html", "structOurPaintDCM_1_1System_1_1ConstraintDecomposition" ],
+        [ "ConstraintGroupLocation", "structOurPaintDCM_1_1System_1_1ConstraintGroupLocation.html", "structOurPaintDCM_1_1System_1_1ConstraintGroupLocation" ],
+        [ "ConstraintDiagnosticLimits", "structOurPaintDCM_1_1System_1_1ConstraintDiagnosticLimits.html", "structOurPaintDCM_1_1System_1_1ConstraintDiagnosticLimits" ],
+        [ "ConstraintDiagnosticLimitExceeded", "classOurPaintDCM_1_1System_1_1ConstraintDiagnosticLimitExceeded.html", "classOurPaintDCM_1_1System_1_1ConstraintDiagnosticLimitExceeded" ],
         [ "ConstraintEquation", "structOurPaintDCM_1_1System_1_1ConstraintEquation.html", "structOurPaintDCM_1_1System_1_1ConstraintEquation" ],
         [ "ConstraintLinearization", "structOurPaintDCM_1_1System_1_1ConstraintLinearization.html", "structOurPaintDCM_1_1System_1_1ConstraintLinearization" ],
         [ "ConstraintRankDiagnosis", "structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html", "structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis" ],
@@ -50,7 +61,10 @@ var annotated_dup =
       ] ],
       [ "PointTarget", "structOurPaintDCM_1_1PointTarget.html", "structOurPaintDCM_1_1PointTarget" ],
       [ "TargetSolveResult", "structOurPaintDCM_1_1TargetSolveResult.html", "structOurPaintDCM_1_1TargetSolveResult" ],
-      [ "DCMManager", "classOurPaintDCM_1_1DCMManager.html", "classOurPaintDCM_1_1DCMManager" ]
+      [ "DCMManager", "classOurPaintDCM_1_1DCMManager.html", "classOurPaintDCM_1_1DCMManager" ],
+      [ "ComponentConstraintDiagnosis", "structOurPaintDCM_1_1ComponentConstraintDiagnosis.html", "structOurPaintDCM_1_1ComponentConstraintDiagnosis" ],
+      [ "RequirementChangeDiagnosis", "structOurPaintDCM_1_1RequirementChangeDiagnosis.html", "structOurPaintDCM_1_1RequirementChangeDiagnosis" ],
+      [ "ConstraintSolveDiagnosis", "structOurPaintDCM_1_1ConstraintSolveDiagnosis.html", "structOurPaintDCM_1_1ConstraintSolveDiagnosis" ]
     ] ],
     [ "std", "namespacestd.html", [
       [ "hash&lt; OurPaintDCM::Utils::ID &gt;", "structstd_1_1hash_3_01OurPaintDCM_1_1Utils_1_1ID_01_4.html", "structstd_1_1hash_3_01OurPaintDCM_1_1Utils_1_1ID_01_4" ]
