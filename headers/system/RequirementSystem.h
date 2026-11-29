@@ -15,6 +15,8 @@ class DCMManager;
 }
 
 namespace OurPaintDCM::System {
+enum class GeometryPolicy { APPLY_ASSIGNMENTS, PRESERVE };
+
 /**
  * @brief High-level requirement system bound to GeometryStorage.
  *
@@ -47,6 +49,7 @@ class RequirementSystem : public RequirementFunctionSystem {
     };
 
     std::optional<std::vector<Utils::ID>> _figureScope;
+    GeometryPolicy _geometryPolicy;
     std::vector<RequirementEntry> _requirements;
     std::unordered_map<Utils::ID, Utils::ID> _pointRepresentative;
     std::unordered_map<Utils::ID, std::vector<Utils::ID>> _coincidentPointGroups;
@@ -83,7 +86,8 @@ public:
      * @param storage Pointer to the storage (must outlive this object).
      */
     explicit RequirementSystem(Figures::GeometryStorage* storage,
-        std::optional<std::vector<Utils::ID>> figureScope = std::nullopt);
+        std::optional<std::vector<Utils::ID>> figureScope = std::nullopt,
+        GeometryPolicy geometryPolicy = GeometryPolicy::APPLY_ASSIGNMENTS);
 
     /** Rank and local degrees of freedom of all geometry in this system's scope.
      * Coincident points share coordinates; mandatory arc conditions are included.

@@ -11,6 +11,7 @@ struct ConstraintEquation {
     std::size_t functionIndex;
     std::optional<Utils::ID> requirementId;
     double weight;
+    std::vector<Utils::ID> figureIds;
 };
 
 /** Owned numerical snapshot in the original function/coordinate order.

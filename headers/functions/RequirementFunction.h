@@ -6,6 +6,7 @@
 #include "ID.h"
 #include <memory>
 #include <optional>
+#include <vector>
 
 using VAR = double*;
 
@@ -16,6 +17,7 @@ class RequirementFunction {
     Utils::RequirementType _type;
     std::shared_ptr<::ErrorFunction> _math;
     std::optional<Utils::ID> _requirementId;
+    std::vector<Utils::ID> _figureIds;
 public:
     RequirementFunction(Utils::RequirementType type, std::shared_ptr<::ErrorFunction> function)
         : _type(type), _math(std::move(function)) {
@@ -32,6 +34,8 @@ public:
     }
     void setRequirementId(Utils::ID id) { _requirementId = id; }
     std::optional<Utils::ID> requirementId() const { return _requirementId; }
+    void setFigureIds(std::vector<Utils::ID> ids) { _figureIds = std::move(ids); }
+    const std::vector<Utils::ID>& figureIds() const noexcept { return _figureIds; }
 };
 }
 

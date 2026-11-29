@@ -83,6 +83,8 @@ TEST(ConstraintLinearizationTest, PreservesMultipleEquationsOfOneGeometricRequir
     ASSERT_EQ(snapshot.equations.size(), 2U);
     EXPECT_EQ(snapshot.equations[0].requirementId, requirement);
     EXPECT_EQ(snapshot.equations[1].requirementId, requirement);
+    EXPECT_EQ(snapshot.equations[0].figureIds, (std::vector<ID>{point}));
+    EXPECT_EQ(snapshot.equations[1].figureIds, (std::vector<ID>{point}));
     EXPECT_NE(snapshot.equations[0].functionIndex, snapshot.equations[1].functionIndex);
     EXPECT_EQ(snapshot.jacobian.rows_size(), 2);
     EXPECT_EQ(snapshot.jacobian.cols_size(), 2);
@@ -93,12 +95,14 @@ TEST(ConstraintLinearizationTest, ImplicitArcEquationHasNoUserRequirementId) {
     const auto a = storage.createPoint(0, 0);
     const auto b = storage.createPoint(2, 0);
     const auto center = storage.createPoint(1, 1);
-    ASSERT_TRUE(storage.createArc(a, b, center));
+    const auto arc = storage.createArc(a, b, center);
+    ASSERT_TRUE(arc);
     RequirementSystem system(&storage);
     const auto snapshot = system.linearizeConstraints();
     ASSERT_TRUE(snapshot.defined);
     ASSERT_EQ(snapshot.equations.size(), 1U);
     EXPECT_FALSE(snapshot.equations[0].requirementId);
+    EXPECT_EQ(snapshot.equations[0].figureIds, (std::vector<ID>{*arc}));
     EXPECT_EQ(snapshot.equations[0].functionIndex, 0U);
 }
 
@@ -134,4 +138,19 @@ TEST(ConstraintLinearizationTest, NonFiniteResidualIsUndefinedAndEmptySystemIsDe
     EXPECT_EQ(empty.jacobian.cols_size(), 0);
     EXPECT_TRUE(empty.equations.empty());
     EXPECT_TRUE(empty.variables.empty());
+}
+
+TEST(ConstraintLinearizationTest, OriginalFigureIdsAreOwnedByEachSnapshot) {
+    RequirementFunctionSystem system;
+    double coordinate = 2;
+    auto binding = RequirementFunctionFactory::bind<FixCoordinateError>(
+        RequirementType::ET_FIXPOINT, std::vector<VAR>{&coordinate}, 0);
+    binding->setFigureIds({ID{7}});
+    system.addFunction(binding);
+    const auto before = system.linearizeConstraints();
+    binding->setFigureIds({ID{9}, ID{11}});
+    const auto after = system.linearizeConstraints();
+    EXPECT_EQ(before.equations.front().figureIds, (std::vector<ID>{ID{7}}));
+    EXPECT_EQ(after.equations.front().figureIds, (std::vector<ID>{ID{9}, ID{11}}));
+    EXPECT_DOUBLE_EQ(coordinate, 2);
 }
