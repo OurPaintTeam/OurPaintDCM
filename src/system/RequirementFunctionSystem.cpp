@@ -56,6 +56,22 @@ ConstraintLinearization RequirementFunctionSystem::linearizeConstraints() const 
     return result;
 }
 
+std::optional<SparseLSMTask::LinearizationView> RequirementFunctionSystem::definedLinearizationView() const {
+    try {
+        const auto view = task().linearizationView();
+        const auto& residuals = view.first.get();
+        for (std::size_t row = 0; row < residuals.rows_size(); ++row)
+            if (!std::isfinite(residuals(row, 0))) return std::nullopt;
+        for (double value : view.second.get().valueData())
+            if (!std::isfinite(value)) return std::nullopt;
+        return view;
+    } catch (const FunctionDomainError&) {
+        return std::nullopt;
+    } catch (const std::domain_error&) {
+        return std::nullopt;
+    }
+}
+
 namespace {
 OurPaintDCM::Utils::SystemStatus convertStatus(SparseLSMTask::DiagnosticStatus status) {
     using Status = SparseLSMTask::DiagnosticStatus;

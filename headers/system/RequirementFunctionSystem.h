@@ -34,6 +34,8 @@ public:
     // Native weighted J/F and equation origins from the existing cache; never solves or assigns geometry.
     // Includes bound coordinates rather than unused geometry in a RequirementSystem scope.
     ConstraintLinearization linearizeConstraints() const;
+    // Borrows the numeric cache until its next evaluation or a topology change.
+    std::optional<SparseLSMTask::LinearizationView> definedLinearizationView() const;
     std::vector<VAR> getAllVars() const { return _allVars; }
     Utils::SystemStatus diagnose() const { return diagnoseDetailed().status; }
     virtual Diagnosis diagnoseDetailed() const;
