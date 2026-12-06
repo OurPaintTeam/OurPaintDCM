@@ -1,18 +1,20 @@
-"""Export the trained geometry ensemble; requires mlfordcm, torch, onnx and onnxruntime."""
+"""Export the trained cache/graph/QR ensemble; requires mlfordcm, torch, onnx and onnxruntime."""
 
 import argparse
 import hashlib
+import json
 from pathlib import Path
 
 import onnx
 import torch
-from mlfordcm import SOLVERS
-from mlfordcm.hybrid_model import HybridConfig, HybridSelector
 from onnxruntime.tools.convert_onnx_models_to_ort import (
     OptimizationStyle,
     convert_onnx_models_to_ort,
 )
 from torch import nn
+
+from mlfordcm import SOLVERS
+from mlfordcm.cache_graph_model import CacheGraphSelector, create_model
 
 
 class SolverSelector(nn.Module):
@@ -20,10 +22,9 @@ class SolverSelector(nn.Module):
         super().__init__()
         self.models = nn.ModuleList()
         for member in artifact["members"]:
-            config = HybridConfig(**member["config"])
-            if config.use_jacobian:
+            if member["config"].get("use_jacobian", False):
                 raise ValueError("Expected a geometry-only ensemble")
-            model = HybridSelector(config)
+            model = create_model(member["config"])
             model.load_state_dict(member["weights"])
             self.models.append(model.eval())
         for name in ("node", "numerical"):
@@ -31,6 +32,7 @@ class SolverSelector(nn.Module):
                 self.register_buffer(name + "_" + statistic, value)
         self.policy = artifact["policy"]
         self.temperature = artifact["temperature"]
+        self.selection_kind = artifact.get("selection_kind", "rank")
 
     def normalize(self, values, name):
         finite = torch.isfinite(values)
@@ -54,14 +56,25 @@ class SolverSelector(nn.Module):
                     0, destination.unsqueeze(1), torch.ones_like(messages[:, :1]))
                 nodes = layer.norm(layer.update(total / degree.clamp_min(1), nodes))
             geometry = model.geometry_readout(torch.cat((nodes.mean(0, keepdim=True), nodes[target]), -1))
-            branches = torch.stack((geometry, torch.zeros_like(geometry), model.numerical(numerical)), 1)
-            logits = model.gate(branches.flatten(1))
-            logits = logits.masked_fill(torch.tensor([False, True, False]), -torch.inf)
-            fused = model.fusion((branches * logits.softmax(1).unsqueeze(-1)).flatten(1))
-            scores.append(model.score_head(fused))
-            successes.append(model.success_head(fused))
+            if isinstance(model, CacheGraphSelector):
+                fused = model.numerical(numerical)
+                correction = model.geometry_heads(geometry).split(4, dim=-1)
+                scores.append(model.score_head(fused) + 0.1 * correction[0])
+                successes.append(model.success_head(fused) + 0.1 * correction[1])
+            else:
+                branches = torch.stack((geometry, torch.zeros_like(geometry), model.numerical(numerical)), 1)
+                logits = model.gate(branches.flatten(1))
+                logits = logits.masked_fill(torch.tensor([False, True, False]), -torch.inf)
+                fused = model.fusion((branches * logits.softmax(1).unsqueeze(-1)).flatten(1))
+                scores.append(model.score_head(fused))
+                successes.append(model.success_head(fused))
         scores = torch.stack(scores)
         probabilities = (torch.stack(successes).mean(0) / self.temperature).sigmoid()
+        original_probabilities = probabilities
+        if "success_margin" in self.policy:
+            allowed = probabilities >= probabilities[:, :1] + self.policy["success_margin"]
+            allowed = allowed | torch.tensor([True, False, False, False])
+            probabilities = torch.where(allowed, probabilities, 0)
         relative = scores - scores[:, :, :1]
         advantage = relative.mean(0) - self.policy["uncertainty"] * relative.std(0, unbiased=False)
         advantage = advantage - self.policy["risk_weight"] * (probabilities[:, :1] - probabilities).clamp_min(0)
@@ -71,7 +84,19 @@ class SolverSelector(nn.Module):
         choice = advantage.masked_fill(~eligible, -torch.inf).argmax(1)
         if self.policy["lm_only"]:
             return torch.zeros_like(choice)
-        return torch.where(eligible.any(1), choice, 0)
+        choice = torch.where(eligible.any(1), choice, 0)
+        if self.selection_kind == "conditional-rank":
+            probability = original_probabilities
+            alternative = probability.masked_fill(torch.tensor([True, False, False, False]), -torch.inf).argmax(1)
+            confidence = torch.where(probability[:, 1] >= probability[:, 2], probability[:, 1], probability[:, 2])
+            confidence = torch.where(confidence >= probability[:, 3], confidence, probability[:, 3])
+            prefer = ((torch.tensor(0.5) > probability[:, 0]) & (confidence >= 0.5)
+                      & (confidence - probability[:, 0] > self.policy["rescue_margin"]))
+            choice = torch.where(prefer, alternative, choice)
+        if "maximum_graph_nodes" in self.policy:
+            count = (node_types >= 0).to(torch.int64).sum()
+            choice = torch.where(count > self.policy["maximum_graph_nodes"], 0, choice)
+        return choice
 
 
 def main():
@@ -82,6 +107,10 @@ def main():
     artifact = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     if artifact.get("kind") != "mlfordcm-hybrid-ensemble" or artifact["solvers"] != list(SOLVERS):
         raise ValueError("Unsupported solver ensemble")
+    if artifact.get("selection_kind", "rank") not in ("rank", "conditional-rank"):
+        raise ValueError("This exporter supports rank policies only")
+    if artifact.get("schema") != "dcm-cache-graph-qr-1" or len(artifact["preprocessor"]["numerical_names"]) != 140:
+        raise ValueError("Expected the dcm-cache-graph-qr-1 feature schema")
     model = SolverSelector(artifact).eval()
     inputs = (torch.zeros(3, 11), torch.zeros(3, dtype=torch.long),
               torch.tensor([[0, 1, 0, 2], [1, 0, 2, 0]]), torch.zeros(4, dtype=torch.long),
@@ -94,7 +123,9 @@ def main():
                       dynamic_axes=dynamic, opset_version=18, dynamo=False)
     exported = onnx.load(args.output)
     metadata = {"source_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
-                "solvers": ",".join(SOLVERS), "schema": "mlfordcm-geometry-1"}
+                "solvers": ",".join(SOLVERS), "schema": artifact["schema"],
+                "training_fingerprint": artifact["fingerprint"],
+                "numerical_names": json.dumps(artifact["preprocessor"]["numerical_names"])}
     for kind in ("node", "edge"):
         metadata.update({kind + "." + name: str(index)
                          for name, index in artifact["preprocessor"][kind + "_vocab"].items()})

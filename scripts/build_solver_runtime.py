@@ -1,4 +1,4 @@
-"""Build a CPU-only ONNX Runtime with the operators used by solver_selector.ort."""
+"""Build a CPU-only ONNX Runtime with the operators used by solver_selector_cache_qr.ort."""
 
 import argparse
 import os
@@ -17,7 +17,7 @@ def main():
     temporary.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, TMPDIR=str(temporary), TEMP=str(temporary), TMP=str(temporary),
                        XDG_CACHE_HOME=str(args.build.resolve() / "cache"))
-    operators = Path(__file__).resolve().parents[1] / "models/solver_selector.required_operators_and_types.config"
+    operators = Path(__file__).resolve().parents[1] / "models/solver_selector_cache_qr.required_operators_and_types.config"
     subprocess.run([
         sys.executable, str(args.source.resolve() / "tools/ci_build/build.py"),
         "--build_dir", str(args.build.resolve()), "--config", "Release", "--parallel", "12",
