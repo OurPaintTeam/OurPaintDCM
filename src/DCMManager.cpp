@@ -1389,6 +1389,11 @@ Utils::SolverType DCMManager::getSolver() const noexcept {
     return _solverType;
 }
 
+std::optional<Utils::SolverType> DCMManager::getSelectedSolver() const noexcept {
+    if (_solverType != Utils::SolverType::ML) return _solverType;
+    return _mlSolverDirty ? std::nullopt : std::optional{_mlSolverType};
+}
+
 void DCMManager::invalidateSolverCache() noexcept {
     if (_solveCache) {
         _solveCache->entries.clear();

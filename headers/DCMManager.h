@@ -381,6 +381,8 @@ public:
     /// Explicit solvers remain selected; ML chooses again after constraint changes.
     void setSolver(Utils::SolverType solver) noexcept;
     Utils::SolverType getSolver() const noexcept;
+    /// Cached ML choice (including fallback); never runs feature preparation or inference.
+    std::optional<Utils::SolverType> getSelectedSolver() const noexcept;
 
     /**
      * @brief Solve the constraint system according to the current mode.
