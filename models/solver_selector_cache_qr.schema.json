@@ -1,7 +1,7 @@
 {
   "model_file": "solver_selector_cache_qr.ort",
-  "model_bytes": 562000,
-  "sha256": "7e62c503385a8521e7d85fccb31665c35964e2d7c656e8e35dd2a392014c788f",
+  "model_bytes": 560448,
+  "sha256": "ed71ed66ca55fd1c4800b22be0bf5a8c8abad02bae9abdc64f73621c23e96f8d",
   "schema": "dcm-cache-graph-qr-1",
   "inputs": [
     {
@@ -281,8 +281,7 @@
     "risk_weight": 2.0,
     "lm_only": false,
     "rescue_margin": 0.1,
-    "success_margin": 0.0,
-    "maximum_graph_nodes": 334
+    "success_margin": 0.0
   },
   "compatibility": {
     "existing_dcm_numerical_features": 94,
@@ -297,5 +296,9 @@
     "qr_stats.hpp": "/media/ardrass/D/ML/.dcm-ml-work/cache-learning/standalone/qr_stats.hpp",
     "requirement_names.hpp": "/media/ardrass/D/ML/.dcm-ml-work/cache-learning/standalone/requirement_names.hpp"
   },
-  "evaluation_report": "/media/ardrass/D/ML/.dcm-ml-work/e2e-heldout/report.json"
+  "evaluation_report": "/media/ardrass/D/ML/.dcm-ml-work/e2e-heldout/report.json",
+  "previous_model_sha256": "7e62c503385a8521e7d85fccb31665c35964e2d7c656e8e35dd2a392014c788f",
+  "graph_size_policy": "unrestricted",
+  "neural_weights_unchanged": true,
+  "evaluation_note": "The referenced end-to-end report measured the previous artifact with the size rule. This artifact only removes that rule; no new end-to-end timing run was made."
 }

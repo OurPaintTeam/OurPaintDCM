@@ -16,7 +16,6 @@ extern const std::size_t solverModelSize;
 namespace {
 constexpr double missing = std::numeric_limits<double>::quiet_NaN();
 constexpr std::size_t numericalFeatureCount = 140;
-constexpr std::size_t maximumGraphNodes = 334;
 
 struct Features {
     std::vector<float> nodes;
@@ -346,9 +345,6 @@ public:
 Utils::SolverType selectMLSolver(Figures::GeometryStorage& storage, const RequirementSystem& system,
     std::vector<Utils::FigureDescriptor> figures, const std::vector<Utils::RequirementDescriptor>& requirements,
     const std::unordered_map<Utils::ID, Utils::ID>& representatives) {
-    // The frozen model returns LM outside this graph-size domain.
-    if (figures.size() + requirements.size() > maximumGraphNodes)
-        return Utils::SolverType::LEVENBERG_MARQUARDT;
     std::sort(figures.begin(), figures.end(), [](const auto& a, const auto& b) { return a.id->id < b.id->id; });
     Features features;
     if (!buildGraph(features, figures, requirements) || !buildNumerical(features, storage, system, representatives))
