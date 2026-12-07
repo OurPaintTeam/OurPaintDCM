@@ -1,20 +1,18 @@
 # OurPaintDCM
 
-**A C++20 geometric constraint solver for interactive 2D CAD sketches.**
-
-Give OurPaintDCM a sketch, constrain its geometry, and move a point. The library updates the dependent geometry so your editor can redraw the sketch without losing the constraints. It is the sketch solver behind [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop), and you can embed it without bringing in the editor or a GUI toolkit.
+OurPaintDCM is a C++20 library for solving geometric constraints in 2D sketches. [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop) uses it to update sketch geometry when you change a dimension or drag a point. It also builds as a standalone library with no GUI dependency.
 
 [Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate) · [Benchmarks](#benchmarks)
 
-## Why OurPaintDCM?
+## How it solves a sketch
 
-- **Solve the part you edit.** Solve a whole sketch, a single connected component, or only the components touched by a drag. When a component can be split at articulation points, DCM can solve smaller blocks and fall back to a joint solve if needed. Batch updates let an editor move several handles in one operation.
-- **Get more than a failure flag.** Inspect local degrees of freedom, dependent equations, and potential conflicts. Diagnostic groups link back to the original sketch entities and, when available, the decomposition blocks involved.
-- **Keep control of the solver and the editor.** Choose sparse Newton, Gauss–Newton, Levenberg–Marquardt, or Dogleg. DCM uses [OurPaint Math](https://github.com/OurPaintTeam/Math), including its own rank-revealing sparse QR for diagnostics. Geometry and constraints have IDs, and snapshots restore those IDs for editor-managed undo and redo. The library is [MIT licensed](LICENSE).
+DCM groups geometry by connected component. During a drag, it solves the components touched by the edit. If a component can be split at articulation points, DCM solves the smaller blocks and falls back to a joint solve if needed. A single update can move several points.
+
+The available methods are sparse Newton, Gauss–Newton, Levenberg–Marquardt, and Dogleg. [OurPaint Math](https://github.com/OurPaintTeam/Math) supplies the numerical methods and the sparse QR used for diagnostics. DCM keeps IDs for figures and constraints. A snapshot restores those IDs so the editor can implement undo and redo.
 
 ## Quick start
 
-Create two points, fix one, and constrain the distance between them to 50. The other point starts 30 units away; after solving, read its updated coordinates back into your editor.
+Fix one point and set its distance from the second point to 50. The second point starts 30 units away. The example solves the sketch and prints the new coordinates.
 
 ```cpp
 #include "DCMManager.h"
@@ -50,7 +48,7 @@ int main() {
 | `LOCAL` | Get a component with `getComponentForFigure(id)` and pass its ID to `solve(componentId)`. |
 | `DRAG` | Set the mode once, then call `updatePoint(PointUpdateDescriptor(id, x, y))` or `updatePoints(...)` as the user drags. Geometry updates trigger a solve of touched components. |
 
-A successful `solve()` means the selected constraints have finite residuals within the requested tolerance. Optimizer termination alone is not enough.
+`solve()` returns `true` when the selected constraints have finite residuals within tolerance.
 
 ## Supported geometry and constraints
 
@@ -128,9 +126,9 @@ For the exact factory signatures, see [`FigureDescriptor.h`](headers/utils/Figur
 
 ## Diagnostics
 
-Call `sketch.getRequirementSystem().diagnoseDetailed()` for the Jacobian rank and local degrees of freedom. Call `sketch.diagnoseConstraints()` to inspect dependent equations and potential conflicts by component. For an explicit solve followed by analysis, call `sketch.solveWithDiagnosis()`.
+`sketch.getRequirementSystem().diagnoseDetailed()` reports the Jacobian rank and local degrees of freedom. `sketch.diagnoseConstraints()` groups dependent equations, lists the related constraints and figures, and marks potential conflicts. `sketch.solveWithDiagnosis()` solves first and diagnoses the resulting geometry. Regular drag updates skip diagnosis.
 
-For example, two copies of the same distance can yield a dependent but compatible group. Asking the same point pair to have two different distances can yield a potential conflict. These are reports about the **current linearization**, not proofs of global infeasibility or suggestions to automatically remove constraints. Reports can also mark a case numerically undefined. Diagnostics are opt-in and are not run on every drag update.
+If you add the same distance twice, the equations are dependent but compatible. If you set two different distances between the same points, the check can report a conflict. It checks the linearization at the current geometry; it cannot prove that a nonlinear sketch has no solution.
 
 ## Build and integrate
 
@@ -144,7 +142,7 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The supported integration path is to embed the source, for example as a Git submodule. To run the quick start, save it as `main.cpp`, put the DCM checkout under `external/OurPaintDCM`, and use this consumer project:
+To embed DCM, add the source checkout or submodule to your CMake project. For the example below, save the quick start as `main.cpp` and put DCM in `external/OurPaintDCM`.
 
 ```cmake
 cmake_minimum_required(VERSION 3.26)
@@ -184,10 +182,10 @@ Selected timings from the [OurPaint Math benchmark report](https://github.com/Ou
 
 ### Run the benchmarks
 
-The repository includes [diagnostic](tests/ConstraintDiagnosticsBenchmark.cpp) and [solve and drag](tests/ConstraintSolveRegressionBenchmark.cpp) benchmarks. Enable them with `-DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON` when configuring, then build and run `ctest --test-dir build -C Release -L perf -V`. The two benchmarks separate diagnostics from ordinary solving so you can measure the operation you actually use.
+The repository includes [diagnostic](tests/ConstraintDiagnosticsBenchmark.cpp) and [solve and drag](tests/ConstraintSolveRegressionBenchmark.cpp) benchmarks. Enable them with `-DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON` when configuring, then build and run `ctest --test-dir build -C Release -L perf -V`.
 
 ## Contributing
 
-Have a sketch that drags slowly, flips unexpectedly, or produces a confusing diagnostic? [Open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new) with a small sketch or API repro, the commit, solve mode, and expected behavior. See [the tests](tests) for examples of supported and degenerate cases.
+If you have a sketch that breaks the solver, [open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new). Attach the sketch or a small C++ example and include the commit, solve mode, and expected result. The [tests](tests) show how to reproduce cases without the editor.
 
 [MIT license](LICENSE).
