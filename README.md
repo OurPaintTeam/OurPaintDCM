@@ -158,31 +158,48 @@ Keep a mapping from your editor's entity and constraint IDs to DCM's IDs. Apply 
 
 ## Benchmarks
 
-### Sketch updates with articulation-point decomposition
+Measured on [`af41fc2`](https://github.com/OurPaintTeam/OurPaintDCM/commit/af41fc2c6c8f06dce514fdae1bdfc62f46ee1109), Linux, AMD EPYC 9V74, GCC 14.2, Release build. The tests use sparse Levenberg–Marquardt on synthetic point sketches. Times are in milliseconds. They exclude sketch construction, diagnosis, and rendering. All 12 cases passed.
 
-Development measurements on two synthetic 512-point sketches. The baseline solves the connected component without articulation-point decomposition. These are solver timings, not application frame times.
+### Solving a connected component
 
-| Sketch and operation | Without block decomposition | With block decomposition | Speedup |
+The first solve starts with a fresh sketch. Repeated solves reuse the same sketch and perturb its final point before each call. The benchmark reports the median first solve and the median of five runs of 20 updates, averaged per solve within each run.
+
+| Sketch | Points | First solve (ms) | Repeated solve (ms) |
 | --- | ---: | ---: | ---: |
-| 512-point chain, repeated solve | 21.71 ms | 2.29 ms | 9.48× |
-| 512-point star, drag update | 50.29 ms | 13.09 ms | 3.84× |
+| Chain | 32 | 0.73 | 0.049 |
+| Chain | 128 | 3.55 | 0.166 |
+| Chain | 512 | 13.37 | 0.829 |
+| Star | 32 | 0.82 | 0.045 |
+| Star | 128 | 2.98 | 0.133 |
+| Star | 512 | 13.01 | 0.558 |
+| Cycle | 32 | 1.19 | 0.595 |
+| Cycle | 128 | 14.58 | 9.289 |
+| Cycle | 512 | 159.73 | 472.431 |
 
-See the [decomposition implementation](https://github.com/OurPaintTeam/OurPaintDCM/pull/29) and the [solve and drag benchmark](tests/ConstraintSolveRegressionBenchmark.cpp). These cases favor splitting; speedup depends on the sketch topology and affected block sizes.
+### Dragging a point
 
-### Sparse QR on diagnostic matrices
+The benchmark moves a leaf of a star after an initial solve and one warm-up update. The table shows the median of five runs, each averaged over 20 drag updates. Each update includes the solve and the benchmark checks the constraints afterward.
 
-Selected timings from the [OurPaint Math benchmark report](https://github.com/OurPaintTeam/Math/pull/9#issuecomment-7288591244). Values are medians of five runs and measure QR on diagnostic matrices, not end-to-end sketch solving or the full diagnosis pipeline.
-
-| Matrix | OurPaint Math before | OurPaint Math after | SuiteSparseQR DEFAULT, 1 thread |
-| --- | ---: | ---: | ---: |
-| Chain, 2,048 points | 15.57 ms | **0.74 ms** | 1.06 ms |
-| Star, 2,048 links | 1,462.05 ms | **45.28 ms** | 157.71 ms |
-| Stripe with dependent equations | 1,188.14 ms | **0.96 ms** | 0.98 ms |
-| Chain, 512 circles | 1.53 ms | 0.094 ms | **0.037 ms** |
+| Sketch | Points | Time per drag update (ms) |
+| --- | ---: | ---: |
+| Star | 32 | 0.492 |
+| Star | 128 | 1.793 |
+| Star | 512 | 7.753 |
 
 ### Run the benchmarks
 
-The repository includes [diagnostic](tests/ConstraintDiagnosticsBenchmark.cpp) and [solve and drag](tests/ConstraintSolveRegressionBenchmark.cpp) benchmarks. Enable them with `-DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON` when configuring, then build and run `ctest --test-dir build -C Release -L perf -V`.
+From the repository root, build and run [`ConstraintSolveRegressionBenchmark`](tests/ConstraintSolveRegressionBenchmark.cpp):
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON
+cmake --build build --config Release --target ConstraintSolveRegressionBenchmark
+ctest --test-dir build -C Release -R '^ConstraintSolveRegressionBenchmark## Contributing
+
+If you have a sketch that breaks the solver, [open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new). Attach the sketch or a small C++ example and include the commit, solve mode, and expected result. The [tests](tests) show how to reproduce cases without the editor.
+
+[MIT license](LICENSE).
+ -V
+```
 
 ## Contributing
 
