@@ -2,13 +2,21 @@
 
 OurPaintDCM is a C++20 library for solving geometric constraints in 2D sketches. [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop) uses it to update sketch geometry when you change a dimension or drag a point. It also builds as a standalone library with no GUI dependency.
 
-[Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate) · [Benchmarks](#benchmarks)
+[Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate) · [Automatic solver selection](#automatic-solver-selection) · [Benchmarks](#benchmarks)
 
 ## How it solves a sketch
 
 DCM groups geometry by connected component. During a drag, it solves the components touched by the edit. If a component can be split at articulation points, DCM solves the smaller blocks and falls back to a joint solve if needed. A single update can move several points.
 
 The available methods are sparse Newton, Gauss–Newton, Levenberg–Marquardt, and Dogleg. [OurPaint Math](https://github.com/OurPaintTeam/Math) supplies the numerical methods and the sparse QR used for diagnostics. DCM keeps IDs for figures and constraints. A snapshot restores those IDs so the editor can implement undo and redo.
+
+## Automatic solver selection
+
+**Drag the sketch without picking a solver first.** We trained a model to choose between sparse Newton, Gauss–Newton, Levenberg–Marquardt, and Dogleg. It uses the sketch's constraint graph and numerical features to pick a method before solving. DCM caches that choice across drag updates and checks the result against the original constraints.
+
+In a run with no retries, the selector solved 3,829 of 4,358 tasks. Fixed Levenberg–Marquardt solved 3,828. On tasks both solved, the selector took 1.14% less time. It can still pick a slower method on large sketches. On four connected apartment layouts it picked Levenberg–Marquardt, while Newton was about four times faster on the same drag paths.
+
+Automatic selection is [experimental](https://github.com/OurPaintTeam/OurPaintDCM/tree/feat/integrate_ml) and is not part of the standard build.
 
 ## Quick start
 
@@ -193,12 +201,7 @@ From the repository root, build and run [`ConstraintSolveRegressionBenchmark`](t
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON
 cmake --build build --config Release --target ConstraintSolveRegressionBenchmark
-ctest --test-dir build -C Release -R '^ConstraintSolveRegressionBenchmark## Contributing
-
-If you have a sketch that breaks the solver, [open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new). Attach the sketch or a small C++ example and include the commit, solve mode, and expected result. The [tests](tests) show how to reproduce cases without the editor.
-
-[MIT license](LICENSE).
- -V
+ctest --test-dir build -C Release -R '^ConstraintSolveRegressionBenchmark$' -V
 ```
 
 ## Contributing
