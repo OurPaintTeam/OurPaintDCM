@@ -30,7 +30,7 @@ std::unique_ptr<MatrixOptimizer> createSolver(OurPaintDCM::Utils::SolverType typ
             return std::make_unique<SparseLMSolver>(100, 1e-3, epsilon, epsilon, errorTolerance);
         case SolverType::DOGLEG:
             return std::make_unique<SparseDogLegSolver>(
-                100, 1.0, 100.0, 1e-4, epsilon, epsilon, errorTolerance);
+                100, 1.0, 1e16, 1e-4, epsilon, epsilon, errorTolerance);
         case SolverType::GAUSS_NEWTON:
             return std::make_unique<SparseNewtonGaussSolver>(100, epsilon, epsilon, errorTolerance);
         case SolverType::NEWTON:
