@@ -57,8 +57,8 @@ std::vector<VAR> makeLineCircleVars(OurPaintDCM::Figures::Point2D* l1,
 namespace OurPaintDCM::System {
 
 RequirementSystem::RequirementSystem(Figures::GeometryStorage* storage,
-    std::optional<std::vector<Utils::ID>> figureScope)
-    : _storage(storage), _figureScope(std::move(figureScope)) {
+    std::optional<std::vector<Utils::ID>> figureScope, GeometryPolicy geometryPolicy)
+    : _storage(storage), _figureScope(std::move(figureScope)), _geometryPolicy(geometryPolicy) {
     rebuildFunctionsAndAliases();
 }
 
@@ -628,6 +628,7 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
             getFunctions()[i]->setWeight(entry.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR && entry.weight > 0
                 ? std::max(1.0,entry.weight) : entry.weight);
             getFunctions()[i]->setRequirementId(entry.id);
+            getFunctions()[i]->setFigureIds(entry.objectIds);
         }
     }
 
@@ -642,9 +643,12 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
         const auto [a,b,c] = resolveArcPoints(ref.id);
         addFunction(Function::RequirementFunctionFactory::bind<ArcCenterOnPerpendicularError>(Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR,
             {a->ptrX(),a->ptrY(),b->ptrX(),b->ptrY(),c->ptrX(),c->ptrY()}));
+        getFunctions().back()->setFigureIds({ref.id});
     }
-    applyDirectAssignments();
-    synchronizeCoincidentPoints();
+    if (_geometryPolicy == GeometryPolicy::APPLY_ASSIGNMENTS) {
+        applyDirectAssignments();
+        synchronizeCoincidentPoints();
+    }
 }
 
 const RequirementSystem::RequirementEntry* RequirementSystem::getRequirement(Utils::ID reqId) const noexcept {

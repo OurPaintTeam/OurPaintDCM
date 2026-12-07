@@ -3,6 +3,7 @@
 
 #include "RequirementFunction.h"
 #include "ConstraintLinearization.h"
+#include "ConstraintCompatibilityDiagnosis.h"
 #include "tasks/matrix/SparseLSMTask.h"
 #include <vector>
 
@@ -36,6 +37,7 @@ public:
     ConstraintLinearization linearizeConstraints() const;
     // Borrows the numeric cache until its next evaluation or a topology change.
     std::optional<SparseLSMTask::LinearizationView> definedLinearizationView() const;
+    ConstraintCompatibilityDiagnosis diagnoseCompatibility(const ConstraintDiagnosticOptions& options = {}) const;
     std::vector<VAR> getAllVars() const { return _allVars; }
     Utils::SystemStatus diagnose() const { return diagnoseDetailed().status; }
     virtual Diagnosis diagnoseDetailed() const;

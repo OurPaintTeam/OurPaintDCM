@@ -37,7 +37,7 @@ ConstraintLinearization RequirementFunctionSystem::linearizeConstraints() const 
     result.equations.reserve(_functions.size());
     for (std::size_t i = 0; i < _functions.size(); ++i) {
         const auto& binding = _functions[i];
-        result.equations.push_back({i, binding->requirementId(), binding->getWeight()});
+        result.equations.push_back({i, binding->requirementId(), binding->getWeight(), binding->figureIds()});
     }
     try {
         const auto [residuals, jacobian] = task().linearizationView();
@@ -70,6 +70,10 @@ std::optional<SparseLSMTask::LinearizationView> RequirementFunctionSystem::defin
     } catch (const std::domain_error&) {
         return std::nullopt;
     }
+}
+
+ConstraintCompatibilityDiagnosis RequirementFunctionSystem::diagnoseCompatibility(const ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintCompatibility(linearizeConstraints(), options);
 }
 
 namespace {
