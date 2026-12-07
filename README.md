@@ -1,477 +1,111 @@
 # OurPaintDCM
 
-`OurPaintDCM` - это C++ библиотека для решения геометрических ограничений в 2D-эскизах CAD. Она хранит геометрию, связывает объекты ограничениями, строит систему уравнений и решает её в разных режимах: глобально, локально по компоненте и интерактивно во время перетаскивания.
+**A C++20 geometric constraint solver for interactive 2D CAD sketches.**
 
-Проект ориентирован на сценарий параметрического эскизника. Пользователь создаёт точки, линии, окружности и дуги после этого CAD добавляет геометрические ограничения, решатель решает положение зависимых объектов и приложение получает новую координату
+Give OurPaintDCM a sketch, constrain its geometry, and move a point. The library updates the dependent geometry so your editor can redraw the sketch without losing the constraints. It is the sketch solver behind [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop), and you can embed it without bringing in the editor or a GUI toolkit.
 
-## Что уже есть
+[Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate)
 
-### Геометрические примитивы
+## Why OurPaintDCM?
 
-- `Point2D`
-- `Line`
-- `Circle`
-- `Arc`
-- `Curve2D` — NURBS, включая Безье и полиномиальные B-spline.
+- **Solve the part you edit.** Solve a whole sketch, a single connected component, or only the components touched by a drag. When a component can be split at articulation points, DCM can solve smaller blocks and fall back to a joint solve if needed. Batch updates let an editor move several handles in one operation.
+- **Get more than a failure flag.** Inspect local degrees of freedom, dependent equations, and potential conflicts. Diagnostic groups link back to the original sketch entities and, when available, the decomposition blocks involved.
+- **Keep control of the solver and the editor.** Choose sparse Newton, Gauss–Newton, Levenberg–Marquardt, or Dogleg. DCM uses [OurPaint Math](https://github.com/OurPaintTeam/Math), including its own rank-revealing sparse QR for diagnostics. Geometry and constraints have IDs, and snapshots restore those IDs for editor-managed undo and redo. The library is [MIT licensed](LICENSE).
 
-Все примитивы можно создавать либо напрямую по координатам, либо через уже существующие опорные точки по их `ID`.
+## Quick start
 
-`Curve2D` хранит степень, ID управляющих точек, их положительные веса, развёрнутый
-узловой вектор с повторениями и признак периодичности. Требований для кривых пока нет.
-Управляющие точки редактируются через `updatePoints()` или `FigureUpdateDescriptor::curve()`.
-
-```cpp
-// Кубическая Безье: управляющие точки (0,0), (0,2), (2,2), (2,0).
-auto curveId = manager.addFigure(Utils::FigureDescriptor::curve(
-    3, std::vector<double>{0, 0, 0, 2, 2, 2, 2, 0},
-    {1, 1, 1, 1}, {0, 0, 0, 0, 1, 1, 1, 1}));
-auto point = manager.getStorage().evaluateCurve(curveId, 0.5);
-```
-
-Для непериодической кривой с `N` управляющими точками и степенью `p` нужны
-`N + p + 1` узлов; область параметра — `[knots[p], knots[N]]`.
-Для периодической кривой хранятся `N` управляющих точек без дублирования и
-`N + 2*p + 1` узлов, включая продолжение по краям:
-`knots[i + N] = knots[i] + T`, где `T = knots[N + p] - knots[p]`.
-Параметр периодической кривой автоматически переносится в один период.
-
-### Поддерживаемые ограничения
-
-Сейчас в высокоуровневом API доступны:
-
-- расстояние между двумя точками;
-- вертикальное расстояние между точками (`pointPointVerticalDist`): `|y2 - y1|`;
-- горизонтальное расстояние между точками (`pointPointHorizontalDist`): `|x2 - x1|`;
-- горизонтальное выравнивание двух точек (`pointPointHorizontal(p1, p2)`): `y1 = y2`, без параметра расстояния; совпадающие точки допустимы;
-- вертикальное выравнивание двух точек (`pointPointVertical(p1, p2)`): `x1 = x2`, без параметра расстояния; совпадающие точки допустимы;
-- совпадение двух точек;
-- расстояние от точки до линии;
-- принадлежность точки линии;
-- принадлежность точки окружности;
-- зазор со знаком от точки до окружности (`pointCircleDist(pointId, circleId, d)`): `PC - r = d`; положительный снаружи, отрицательный внутри;
-- принадлежность точки несущей окружности дуги (`pointOnArc`), без ограничения углового сектора;
-- зазор со знаком от точки до несущей окружности дуги (`pointArcDist(pointId, arcId, d)`): `PC - r = d`, как у `pointCircleDist`, без ограничения углового сектора;
-- расстояние от линии до окружности;
-- зазор от отрезка до несущей окружности дуги (`lineArcDist(lineId, arcId, d)`): `distance(C, segment) - r = d`, `d >= 0`, как у `lineCircleDist`, без ограничения углового сектора;
-- принадлежность линии окружности;
-- заданный радиус или диаметр окружности;
-- заданный положительный радиус дуги (`arcRadius(arcId, radius)`); оба конца сохраняют одинаковое расстояние до центра;
-- заданный угол дуги (`arcAngle(arcId, angle)`) против часовой стрелки от первого конца ко второму, включая большие дуги; угол в радианах, строго между `0` и `2*pi`;
-- равенство длин отрезков;
-- равенство радиусов окружностей;
-- точка в середине отрезка (`pointAtMidpoint(pointId, lineId)`);
-- совпадение середины отрезка и середины дуги (`lineArcMidpoint(lineId, arcId)`), по обходу дуги против часовой стрелки;
-- совпадение середин двух дуг (`arcArcMidpoint(arc1Id, arc2Id)`), по обходу против часовой стрелки;
-- совпадение середин двух отрезков (`lineLineMidpoint(line1Id, line2Id)`), в том числе нулевой длины;
-- точка на половине длины дуги (`pointAtArcMidpoint(pointId, arcId)`), против часовой стрелки от первого конца ко второму, включая большие дуги;
-- симметрия двух точек относительно прямой, горизонтальной/вертикальной оси или точки;
-- касание несущей прямой и окружности с выбранной стороной;
-- внешнее и два варианта внутреннего касания окружностей;
-- касание дуги и линии или двух дуг в выбранных концах;
-- параллельность линий;
-- перпендикулярность линий;
-- фиксированный угол между линиями;
-- вертикальность линии;
-- горизонтальность линии;
-- фиксация точки;
-- фиксация линии;
-- фиксация окружности;
-- фиксация дуги (`fixArc`): оба конца и центр в координатах на момент создания требования.
-
-`LineInCircle` уже присутствует в перечислениях и дескрипторах, но через единый `addRequirement()` в текущей версии ещё не поддержан(в будущем исключена)
-
-### Что умеет менеджер системы
-
-Класс `DCMManager` даёт единый API для:
-
-- добавления и удаления геометрии;
-- обновления координат точек и радиусов окружностей;
-- добавления, удаления и изменения параметров ограничений;
-- разбиения сцены на компоненты связности;
-- локального решения только затронутой части эскиза;
-- диагностики состояния системы по Якобиану.
-
-### Режимы решения
-
-- `GLOBAL` - решить всю систему целиком;
-- `LOCAL` - решить только одну компоненту связности;
-- `DRAG` - пересчитывать систему при редактировании геометрии, удобно для интерактивного перетаскивания.
-
-## Вырожденная геометрия и ограничения
-
-Отрезок нулевой длины считается схлопнувшимся. Поведение зависит от смысла ограничения:
-
-| Ограничение | Поведение при вырождении |
-| --- | --- |
-| `pointOnLine` | Схлопнувшийся отрезок считается своей первой конечной точкой; требуется совпадение с ней. Для ненулевого отрезка проверяется принадлежность несущей прямой. |
-| `pointLineDist` | Для схлопнувшегося отрезка используется евклидово расстояние до первой конечной точки. Для ненулевого сохраняется знаковое расстояние до несущей прямой. |
-| `pointOnPoint`, `pointPointDist` | Совпадение точек допустимо; оно удовлетворяет только нулевому расстоянию. |
-| `lineCircleDist` | Схлопнувшийся отрезок считается точкой; проверяется расстояние до центра минус радиус и заданный зазор. |
-| `lineArcDist` | Как `lineCircleDist`: ближайшая точка ограничена концами отрезка; схлопнувшийся отрезок считается точкой. Радиус — расстояние от первого конца дуги до центра, нулевой радиус неопределён. Угловой сектор дуги не учитывается; зазор конечный и неотрицательный. |
-| `lineOnCircle` | Совпадающие концы допустимы, если их общая точка лежит на окружности. |
-| `pointOnCircle` | Точка в центре допустима как исходное положение; свободная точка может выйти из него пробными шагами LM. Радиус должен быть положительным. |
-| `pointCircleDist` | Зазор `PC - r` со знаком; цель должна быть конечной. В центре зазор равен `-r`. При закреплённой окружности цель меньше `-r` недостижима. Радиус строго положителен. |
-| `pointArcDist` | Те же знак и единицы, что у `pointCircleDist`; радиус — расстояние от первого конца дуги до центра. Угловой сектор не ограничивает точку. Нулевой радиус неопределён; при закреплённой дуге цель меньше `-r` недостижима. |
-| `equalLength` | Нулевые длины допустимы: два нулевых отрезка удовлетворяют равенству. Свободный отрезок может развернуться из нулевого состояния. |
-| `pointAtMidpoint` | Две независимые линейные невязки по X и Y. Нулевой отрезок допустим; середина совпадает с его концами. У свободной точки на закреплённом отрезке остаётся 0 DoF. |
-| `symmetricAboutLine` | Нулевая длина оси неопределённа; совпадение симметричных точек допустимо на оси. |
-| `lineCircleTangent` | Нулевая длина линии неопределённа. Радиус положителен, сторона сохраняется. |
-| `circleCircleTangent` | При внутреннем касании содержащий радиус строго больше; совпадающие окружности не принимаются. При внешнем совпавшие центры допустимы как исходное положение. |
-| `arcLineTangent`, `arcArcTangent`, `circleArcTangent` | Касание несущих окружностей без соединения концов и ограничения точки контакта границами дуг. Нулевой радиус дуги и нулевая длина линии неопределённы. |
-| `circleRadius`, `circleDiameter`, `equalRadius` | Все участвующие радиусы должны быть конечными и строго положительными. Центры этими требованиями не ограничиваются. |
-| `lineLineParallel`, `lineLinePerpendicular`, `lineLineAngle` | Обе линии должны иметь ненулевую длину. Направление схлопнувшейся линии неопределено. Параллельность и перпендикулярность проверяются по нормированным векторам. |
-| `horizontal`, `vertical` | Требуется ненулевая линия с определённым направлением. |
-| `arcCenterOnPerpendicular` | Требуется ненулевая хорда; при совпадающих концах её серединный перпендикуляр неопределён. Невязка — знаковое расстояние до него. Центр в середине ненулевой хорды допустим. |
-| `arcAngle` | Оба конца должны отличаться от центра и друг от друга. Невязка — кратчайшая угловая поправка в радианах. Нулевой угол и полный оборот не поддерживаются текущим примитивом дуги. |
-| `fixPoint`, `fixLine`, `fixCircle` | Фиксация сохраняет координаты; нулевая длина фиксированной линии допустима сама по себе. Радиус окружности всегда должен быть положительным. |
-| `lineInCircle` | Пока не поддерживается единым интерфейсом. |
-
-Эти правила одинаковы для `GLOBAL`, выбранной компоненты в `LOCAL` и пересчёта в `DRAG`.
-Активное неопределённое ограничение имеет невязку `+∞`; `solve()` возвращает `false`.
-Если оно неопределено перед оптимизацией, попытка решения завершается сразу с восстановлением
-состояния на входе в `solve()`. После изменения геометрии можно повторить решение.
-Обычные ограничения с весом `0` отключены и не проверяются; фиксация и совпадение точек требуют веса `1`.
-
-## Стационарные исходные положения
-
-Если ошибка ненулевая, а градиент LM равен нулю, решатель проверяет ограниченный набор
-детерминированных пробных шагов по свободным координатам. В гладком экстремуме масштаб
-шага учитывает отрицательную кривизну полной целевой функции; для совпадающих точек
-используется норма невязок. Принимается только конечный шаг, уменьшающий общую взвешенную
-ошибку, после чего LM продолжает решение. Неудачные пробы восстанавливают координаты.
-
-Это позволяет решать параллельность из строго перпендикулярного положения,
-перпендикулярность из строго параллельного положения, углы из коллинеарного положения
-и положительное расстояние между первоначально совпадающими свободными точками.
-Правила действуют в `GLOBAL`, `LOCAL` и `DRAG`; фиксированные координаты и временные
-блокировки DRAG не входят в пробный шаг. Сохраняется обычная попытка DRAG без временных
-блокировок, если они заняли все оставшиеся степени свободы.
-
-Успех по-прежнему требует выполнения ограничений. Неопределённые направления нулевых
-линий и несовместимые ограничения возвращают `false`; поиск ограничен бюджетом итераций LM.
-
-## Сборка
-
-Требования:
-
-- CMake `3.26+`
-- компилятор с поддержкой `C++20`
-- доступ в интернет при первой сборке для загрузки `Eigen` и `GoogleTest`
-
-Сборка библиотеки:
-
-```bash
-git clone --recurse-submodules https://github.com/OurPaintTeam/OurPaintDCM.git
-cd OurPaintDCM
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-```
-
-Запуск тестов:
-
-```bash
-cd build
-ctest --output-on-failure
-```
-
-Проект собирает статическую библиотеку `OurPaintDCM`.
-
-## Быстрый старт
-
-Ниже минимальный сценарий: создать две точки, задать между ними расстояние и решить систему.
+Create two points, fix one, and constrain the distance between them to 50. The other point starts 30 units away; after solving, read its updated coordinates back into your editor.
 
 ```cpp
 #include "DCMManager.h"
-
-using namespace OurPaintDCM;
-using namespace OurPaintDCM::Utils;
+#include <iostream>
 
 int main() {
-    DCMManager dcm;
+    using namespace OurPaintDCM;
+    using namespace OurPaintDCM::Utils;
 
-    auto p1 = dcm.addFigure(FigureDescriptor::point(0.0, 0.0));
-    auto p2 = dcm.addFigure(FigureDescriptor::point(30.0, 0.0));
+    DCMManager sketch;
+    const auto anchor = sketch.addFigure(FigureDescriptor::point(0.0, 0.0));
+    const auto handle = sketch.addFigure(FigureDescriptor::point(30.0, 0.0));
 
-    dcm.addRequirement(RequirementDescriptor::pointPointDist(p1, p2, 50.0));
+    sketch.addRequirement(RequirementDescriptor::fixPoint(anchor));
+    sketch.addRequirement(RequirementDescriptor::pointPointDist(anchor, handle, 50.0));
 
-    dcm.setSolveMode(SolveMode::GLOBAL);
-    const bool ok = dcm.solve();
-
-    if (!ok) {
+    sketch.setSolveMode(SolveMode::GLOBAL);
+    if (!sketch.solve()) {
         return 1;
     }
 
-    auto a = dcm.getFigure(p1);
-    auto b = dcm.getFigure(p2);
-
-    // Здесь CAD может забрать новые координаты и перерисовать эскиз.
-    return 0;
+    const auto point = sketch.getFigure(handle);
+    if (!point || !point->x || !point->y) {
+        return 1;
+    }
+    std::cout << *point->x << ", " << *point->y << '\n';
 }
 ```
 
-## Как пользоваться
+| Mode | When to use it |
+| --- | --- |
+| `GLOBAL` | Recompute the whole sketch after creation or a batch of edits. |
+| `LOCAL` | Get a component with `getComponentForFigure(id)` and pass its ID to `solve(componentId)`. |
+| `DRAG` | Set the mode once, then call `updatePoint(PointUpdateDescriptor(id, x, y))` or `updatePoints(...)` as the user drags. Geometry updates trigger a solve of touched components. |
 
-### 1. Создать геометрию
+A successful `solve()` means the selected constraints have finite residuals within the requested tolerance. Optimizer termination alone is not enough.
 
-Можно добавлять объекты по координатам:
+## Supported geometry and constraints
 
-```cpp
-auto p  = dcm.addFigure(FigureDescriptor::point(10.0, 20.0));
-auto l  = dcm.addFigure(FigureDescriptor::line(0.0, 0.0, 100.0, 10.0));
-auto c  = dcm.addFigure(FigureDescriptor::circle(40.0, 40.0, 25.0));
-auto a  = dcm.addFigure(FigureDescriptor::arc(0.0, 0.0, 10.0, 0.0, 5.0, 5.0));
+DCM stores points, line segments, circles, circular arcs, and NURBS curves, including Bézier and polynomial B-splines. Composite geometry can use existing point IDs. NURBS can be created, evaluated, and edited through their control points; **geometric constraints on NURBS are not yet supported**.
+
+| Family | Available constraints |
+| --- | --- |
+| Coincidence and incidence | Point coincidence, point on a line or circle, point on an arc's supporting circle, line endpoints on a circle |
+| Distances and dimensions | Point-to-point, horizontal and vertical offsets, point-to-line, signed point-to-circle or point-to-arc clearance, segment-to-circle or segment-to-arc clearance, circle radius/diameter, arc radius and sweep |
+| Orientation and equality | Horizontal and vertical alignment of points or lines, parallel and perpendicular lines, angle between lines, equal segment lengths, equal circle radii |
+| Midpoints and symmetry | Point at a segment or arc midpoint; coincident midpoints for segment/segment, segment/arc, and arc/arc; symmetry about a line, coordinate-aligned axis, or point |
+| Tangency and fixes | Side-aware line/circle and line/arc tangency; external and internal tangency between circles and arcs; fixed points, lines, circles, and arcs |
+
+See [`RequirementDescriptor.h`](headers/utils/RequirementDescriptor.h) for the factory names and arguments. A descriptor alone does not guarantee manager support: `lineInCircle` is not implemented through `addRequirement()`.
+
+**Geometry conventions.** Point-on-line uses the infinite supporting line. Arc incidence, clearance, and tangency use the supporting circle without clipping to the visible sweep; arc midpoint and sweep constraints follow the arc counterclockwise. Tangency does not join endpoints: add a separate point-coincidence constraint if you need that. A collapsed segment still has a midpoint, but it has no direction for angle or parallelism constraints.
+
+## Diagnostics
+
+Call `sketch.getRequirementSystem().diagnoseDetailed()` for the Jacobian rank and local degrees of freedom. Call `sketch.diagnoseConstraints()` to inspect dependent equations and potential conflicts by component. For an explicit solve followed by analysis, call `sketch.solveWithDiagnosis()`.
+
+For example, two copies of the same distance can yield a dependent but compatible group. Asking the same point pair to have two different distances can yield a potential conflict. These are reports about the **current linearization**, not proofs of global infeasibility or suggestions to automatically remove constraints. Reports can also mark a case numerically undefined. Diagnostics are opt-in and are not run on every drag update.
+
+## Build and integrate
+
+Use a C++20 compiler and CMake 3.26 or newer. Clone with submodules to obtain OurPaint Math. A fresh standalone configuration needs network access to fetch Eigen and GoogleTest.
+
+```bash
+git clone --branch dev --recurse-submodules https://github.com/OurPaintTeam/OurPaintDCM.git
+cd OurPaintDCM
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
 ```
 
-Или собирать составные объекты из уже существующих точек:
-
-```cpp
-auto p1 = dcm.addFigure(FigureDescriptor::point(0.0, 0.0));
-auto p2 = dcm.addFigure(FigureDescriptor::point(100.0, 0.0));
-auto line = dcm.addFigure(FigureDescriptor::line(p1, p2));
-```
-
-### 2. Добавить ограничения
-
-Примеры:
-
-```cpp
-dcm.addRequirement(RequirementDescriptor::horizontal(line));
-dcm.addRequirement(RequirementDescriptor::vertical(otherLine));
-dcm.addRequirement(RequirementDescriptor::pointOnLine(p1, line));
-dcm.addRequirement(RequirementDescriptor::pointPointDist(p1, p2, 100.0));
-dcm.addRequirement(RequirementDescriptor::lineLineParallel(line1, line2));
-dcm.addRequirement(RequirementDescriptor::fixPoint(p1));
-```
-
-Размерные требования и принадлежность окружности:
-
-```cpp
-dcm.addRequirement(RequirementDescriptor::pointOnCircle(pointId, circleId));
-dcm.addRequirement(RequirementDescriptor::circleRadius(circleId, 10.0));
-dcm.addRequirement(RequirementDescriptor::circleDiameter(otherCircleId, 20.0));
-dcm.addRequirement(RequirementDescriptor::equalLength(line1Id, line2Id));
-dcm.addRequirement(RequirementDescriptor::equalRadius(circleId, otherCircleId));
-```
-
-Радиус и диаметр задаются конечным положительным числом. Диаметр сохраняется в дескрипторе
-в исходных единицах, а математическая невязка равна `r - D/2`: допуск `solve()` для обоих
-размеров относится к радиусу. Поэтому эквивалентные размеры `radius(10)` и `diameter(20)`
-имеют одинаковый вес в решении. При обновлении диаметра через `updateRequirementParam()`
-передаётся новое значение диаметра. Центр остаётся свободным; это размерное требование,
-которое поддерживает обычные веса и совместное решение, включая проверку противоречий.
-
-Равенство длин не задаёт численную длину, а равенство радиусов не задаёт численный радиус.
-В невырожденном положении два свободных отрезка равной длины имеют 7 DoF, две свободные
-окружности равного радиуса — 5 DoF, окружность с заданным размером — 2 DoF, а свободная
-точка на закреплённой окружности — 1 DoF. Размеры и равные радиусы пока поддерживаются
-для окружностей; дуги в этих требованиях не принимаются.
-
-Середина и симметрия задаются двумя независимыми строками:
-
-```cpp
-dcm.addRequirement(RequirementDescriptor::pointAtMidpoint(pointId, lineId));
-dcm.addRequirement(RequirementDescriptor::symmetricAboutLine(p1, p2, axisLineId));
-dcm.addRequirement(RequirementDescriptor::symmetricAboutHorizontal(p1, p2, 5.0)); // y=5
-dcm.addRequirement(RequirementDescriptor::symmetricAboutVertical(p1, p2, -2.0)); // x=-2
-dcm.addRequirement(RequirementDescriptor::symmetricAboutPoint(p1, p2, centerId));
-```
-
-Ось-прямая может двигаться, но её концы должны различаться. Совпавшие симметричные
-точки допустимы на оси. При закреплённой оси у двух свободных точек остаётся 2 DoF.
-Центральная симметрия использует те же математические уравнения, что и середина.
-Координату горизонтальной/вертикальной оси можно менять через `updateRequirementParam()`.
-
-Касание `lineCircleTangent(lineId, circleId, TangencySide::POSITIVE)` относится к
-бесконечной несущей прямой. `POSITIVE` означает центр слева от направления первого
-конца линии ко второму, `NEGATIVE` — справа. Точка контакта может находиться за
-концами отрезка. Сторона сохраняется в требовании и снимке; её можно переключить
-через `updateLineCircleTangencySide()`. Нулевая длина линии делает касание неопределённым.
-
-`circleCircleTangent(c1, c2, CircleTangencyKind::EXTERNAL)` задаёт внешнее касание.
-Для внутреннего используются `FIRST_CONTAINS_SECOND` или `SECOND_CONTAINS_FIRST`.
-Содержащая окружность должна иметь строго больший радиус; неверный порядок и
-совпадающие окружности дают неопределённое требование. Начальная геометрия должна
-удовлетворять этому порядку. Вид хранится в снимке и переключается через
-`updateCircleCircleTangencyKind()`. У двух свободных окружностей остаётся 5 DoF
-в обычном положении; совпавшие центры при внешнем касании могут раздвинуться при решении.
-
-В требованиях касания дуга ведёт себя как её несущая окружность. Радиус вычисляется
-как `|P1 − C|`; внутреннее условие дуги сохраняет `|P1 − C| = |P2 − C|`.
-Концы дуги остаются независимыми: контакт может находиться вне видимой части дуги
-и вне отрезка линии.
-
-```cpp
-dcm.addRequirement(RequirementDescriptor::arcLineTangent(
-    arcId, lineId, TangencySide::POSITIVE));
-dcm.addRequirement(RequirementDescriptor::arcArcTangent(
-    arcId, otherArcId, CircleTangencyKind::EXTERNAL));
-dcm.addRequirement(RequirementDescriptor::circleArcTangent(
-    circleId, arcId, CircleTangencyKind::FIRST_CONTAINS_SECOND));
-```
-
-`lineCircleTangent(lineId, arcId, side)` использует ту же математику, что
-`arcLineTangent(arcId, lineId, side)`. `circleCircleTangent` и его общее имя
-`circleArcTangent` принимают окружности и дуги в любой комбинации. Порядок объектов
-определяет смысл `FIRST_CONTAINS_SECOND` / `SECOND_CONTAINS_FIRST`.
-Сторону и вид касания можно менять через `updateLineCircleTangencySide()` и
-`updateCircleCircleTangencyKind()`; они сохраняются в снимках.
-
-Касание добавляет одно скалярное уравнение. В обычном положении у свободных дуги
-и линии остаётся 8 DoF, у двух дуг — 9, у окружности и дуги — 7. Нулевой вес
-отключает только касание; внутренние условия дуг остаются активными. Нулевой
-радиус и нулевая хорда дуги по-прежнему недопустимы. Для внутреннего касания
-сохраняется требование строго большего радиуса содержащего объекта.
-
-**Изменение API:** `Endpoint`, `firstEndpoint`, `secondEndpoint` и
-`updateArcTangencyEndpoints()` удалены. Вместо выбора концов передавайте сторону
-или вид касания. Если нужно соединить конкретные концы, добавьте отдельное
-`pointOnPoint` между их ID; одно касание этого не делает.
-
-### 3. Запустить решение
-
-```cpp
-dcm.setSolveMode(SolveMode::GLOBAL);
-bool ok = dcm.solve();
-```
-
-Если нужно решать только часть эскиза:
-
-```cpp
-auto component = dcm.getComponentForFigure(line);
-if (component.has_value()) {
-    dcm.setSolveMode(SolveMode::LOCAL);
-    dcm.solve(component.value());
-}
-```
-
-### 4. Забрать результат обратно в CAD
-
-После `solve()` обновлённые координаты уже записаны в геометрию внутри `DCMManager`. Их можно получить через `getFigure()`:
-
-```cpp
-auto desc = dcm.getFigure(line);
-auto p1Id = desc->pointIds[0];
-auto p2Id = desc->pointIds[1];
-
-auto p1Desc = dcm.getFigure(p1Id);
-auto p2Desc = dcm.getFigure(p2Id);
-```
-
-То же касается окружностей и дуг
-
-### 5. Обновлять геометрию при редактировании
-
-Для интерактивного сценария удобно использовать режим `DRAG`:
-
-```cpp
-dcm.setSolveMode(SolveMode::DRAG);
-dcm.updatePoint(PointUpdateDescriptor(p1, 120.0, 35.0));
-```
-
-В этом режиме `updatePoint()` и `updateCircle()` автоматически пытаются пересчитать затронутую компоненту.
-
-## Диагностика системы
-
-Низкоуровневая система ограничений умеет:
-
-- вычислять вектор невязок;
-- строить Якобиан;
-- вычислять `J^T J`;
-- определять состояние системы.
-
-Типичный сценарий диагностики:
-
-```cpp
-auto status = dcm.getRequirementSystem().diagnose();
-auto report = dcm.getRequirementSystem().diagnoseDetailed();
-if (report.degreesOfFreedom) {
-    std::size_t freeDoF = *report.degreesOfFreedom;
-}
-```
-
-Диагностика `RequirementSystem` охватывает всю геометрию эскиза, включая объекты без требований.
-Например, одна зафиксированная и одна свободная точка дают `UNDER_CONSTRAINED` и две степени свободы;
-`EMPTY` означает отсутствие геометрии. Для системы с явно заданной областью учитываются её фигуры
-и их опорные точки. Общие точки и представители совпадений учитываются один раз,
-радиус окружности — как отдельная координата, внутреннее условие дуги — как обязательное ограничение.
-
-Отчёт содержит `variableCount`, `constraintCount`, `rank` и `degreesOfFreedom`.
-Число степеней свободы равно числу координат после объединения совпадений минус ранг Якобиана
-и описывает локальную линеаризацию в текущем положении. Нулевые веса отключают требования;
-ненулевые веса не меняют расчёт степени определённости. Если невязки или Якобиан не определены,
-статус — `SINGULAR_SYSTEM`, а `rank` и `degreesOfFreedom` не содержат значения.
-После изменений через API `DCMManager` следующий вызов `getRequirementSystem()` обновляет систему.
-Низкоуровневый `RequirementFunctionSystem` диагностирует только переданные ему активные требования.
-
-Возможные состояния:
-
-- `WELL_CONSTRAINED`
-- `UNDER_CONSTRAINED`
-- `OVER_CONSTRAINED`
-- `SINGULAR_SYSTEM`
-- `EMPTY`
-- `UNKNOWN`
-
-## Как интегрировать в свой CAD
-
-### Рекомендуемый сценарий
-
-На текущем этапе `OurPaintDCM` удобнее всего встраивать в CAD как исходники или как git-submodule внутри основного проекта.
-
-#### Шаг 1. Подключить проект в CMake
+The supported integration path is to embed the source, for example as a Git submodule. To run the quick start, save it as `main.cpp`, put the DCM checkout under `external/OurPaintDCM`, and use this consumer project:
 
 ```cmake
-add_subdirectory(external/OurPaintDCM)
+cmake_minimum_required(VERSION 3.26)
+project(dcm_example LANGUAGES CXX)
 
-target_link_libraries(my_cad PRIVATE OurPaintDCM)
+add_subdirectory(external/OurPaintDCM)
+add_executable(dcm_example main.cpp)
+target_compile_features(dcm_example PRIVATE cxx_std_20)
+target_link_libraries(dcm_example PRIVATE OurPaintDCM)
 ```
 
-`OurPaintDCM` экспортирует свои include-директории через target-based CMake API, поэтому при использовании через `add_subdirectory(...)` достаточно просто линковаться с целью `OurPaintDCM` без ручного перечисления include-путей в вашем CAD.
+Keep a mapping from your editor's entity and constraint IDs to DCM's IDs. Apply edits through [`DCMManager`](headers/DCMManager.h), read solved geometry back into your document, and use `snapshot()` and `restoreSnapshot()` at your own undo boundaries. DCM does not implement document history, rendering, or 3D modelling.
 
-#### Шаг 2. Сделать адаптер между объектами CAD и DCM
+### Benchmarks
 
-Обычно достаточно хранить отображения:
+The repository includes [diagnostic](tests/ConstraintDiagnosticsBenchmark.cpp) and [solve and drag](tests/ConstraintSolveRegressionBenchmark.cpp) benchmarks. Enable them with `-DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON` when configuring, then build and run `ctest --test-dir build -C Release -L perf -V`. The two benchmarks separate diagnostics from ordinary solving so you can measure the operation you actually use.
 
-- `cadEntityId -> dcmFigureId`
-- `cadConstraintId -> dcmRequirementId`
+## Contributing
 
-Тогда интеграция выглядит так:
+Have a sketch that drags slowly, flips unexpectedly, or produces a confusing diagnostic? [Open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new) with a small sketch or API repro, the commit, solve mode, and expected behavior. See [the tests](tests) for examples of supported and degenerate cases.
 
-1. Пользователь создаёт примитив в CAD.
-2. CAD создаёт соответствующий `FigureDescriptor`.
-3. `DCMManager` возвращает `ID`, который вы сохраняете в своей модели.
-4. При добавлении ограничения CAD создаёт `RequirementDescriptor` и тоже сохраняет полученный `ID`.
-5. После `solve()` CAD читает обновлённые координаты и обновляет экран.
-
-#### Шаг 3. Выбрать правильный режим решения
-
-- `GLOBAL` подходит для полного пересчёта эскиза после серии изменений.
-- `LOCAL` удобен, если у вас несколько независимых групп геометрии.
-- `DRAG` лучше всего подходит для интерактивного перемещения ручек и точек мышью.
-
-### Практический поток для эскизника
-
-Типичный жизненный цикл в CAD:
-
-1. Создать в `DCMManager` фигуры, соответствующие объектам эскиза.
-2. При создании зависимостей добавить ограничения через `RequirementDescriptor`.
-3. Во время редактирования обновлять точки через `PointUpdateDescriptor`.
-4. В `DRAG` или `LOCAL` режиме решать только нужную компоненту.
-5. После решения синхронизировать новые координаты обратно в представление CAD.
-
-## Ограничения текущей версии
-
-- только 2D;
-- основной сценарий интеграции сейчас - встраивание в исходниках.
-
-## Тесты
-
-В проекте уже есть покрытие для:
-
-- дескрипторов фигур и ограничений;
-- функций ограничений;
-- `RequirementSystem`;
-- `DCMManager`;
-- режимов решения `GLOBAL`, `LOCAL`, `DRAG`.
-
-Если вы внедряете библиотеку в CAD, тесты служат хорошей живой спецификацией поведения API.
+[MIT license](LICENSE).
