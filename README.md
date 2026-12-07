@@ -1,26 +1,26 @@
 # OurPaintDCM
 
-OurPaintDCM is a C++20 library for solving geometric constraints in 2D sketches. [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop) uses it to update sketch geometry when you change a dimension or drag a point. It also builds as a standalone library with no GUI dependency.
+OurPaintDCM is a C++20 library for 2D geometric constraints. It powers sketch solving and dragging in [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop) and can be embedded without a GUI toolkit.
 
 [Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate) · [Automatic solver selection](#automatic-solver-selection) · [Benchmarks](#benchmarks)
 
 ## How it solves a sketch
 
-DCM groups geometry by connected component. During a drag, it solves the components touched by the edit. If a component can be split at articulation points, DCM solves the smaller blocks and falls back to a joint solve if needed. A single update can move several points.
+DCM solves only the components touched by a drag. It can split a component at articulation points, solve the blocks separately, and fall back to a joint solve.
 
-The available methods are sparse Newton, Gauss–Newton, Levenberg–Marquardt, and Dogleg. [OurPaint Math](https://github.com/OurPaintTeam/Math) supplies the numerical methods and the sparse QR used for diagnostics. DCM keeps IDs for figures and constraints. A snapshot restores those IDs so the editor can implement undo and redo.
+The sparse solver core is implemented in-house in [OurPaint Math](https://github.com/OurPaintTeam/Math), including Newton, Gauss–Newton, Levenberg–Marquardt, Dogleg, and the rank-revealing sparse QR used for diagnostics.
 
 ## Automatic solver selection
 
-**Drag the sketch without picking a solver first.** We trained a model to choose between sparse Newton, Gauss–Newton, Levenberg–Marquardt, and Dogleg. It uses the sketch's constraint graph and numerical features to pick a method before solving. DCM caches that choice across drag updates and checks the result against the original constraints.
+**Drag the sketch without picking a solver first.** A trained model uses the constraint graph and numerical features to choose a method. DCM caches the choice across drag updates and checks the original constraints.
 
-In a run with no retries, the selector solved 3,829 of 4,358 tasks. Fixed Levenberg–Marquardt solved 3,828. On tasks both solved, the selector took 1.14% less time. It can still pick a slower method on large sketches. On four connected apartment layouts it picked Levenberg–Marquardt, while Newton was about four times faster on the same drag paths.
+With no retries, the selector solved 3,829 of 4,358 tasks against 3,828 for fixed Levenberg–Marquardt. It took 1.14% less time on tasks both solved. It can still pick a slower method on large sketches.
 
 Automatic selection is [experimental](https://github.com/OurPaintTeam/OurPaintDCM/tree/feat/integrate_ml) and is not part of the standard build.
 
 ## Quick start
 
-Fix one point and set its distance from the second point to 50. The second point starts 30 units away. The example solves the sketch and prints the new coordinates.
+Fix one point, set the other 50 units away, and print its solved coordinates.
 
 ```cpp
 #include "DCMManager.h"
@@ -62,26 +62,15 @@ int main() {
 
 ### Geometry primitives
 
-Use `FigureDescriptor` to create geometry and keep the IDs returned by `DCMManager::addFigure()`. You can supply coordinates directly or build composite figures from existing point IDs. Sharing a point ID makes that point common to both figures. To join two points that already have separate IDs, use a coincidence constraint instead.
+Create figures from coordinates or existing point IDs. Use coincidence to join points with separate IDs.
 
 | Primitive | What it represents |
 | --- | --- |
-| Point (`Point2D`) | A point with independent X and Y coordinates. Use points as sketch handles, endpoints, centers, or curve control points. |
-| Line (`Line`) | A segment between two endpoints. Some constraints use the infinite line through those endpoints; others use the finite segment. |
-| Circle (`Circle`) | A center point and a radius. The center can move independently of the radius unless other constraints fix it. |
-| Circular arc (`Arc`) | A center and two endpoints at the same radius. The sweep runs counterclockwise from the first endpoint to the second and can exceed 180°. |
-| NURBS curve (`Curve2D`) | A degree, control points, positive weights, and a knot vector. Supports rational NURBS, polynomial B-splines, and Bézier curves, including periodic NURBS. You can evaluate the curve and edit its control points; **geometric constraints on the curve itself are not supported yet**. |
-
-For example, the following cubic Bézier starts at (0, 0), ends at (2, 0), and uses (0, 2) and (2, 2) as its intermediate control points:
-
-```cpp
-const auto curve = sketch.addFigure(FigureDescriptor::curve(
-    3, std::vector<double>{0, 0, 0, 2, 2, 2, 2, 0},
-    {1, 1, 1, 1}, {0, 0, 0, 0, 1, 1, 1, 1}));
-const auto halfwayInParameter = sketch.getStorage().evaluateCurve(curve, 0.5);
-```
-
-A nonperiodic curve with `N` control points and degree `p` uses `N + p + 1` knots. A periodic curve stores the control points without duplication, uses `N + 2p + 1` knots, and wraps the parameter into one period.
+| Point (`Point2D`) | X and Y coordinates. Also used for endpoints, centers, and control points. |
+| Line (`Line`) | Two endpoints. Constraints may use the finite segment or its supporting line. |
+| Circle (`Circle`) | Center and radius. |
+| Circular arc (`Arc`) | Center, two endpoints at the same radius, and a counterclockwise sweep. |
+| NURBS curve (`Curve2D`) | NURBS, Bézier, and B-spline curves with editable control points. No constraints on the curve itself yet. |
 
 ### Coincidence, incidence, and alignment
 
@@ -134,13 +123,15 @@ For the exact factory signatures, see [`FigureDescriptor.h`](headers/utils/Figur
 
 ## Diagnostics
 
-`sketch.getRequirementSystem().diagnoseDetailed()` reports the Jacobian rank and local degrees of freedom. `sketch.diagnoseConstraints()` groups dependent equations, lists the related constraints and figures, and marks potential conflicts. `sketch.solveWithDiagnosis()` solves first and diagnoses the resulting geometry. Regular drag updates skip diagnosis.
+- `getRequirementSystem().diagnoseDetailed()` reports Jacobian rank and local degrees of freedom.
+- `diagnoseConstraints()` groups dependent equations, identifies affected figures, and flags potential conflicts.
+- `solveWithDiagnosis()` runs both steps. Ordinary drag updates skip diagnosis.
 
-If you add the same distance twice, the equations are dependent but compatible. If you set two different distances between the same points, the check can report a conflict. It checks the linearization at the current geometry; it cannot prove that a nonlinear sketch has no solution.
+These checks apply to the current linearization and cannot establish global infeasibility.
 
 ## Build and integrate
 
-Use a C++20 compiler and CMake 3.26 or newer. Clone with submodules to obtain OurPaint Math. A fresh standalone configuration needs network access to fetch Eigen and GoogleTest.
+Requires CMake 3.26+ and a C++20 compiler. Clone with submodules. The first configuration fetches build dependencies.
 
 ```bash
 git clone --branch dev --recurse-submodules https://github.com/OurPaintTeam/OurPaintDCM.git
@@ -162,7 +153,7 @@ target_compile_features(dcm_example PRIVATE cxx_std_20)
 target_link_libraries(dcm_example PRIVATE OurPaintDCM)
 ```
 
-Keep a mapping from your editor's entity and constraint IDs to DCM's IDs. Apply edits through [`DCMManager`](headers/DCMManager.h), read solved geometry back into your document, and use `snapshot()` and `restoreSnapshot()` at your own undo boundaries. DCM does not implement document history, rendering, or 3D modelling.
+Keep your editor IDs mapped to DCM IDs. Use [`DCMManager`](headers/DCMManager.h) for edits and snapshots for undo and redo.
 
 ## Benchmarks
 
@@ -170,7 +161,7 @@ Measured on [`af41fc2`](https://github.com/OurPaintTeam/OurPaintDCM/commit/af41f
 
 ### Solving a connected component
 
-The first solve starts with a fresh sketch. Repeated solves reuse the same sketch and perturb its final point before each call. The benchmark reports the median first solve and the median of five runs of 20 updates, averaged per solve within each run.
+Median first solve over five fresh sketches. Repeated solve is the median of five runs of 20 solves after point edits, averaged per run.
 
 | Sketch | Points | First solve (ms) | Repeated solve (ms) |
 | --- | ---: | ---: | ---: |
@@ -186,7 +177,7 @@ The first solve starts with a fresh sketch. Repeated solves reuse the same sketc
 
 ### Dragging a point
 
-The benchmark moves a leaf of a star after an initial solve and one warm-up update. The table shows the median of five runs, each averaged over 20 drag updates. Each update includes the solve and the benchmark checks the constraints afterward.
+Star leaf drag after one warm-up update. Median of five runs of 20 updates, averaged per run.
 
 | Sketch | Points | Time per drag update (ms) |
 | --- | ---: | ---: |
@@ -206,6 +197,6 @@ ctest --test-dir build -C Release -R '^ConstraintSolveRegressionBenchmark$' -V
 
 ## Contributing
 
-If you have a sketch that breaks the solver, [open an issue](https://github.com/OurPaintTeam/OurPaintDCM/issues/new). Attach the sketch or a small C++ example and include the commit, solve mode, and expected result. The [tests](tests) show how to reproduce cases without the editor.
+[Report a bug](https://github.com/OurPaintTeam/OurPaintDCM/issues/new) with a sketch or C++ reproducer, commit, solve mode, and expected result.
 
 [MIT license](LICENSE).
