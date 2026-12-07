@@ -4,7 +4,7 @@
 
 Give OurPaintDCM a sketch, constrain its geometry, and move a point. The library updates the dependent geometry so your editor can redraw the sketch without losing the constraints. It is the sketch solver behind [OurPaint Desktop](https://github.com/OurPaintTeam/OurPaint-Desktop), and you can embed it without bringing in the editor or a GUI toolkit.
 
-[Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate)
+[Quick start](#quick-start) · [Supported geometry and constraints](#supported-geometry-and-constraints) · [Diagnostics](#diagnostics) · [Build and integrate](#build-and-integrate) · [Benchmarks](#benchmarks)
 
 ## Why OurPaintDCM?
 
@@ -100,7 +100,31 @@ target_link_libraries(dcm_example PRIVATE OurPaintDCM)
 
 Keep a mapping from your editor's entity and constraint IDs to DCM's IDs. Apply edits through [`DCMManager`](headers/DCMManager.h), read solved geometry back into your document, and use `snapshot()` and `restoreSnapshot()` at your own undo boundaries. DCM does not implement document history, rendering, or 3D modelling.
 
-### Benchmarks
+## Benchmarks
+
+### Sketch updates with articulation-point decomposition
+
+Development measurements on two synthetic 512-point sketches. The baseline solves the connected component without articulation-point decomposition. These are solver timings, not application frame times.
+
+| Sketch and operation | Without block decomposition | With block decomposition | Speedup |
+| --- | ---: | ---: | ---: |
+| 512-point chain, repeated solve | 21.71 ms | 2.29 ms | 9.48× |
+| 512-point star, drag update | 50.29 ms | 13.09 ms | 3.84× |
+
+See the [decomposition implementation](https://github.com/OurPaintTeam/OurPaintDCM/pull/29) and the [solve and drag benchmark](tests/ConstraintSolveRegressionBenchmark.cpp). These cases favor splitting; speedup depends on the sketch topology and affected block sizes.
+
+### Sparse QR on diagnostic matrices
+
+Selected timings from the [OurPaint Math benchmark report](https://github.com/OurPaintTeam/Math/pull/9#issuecomment-7288591244). Values are medians of five runs and measure QR on diagnostic matrices, not end-to-end sketch solving or the full diagnosis pipeline.
+
+| Matrix | OurPaint Math before | OurPaint Math after | SuiteSparseQR DEFAULT, 1 thread |
+| --- | ---: | ---: | ---: |
+| Chain, 2,048 points | 15.57 ms | **0.74 ms** | 1.06 ms |
+| Star, 2,048 links | 1,462.05 ms | **45.28 ms** | 157.71 ms |
+| Stripe with dependent equations | 1,188.14 ms | **0.96 ms** | 0.98 ms |
+| Chain, 512 circles | 1.53 ms | 0.094 ms | **0.037 ms** |
+
+### Run the benchmarks
 
 The repository includes [diagnostic](tests/ConstraintDiagnosticsBenchmark.cpp) and [solve and drag](tests/ConstraintSolveRegressionBenchmark.cpp) benchmarks. Enable them with `-DDCM_BUILD_DIAGNOSTIC_BENCHMARKS=ON` when configuring, then build and run `ctest --test-dir build -C Release -L perf -V`. The two benchmarks separate diagnostics from ordinary solving so you can measure the operation you actually use.
 
