@@ -54,19 +54,77 @@ A successful `solve()` means the selected constraints have finite residuals with
 
 ## Supported geometry and constraints
 
-DCM stores points, line segments, circles, circular arcs, and NURBS curves, including Bézier and polynomial B-splines. Composite geometry can use existing point IDs. NURBS can be created, evaluated, and edited through their control points; **geometric constraints on NURBS are not yet supported**.
+### Geometry primitives
 
-| Family | Available constraints |
+Use `FigureDescriptor` to create geometry and keep the IDs returned by `DCMManager::addFigure()`. You can supply coordinates directly or build composite figures from existing point IDs. Sharing a point ID makes that point common to both figures. To join two points that already have separate IDs, use a coincidence constraint instead.
+
+| Primitive | What it represents |
 | --- | --- |
-| Coincidence and incidence | Point coincidence, point on a line or circle, point on an arc's supporting circle, line endpoints on a circle |
-| Distances and dimensions | Point-to-point, horizontal and vertical offsets, point-to-line, signed point-to-circle or point-to-arc clearance, segment-to-circle or segment-to-arc clearance, circle radius/diameter, arc radius and sweep |
-| Orientation and equality | Horizontal and vertical alignment of points or lines, parallel and perpendicular lines, angle between lines, equal segment lengths, equal circle radii |
-| Midpoints and symmetry | Point at a segment or arc midpoint; coincident midpoints for segment/segment, segment/arc, and arc/arc; symmetry about a line, coordinate-aligned axis, or point |
-| Tangency and fixes | Side-aware line/circle and line/arc tangency; external and internal tangency between circles and arcs; fixed points, lines, circles, and arcs |
+| Point (`Point2D`) | A point with independent X and Y coordinates. Use points as sketch handles, endpoints, centers, or curve control points. |
+| Line (`Line`) | A segment between two endpoints. Some constraints use the infinite line through those endpoints; others use the finite segment. |
+| Circle (`Circle`) | A center point and a radius. The center can move independently of the radius unless other constraints fix it. |
+| Circular arc (`Arc`) | A center and two endpoints at the same radius. The sweep runs counterclockwise from the first endpoint to the second and can exceed 180°. |
+| NURBS curve (`Curve2D`) | A degree, control points, positive weights, and a knot vector. Supports rational NURBS, polynomial B-splines, and Bézier curves, including periodic NURBS. You can evaluate the curve and edit its control points; **geometric constraints on the curve itself are not supported yet**. |
 
-See [`RequirementDescriptor.h`](headers/utils/RequirementDescriptor.h) for the factory names and arguments. A descriptor alone does not guarantee manager support: `lineInCircle` is not implemented through `addRequirement()`.
+For example, the following cubic Bézier starts at (0, 0), ends at (2, 0), and uses (0, 2) and (2, 2) as its intermediate control points:
 
-**Geometry conventions.** Point-on-line uses the infinite supporting line. Arc incidence, clearance, and tangency use the supporting circle without clipping to the visible sweep; arc midpoint and sweep constraints follow the arc counterclockwise. Tangency does not join endpoints: add a separate point-coincidence constraint if you need that. A collapsed segment still has a midpoint, but it has no direction for angle or parallelism constraints.
+```cpp
+const auto curve = sketch.addFigure(FigureDescriptor::curve(
+    3, std::vector<double>{0, 0, 0, 2, 2, 2, 2, 0},
+    {1, 1, 1, 1}, {0, 0, 0, 0, 1, 1, 1, 1}));
+const auto halfwayInParameter = sketch.getStorage().evaluateCurve(curve, 0.5);
+```
+
+A nonperiodic curve with `N` control points and degree `p` uses `N + p + 1` knots. A periodic curve stores the control points without duplication, uses `N + 2p + 1` knots, and wraps the parameter into one period.
+
+### Coincidence, incidence, and alignment
+
+| Constraint | What it does |
+| --- | --- |
+| `pointOnPoint` | Makes two points coincide. |
+| `pointOnLine` | Puts a point on the infinite line through a segment's endpoints. If the segment collapses, the point must coincide with the first endpoint. |
+| `pointOnCircle`, `pointOnArc` | Puts a point on a circle or on an arc's supporting circle. The arc variant does not limit the point to the visible sweep. |
+| `lineOnCircle` | Puts both endpoints of a segment on the same circle. It does not constrain the segment to be tangent. |
+| `pointPointHorizontal`, `pointPointVertical` | Makes two points share a Y or X coordinate, respectively. Their separation along the other axis remains free. |
+| `horizontal`, `vertical` | Constrains the direction of a nonzero segment. |
+| `lineLineParallel`, `lineLinePerpendicular`, `lineLineAngle` | Constrains the relative direction or angle of two nonzero segments. |
+| `arcCenterOnPerpendicular` | Puts the center on the perpendicular bisector of the chord between the arc endpoints. |
+
+### Dimensions, clearance, and equality
+
+| Constraint | What it does |
+| --- | --- |
+| `pointPointDist` | Sets the Euclidean distance between two points. |
+| `pointPointHorizontalDist`, `pointPointVerticalDist` | Sets the absolute difference in X or Y, respectively. Use the alignment constraints instead if you only want the matching coordinates to agree. |
+| `pointLineDist` | Sets a signed distance to the supporting line for a nonzero segment. A collapsed segment is treated as its first endpoint. |
+| `pointCircleDist`, `pointArcDist` | Sets signed radial clearance. The value is positive outside, zero on, and negative inside the supporting circle. |
+| `lineCircleDist`, `lineArcDist` | Sets nonnegative clearance from a finite segment to a circle or arc supporting circle, using the closest point on the segment. |
+| `circleRadius`, `circleDiameter` | Sets a positive circle dimension without fixing the center. The diameter residual is evaluated in radius units. |
+| `arcRadius`, `arcAngle` | Sets the arc radius or its counterclockwise sweep. The sweep is expressed in radians and must be strictly between zero and one full turn. |
+| `equalLength`, `equalRadius` | Makes two segments equally long or two circles equally large without prescribing the common value. |
+
+### Midpoints and symmetry
+
+| Constraint | What it does |
+| --- | --- |
+| `pointAtMidpoint` | Puts a point halfway between a segment's endpoints. A collapsed segment still has a midpoint. |
+| `pointAtArcMidpoint` | Puts a point halfway along the arc's counterclockwise sweep, not at the midpoint of the chord. |
+| `lineLineMidpoint`, `lineArcMidpoint`, `arcArcMidpoint` | Makes the midpoints of two segments, a segment and an arc, or two arcs coincide. |
+| `symmetricAboutLine` | Mirrors two points about the line through a segment's endpoints. The mirror line can itself move. |
+| `symmetricAboutHorizontal`, `symmetricAboutVertical` | Mirrors two points about a horizontal axis at a given Y or a vertical axis at a given X. |
+| `symmetricAboutPoint` | Uses a third point as the center of symmetry between two points. |
+
+### Tangency and fixed geometry
+
+| Constraint | What it does |
+| --- | --- |
+| `lineCircleTangent`, `arcLineTangent` | Sets tangency to a supporting line. Choose which side holds the circle or arc center, using the direction from the line's first endpoint to its second. |
+| `circleCircleTangent`, `circleArcTangent`, `arcArcTangent` | Sets external tangency or internal tangency with a specified containing object. For internal tangency the containing radius must be strictly larger. |
+| `fixPoint`, `fixLine`, `fixCircle`, `fixArc` | Fixes the geometry at the moment the constraint is created. A fixed line locks both endpoints, a fixed circle locks the center and radius, and a fixed arc locks its center and both endpoints. |
+
+Tangency does not join endpoints or clip contact to the visible segment or arc. For a fillet, add coincidence constraints for the endpoints that should meet, then add tangency to the supporting geometry.
+
+For the exact factory signatures, see [`FigureDescriptor.h`](headers/utils/FigureDescriptor.h) and [`RequirementDescriptor.h`](headers/utils/RequirementDescriptor.h). The latter also contains the `lineInCircle` descriptor, which is **not supported** through `addRequirement()`.
 
 ## Diagnostics
 
