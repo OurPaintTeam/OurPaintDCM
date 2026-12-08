@@ -3,6 +3,8 @@
 
 #include "GeometryStorage.h"
 #include "RequirementSystem.h"
+#include "ConstraintDiagnosis.h"
+#include "ConstraintDiagnosticLimits.h"
 #include "RequirementDescriptor.h"
 #include "FigureDescriptor.h"
 #include "Graph.h"
@@ -323,6 +325,38 @@ public:
      */
     std::vector<std::vector<Utils::ID>> getAllComponents() const;
 
+    /** Analyze one active component or all components, independently of the solve mode.
+     * Uses original component coordinates and cached bindings without assigning geometry.
+     * @throws std::out_of_range if an explicitly requested component no longer exists.
+     */
+    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
+        std::optional<ComponentID> componentId = std::nullopt,
+        const System::ConstraintDiagnosticOptions& options = {}) const;
+
+    /** Apply an explicit per-component QR factor-storage budget to the same diagnosis.
+     * Existing queries remain unlimited. Throws ConstraintDiagnosticLimitExceeded with
+     * no partial result; input/cache, linear workspace, and result memory are separate.
+     */
+    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraintsWithLimits(
+        const System::ConstraintDiagnosticLimits& limits,
+        std::optional<ComponentID> componentId = std::nullopt,
+        const System::ConstraintDiagnosticOptions& options = {}) const;
+
+    /** Add a requirement and analyze its component at the pre-addition geometry.
+     * The edit is retained, including ordinary direct assignments and coincidence
+     * synchronization. The primary report precedes those geometry changes; no solve runs.
+     */
+    [[nodiscard]] RequirementChangeDiagnosis addRequirementWithDiagnosis(
+        const Utils::RequirementDescriptor& descriptor,
+        const System::ConstraintDiagnosticOptions& options = {});
+
+    /** Update a parameter and analyze its component before any geometry assignments or solve.
+     * The parameter edit is retained even when its linearization has a potential conflict.
+     */
+    [[nodiscard]] RequirementChangeDiagnosis updateRequirementParamWithDiagnosis(
+        Utils::ID requirementId, double newParam,
+        const System::ConstraintDiagnosticOptions& options = {});
+
     /**
      * @brief Read-only access to GeometryStorage (preferred, safe path).
      * @return Const reference; geometry cannot be modified through this accessor.
@@ -394,6 +428,16 @@ public:
     bool solve(std::optional<ComponentID> componentId = std::nullopt,
                double residualTolerance = 1e-6);
 
+    /** Perform one ordinary solve call, then diagnose the geometry it leaves behind.
+     * GLOBAL analyzes all components; LOCAL/DRAG use the requested scope.
+     * Invalid diagnostic options or scope are rejected before solving. This explicit
+     * operation does not add diagnosis to automatic DRAG updates or optimizer iterations.
+     */
+    [[nodiscard]] ConstraintSolveDiagnosis solveWithDiagnosis(
+        std::optional<ComponentID> componentId = std::nullopt,
+        double residualTolerance = 1e-6,
+        const System::ConstraintDiagnosticOptions& options = {});
+
     /**
      * @brief Solve globally with point positions held temporarily for this call.
      *
@@ -439,10 +483,21 @@ private:
     std::size_t _activeComponentCount = 0;
     Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
     Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
-    std::unique_ptr<SolveCache> _solveCache;
+    mutable std::unique_ptr<SolveCache> _solveCache;
     std::unordered_set<Utils::ID> _pendingEditedFigures;
 
-    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId) const;
+    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
+        System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
+    void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
+    ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
+        const System::ConstraintDiagnosticOptions& options,
+        const System::ConstraintDiagnosticLimits* limits = nullptr) const;
+    std::vector<ComponentConstraintDiagnosis> diagnoseConstraintComponents(
+        std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
+        const System::ConstraintDiagnosticLimits* limits) const;
+    void validateDiagnosticComponent(ComponentID componentId) const;
+    RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
+        const System::ConstraintDiagnosticOptions& options) const;
 
     FixedGeometry collectFixedGeometry() const;
     bool pointGroupHasFixConstraint(

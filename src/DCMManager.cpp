@@ -14,6 +14,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 
 namespace {
@@ -29,7 +30,7 @@ std::unique_ptr<MatrixOptimizer> createSolver(OurPaintDCM::Utils::SolverType typ
             return std::make_unique<SparseLMSolver>(100, 1e-3, epsilon, epsilon, errorTolerance);
         case SolverType::DOGLEG:
             return std::make_unique<SparseDogLegSolver>(
-                100, 1.0, 100.0, 1e-4, epsilon, epsilon, errorTolerance);
+                100, 1.0, 1e16, 1e-4, epsilon, epsilon, errorTolerance);
         case SolverType::GAUSS_NEWTON:
             return std::make_unique<SparseNewtonGaussSolver>(100, epsilon, epsilon, errorTolerance);
         case SolverType::NEWTON:
@@ -105,6 +106,11 @@ public:
         }
     }
 };
+
+void saveGeometry(GeometrySolveState& state, OurPaintDCM::Figures::GeometryStorage& storage) {
+    for (const auto& ref : storage.pointsWithIds()) state.savePoint(*storage.get<OurPaintDCM::Figures::Point2D>(ref.id));
+    for (const auto& ref : storage.circlesWithIds()) state.saveCircle(*storage.get<OurPaintDCM::Figures::Circle2D>(ref.id));
+}
 
 } // anonymous namespace
 
@@ -1320,6 +1326,89 @@ std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
     return result;
 }
 
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
+    std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintComponents(componentId, options, nullptr);
+}
+
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintsWithLimits(
+    const System::ConstraintDiagnosticLimits& limits, std::optional<ComponentID> componentId,
+    const System::ConstraintDiagnosticOptions& options) const {
+    return diagnoseConstraintComponents(componentId, options, &limits);
+}
+
+std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintComponents(
+    std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
+    const System::ConstraintDiagnosticLimits* limits) const {
+    options.validate();
+    std::vector<ComponentConstraintDiagnosis> result;
+    result.reserve(componentId ? 1 : _activeComponentCount);
+    if (componentId) {
+        validateDiagnosticComponent(*componentId);
+        result.push_back(diagnoseComponent(*componentId, options, limits));
+        return result;
+    }
+    for (ComponentID id = 0; id < _components.size(); ++id)
+        if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options, limits));
+    return result;
+}
+
+void DCMManager::validateDiagnosticComponent(ComponentID componentId) const {
+    if (componentId >= _components.size() || _components[componentId].empty())
+        throw std::out_of_range("Diagnostic component does not exist");
+}
+
+ComponentConstraintDiagnosis DCMManager::diagnoseComponent(ComponentID componentId,
+    const System::ConstraintDiagnosticOptions& options, const System::ConstraintDiagnosticLimits* limits) const {
+    prepareComponentBindings(componentId, System::GeometryPolicy::PRESERVE);
+    const auto& component = _solveCache->components.at(componentId);
+    auto input = component.system->linearizeConstraints();
+    ComponentConstraintDiagnosis result{componentId};
+    result.compatibility = limits ? System::diagnoseConstraintCompatibilityWithLimits(input, *limits, options)
+        : System::diagnoseConstraintCompatibility(input, options);
+    result.equations = std::move(input.equations);
+    if (component.decomposition) result.blocks = component.decomposition->blocks;
+    else {
+        result.blocks.push_back({getFiguresInComponent(componentId), getRequirementsInComponent(componentId), {}});
+        auto& block = result.blocks.back();
+        std::ranges::sort(block.figures);
+        std::ranges::sort(block.requirements);
+        block.functionIndices.resize(result.equations.size());
+        std::iota(block.functionIndices.begin(), block.functionIndices.end(), 0);
+    }
+    result.locations = System::locateConstraintGroups(result.equations, result.compatibility, result.blocks);
+    result.conflictOrder = System::orderConstraintConflicts(result.compatibility);
+    return result;
+}
+
+RequirementChangeDiagnosis DCMManager::diagnoseRequirementChange(Utils::ID requirementId,
+    const System::ConstraintDiagnosticOptions& options) const {
+    const auto& requirement = _requirementRecords.at(requirementId);
+    const auto component = getComponentForFigure(requirement.objectIds.front()).value();
+    return {requirementId, diagnoseComponent(component, options)};
+}
+
+RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(
+    const Utils::RequirementDescriptor& descriptor, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    GeometrySolveState originalGeometry;
+    saveGeometry(originalGeometry, _storage);
+    const auto requirement = addRequirement(descriptor);
+    GeometrySolveState editedGeometry;
+    saveGeometry(editedGeometry, _storage);
+    // Keep the ordinary edit's geometry while reporting the pre-assignment configuration.
+    originalGeometry.restore();
+    originalGeometry.accept();
+    return diagnoseRequirementChange(requirement, options);
+}
+
+RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(Utils::ID requirementId,
+    double newParam, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    updateRequirementParam(requirementId, newParam);
+    return diagnoseRequirementChange(requirementId, options);
+}
+
 const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
     return _storage;
 }
@@ -1390,6 +1479,15 @@ bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTo
     return solved;
 }
 
+ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID> componentId,
+    double residualTolerance, const System::ConstraintDiagnosticOptions& options) {
+    options.validate();
+    const auto scope = _solveMode == Utils::SolveMode::GLOBAL ? std::nullopt : componentId;
+    if (scope) validateDiagnosticComponent(*scope);
+    const bool solved = solve(componentId, residualTolerance);
+    return {solved, diagnoseConstraints(scope, options)};
+}
+
 void DCMManager::forgetEditedFigures(std::optional<ComponentID> componentId) {
     std::erase_if(_pendingEditedFigures, [&](Utils::ID id) {
         const auto component = getComponentForFigure(id);
@@ -1410,16 +1508,8 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
         validatePointUpdate({target.point, target.x, target.y});
     }
 
-    const auto saveGeometry = [&](GeometrySolveState& state) {
-        for (const auto& ref : _storage.pointsWithIds()) {
-            state.savePoint(*_storage.get<Figures::Point2D>(ref.id));
-        }
-        for (const auto& ref : _storage.circlesWithIds()) {
-            state.saveCircle(*_storage.get<Figures::Circle2D>(ref.id));
-        }
-    };
     GeometrySolveState originalGeometry;
-    saveGeometry(originalGeometry);
+    saveGeometry(originalGeometry, _storage);
     struct RestoreMode {
         Utils::SolveMode& mode;
         Utils::SolveMode previous;
@@ -1470,7 +1560,7 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
 
     // The relaxed attempt starts with the same guesses, not a failed iterate.
     GeometrySolveState preparedGeometry;
-    saveGeometry(preparedGeometry);
+    saveGeometry(preparedGeometry, _storage);
     preparedGeometry.accept();
     std::vector<Utils::ID> edited;
     for (const auto& target : targets) edited.push_back(target.point);
@@ -1550,22 +1640,8 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     std::sort(cacheKey.lockedVars.begin(), cacheKey.lockedVars.end());
 
     const auto componentData = [&](ComponentID id) -> SolveCache::Component& {
-        auto found = _solveCache->components.find(id);
-        if (found != _solveCache->components.end() && !found->second.needsRebuild) return found->second;
-        SolveCache::Component component;
-        component.system = buildSubsystem(id);
-        System::ArticulationDecomposition topology;
-        if (found != _solveCache->components.end() && found->second.decomposition) {
-            auto previous = std::move(*found->second.decomposition);
-            found->second.decomposition.reset();
-            topology.articulationPoints = std::move(previous.articulationPoints);
-            for (auto& block : previous.blocks) topology.blocks.push_back(std::move(block.figures));
-        } else {
-            topology = System::decomposeByArticulationPoints(component.system->buildDependencyGraph());
-        }
-        component.decomposition = System::buildConstraintDecomposition(*component.system,
-            std::move(topology));
-        return _solveCache->components.insert_or_assign(id, std::move(component)).first->second;
+        prepareComponentBindings(id, System::GeometryPolicy::APPLY_ASSIGNMENTS);
+        return _solveCache->components.at(id);
     };
 
     auto entryIt = _solveCache->entries.find(cacheKey);
@@ -1737,9 +1813,29 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     return finishSolve();
 }
 
-std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentID componentId) const {
+void DCMManager::prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const {
+    if (!_solveCache) _solveCache = std::make_unique<SolveCache>();
+    auto found = _solveCache->components.find(componentId);
+    if (found != _solveCache->components.end() && !found->second.needsRebuild) return;
+    SolveCache::Component component;
+    component.system = buildSubsystem(componentId, geometryPolicy);
+    System::ArticulationDecomposition topology;
+    if (found != _solveCache->components.end() && found->second.decomposition) {
+        auto previous = std::move(*found->second.decomposition);
+        found->second.decomposition.reset();
+        topology.articulationPoints = std::move(previous.articulationPoints);
+        for (auto& block : previous.blocks) topology.blocks.push_back(std::move(block.figures));
+    } else {
+        topology = System::decomposeByArticulationPoints(component.system->buildDependencyGraph());
+    }
+    component.decomposition = System::buildConstraintDecomposition(*component.system, std::move(topology));
+    _solveCache->components.insert_or_assign(componentId, std::move(component));
+}
+
+std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentID componentId,
+    System::GeometryPolicy geometryPolicy) const {
     auto subsystem = std::make_unique<System::RequirementSystem>(
-        &const_cast<DCMManager*>(this)->_storage, getFiguresInComponent(componentId));
+        &const_cast<DCMManager*>(this)->_storage, getFiguresInComponent(componentId), geometryPolicy);
 
     std::vector<Utils::RequirementDescriptor> descriptors;
     auto reqIds = getRequirementsInComponent(componentId);
