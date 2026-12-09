@@ -1471,6 +1471,10 @@ void DCMManager::setSolver(Utils::SolverType solver) noexcept {
     }
 }
 
+Utils::SolverType DCMManager::getSolver() const noexcept {
+    return _solverType;
+}
+
 bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTolerance) {
     const std::unordered_set<double*> noLockedVars;
     const std::vector<Utils::ID> edited(_pendingEditedFigures.begin(), _pendingEditedFigures.end());

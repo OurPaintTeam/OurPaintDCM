@@ -413,6 +413,7 @@ public:
     Utils::SolveMode getSolveMode() const noexcept;
 
     void setSolver(Utils::SolverType solver) noexcept;
+    Utils::SolverType getSolver() const noexcept;
 
     /**
      * @brief Solve the constraint system according to the current mode.
