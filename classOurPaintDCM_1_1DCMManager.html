@@ -240,6 +240,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7291b96602ce56020e73dbe3c9de8fb9" id="r_a7291b96602ce56020e73dbe3c9de8fb9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a6f2b4a61c8ed5b8b772f8424adf5af15">Utils::SolveMode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7291b96602ce56020e73dbe3c9de8fb9">getSolveMode</a> () const noexcept</td></tr>
 <tr class="memdesc:a7291b96602ce56020e73dbe3c9de8fb9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get current solving mode.  <br /></td></tr>
 <tr class="memitem:a1ba6893c52c013df26f16d5acefadb8b" id="r_a1ba6893c52c013df26f16d5acefadb8b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ba6893c52c013df26f16d5acefadb8b">setSolver</a> (<a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a662e400f96d936b8662d108d7807450a">Utils::SolverType</a> solver) noexcept</td></tr>
+<tr class="memitem:a9b59f0ff943e808d3823eca41a96bef1" id="r_a9b59f0ff943e808d3823eca41a96bef1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a662e400f96d936b8662d108d7807450a">Utils::SolverType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9b59f0ff943e808d3823eca41a96bef1">getSolver</a> () const noexcept</td></tr>
 <tr class="memitem:a88446e07a6e0e9315b90585984a0454a" id="r_a88446e07a6e0e9315b90585984a0454a"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a88446e07a6e0e9315b90585984a0454a">solve</a> (std::optional&lt; <a class="el" href="namespaceOurPaintDCM.html#a9385210ca2d2076755e7bfa3a72657d6">ComponentID</a> &gt; componentId=std::nullopt, double residualTolerance=1e-6)</td></tr>
 <tr class="memdesc:a88446e07a6e0e9315b90585984a0454a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solve the constraint system according to the current mode.  <br /></td></tr>
 <tr class="memitem:a7cd3b259b9676df3e5d59d8ed39a54a0" id="r_a7cd3b259b9676df3e5d59d8ed39a54a0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structOurPaintDCM_1_1ConstraintSolveDiagnosis.html">ConstraintSolveDiagnosis</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7cd3b259b9676df3e5d59d8ed39a54a0">solveWithDiagnosis</a> (std::optional&lt; <a class="el" href="namespaceOurPaintDCM.html#a9385210ca2d2076755e7bfa3a72657d6">ComponentID</a> &gt; componentId=std::nullopt, double residualTolerance=1e-6, const <a class="el" href="structOurPaintDCM_1_1System_1_1ConstraintDiagnosticOptions.html">System::ConstraintDiagnosticOptions</a> &amp;options={})</td></tr>
@@ -3682,6 +3683,49 @@ Here is the caller graph for this function:</div>
 <div class="center"><img src="classOurPaintDCM_1_1DCMManager_a7291b96602ce56020e73dbe3c9de8fb9_icgraph.png" border="0" usemap="#aclassOurPaintDCM_1_1DCMManager_a7291b96602ce56020e73dbe3c9de8fb9_icgraph" loading="lazy" alt=""/></div>
 <map name="aclassOurPaintDCM_1_1DCMManager_a7291b96602ce56020e73dbe3c9de8fb9_icgraph" id="aclassOurPaintDCM_1_1DCMManager_a7291b96602ce56020e73dbe3c9de8fb9_icgraph">
 <area shape="rect" title="Get current solving mode." alt="" coords="5,29,209,74"/>
+<area shape="poly" title=" " alt="" coords="138,14,127,10,107,8,88,10,77,15,72,21,73,30,68,28,67,19,73,10,87,5,107,3,129,5,143,14"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a9b59f0ff943e808d3823eca41a96bef1" name="a9b59f0ff943e808d3823eca41a96bef1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b59f0ff943e808d3823eca41a96bef1">&#9670;&#160;</a></span>getSolver()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceOurPaintDCM_1_1Utils.html#a662e400f96d936b8662d108d7807450a">Utils::SolverType</a> OurPaintDCM::DCMManager::getSolver </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_cgraph.png" border="0" usemap="#aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_cgraph" loading="lazy" alt=""/></div>
+<map name="aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_cgraph" id="aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_cgraph">
+<area shape="rect" title=" " alt="" coords="5,29,209,74"/>
+<area shape="poly" title=" " alt="" coords="68,28,67,19,73,10,87,5,107,3,129,5,143,14,138,14,127,10,107,8,88,10,77,15,72,21,73,30"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="classOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_icgraph.png" border="0" usemap="#aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_icgraph" loading="lazy" alt=""/></div>
+<map name="aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_icgraph" id="aclassOurPaintDCM_1_1DCMManager_a9b59f0ff943e808d3823eca41a96bef1_icgraph">
+<area shape="rect" title=" " alt="" coords="5,29,209,74"/>
 <area shape="poly" title=" " alt="" coords="138,14,127,10,107,8,88,10,77,15,72,21,73,30,68,28,67,19,73,10,87,5,107,3,129,5,143,14"/>
 </map>
 </div>

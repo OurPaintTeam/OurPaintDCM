@@ -1,5 +1,7 @@
 var NAVTREEINDEX4 =
 {
+"functions_func_e.html":[2,3,1,4],
+"functions_func_f.html":[2,3,1,5],
 "functions_func_g.html":[2,3,1,6],
 "functions_func_h.html":[2,3,1,7],
 "functions_func_i.html":[2,3,1,8],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#a3e802c3fe192b8cbbe31b77deb724901":[0,0,0,7,1,4],
 "structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#a3e802c3fe192b8cbbe31b77deb724901":[2,0,0,7,1,4],
 "structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#ac32016af682d9d6d07d5288b7da0971e":[0,0,0,7,1,2],
-"structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#ac32016af682d9d6d07d5288b7da0971e":[2,0,0,7,1,2],
-"structOurPaintDCM_1_1DCMManager_1_1SolveCache_1_1Component.html":[0,0,0,7,1,1],
-"structOurPaintDCM_1_1DCMManager_1_1SolveCache_1_1Component.html":[2,0,0,7,1,1]
+"structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#ac32016af682d9d6d07d5288b7da0971e":[2,0,0,7,1,2]
 };

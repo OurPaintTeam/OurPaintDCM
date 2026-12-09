@@ -46,6 +46,7 @@ var classOurPaintDCM_1_1DCMManager =
     [ "getRequirementsInComponent", "classOurPaintDCM_1_1DCMManager.html#ac31fe1188d0e781a8934df9657f200ee", null ],
     [ "getRequirementSystem", "classOurPaintDCM_1_1DCMManager.html#a65f78839245c2a714f723fe7540c02b7", null ],
     [ "getSolveMode", "classOurPaintDCM_1_1DCMManager.html#a7291b96602ce56020e73dbe3c9de8fb9", null ],
+    [ "getSolver", "classOurPaintDCM_1_1DCMManager.html#a9b59f0ff943e808d3823eca41a96bef1", null ],
     [ "getStorage", "classOurPaintDCM_1_1DCMManager.html#accc96802de102525e304a2c2d08b5fc7", null ],
     [ "hasFigure", "classOurPaintDCM_1_1DCMManager.html#a476df79022bc65eaee402c7d0cf5551a", null ],
     [ "hasRequirement", "classOurPaintDCM_1_1DCMManager.html#aa3615509c04d8e0cfb1759a0f6909fef", null ],
