@@ -103,7 +103,9 @@ enum class RequirementType: uint8_t {
     /// Non-negative clearance from a segment to an arc's supporting circle.
     ET_LINEARCDIST,
     /// A line passes through the center of a circle.
-    ET_NORMALTOCIRCLE
+    ET_NORMALTOCIRCLE,
+    /// Point lies on a NURBS and may slide along its parameter domain.
+    ET_POINTONCURVE
 };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.

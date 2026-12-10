@@ -241,50 +241,15 @@ Point2D GeometryStorage::evaluateCurve(ID id, double parameter) const {
     Utils::requireFinite(parameter);
     const auto* curve = get<Curve2D>(id);
     if (!curve) throw std::runtime_error("Curve not found");
-    const auto& knots = curve->knots;
-    const std::size_t degree = curve->degree;
-    const std::size_t count = curve->pointIds.size();
-    const double first = curve->firstParameter(), last = curve->lastParameter();
-    if (curve->periodic) {
-        const double period = last - first;
-        // Normalize separately so subtraction cannot overflow for distant parameters.
-        double origin = std::fmod(first, period);
-        parameter = std::fmod(parameter, period);
-        if (origin < 0) origin += period;
-        if (parameter < 0) parameter += period;
-        parameter -= origin;
-        if (parameter < 0) parameter += period;
-        parameter += first;
-        if (parameter >= last) parameter = first;
-    } else if (parameter < first || parameter > last) {
-        throw std::out_of_range("Curve parameter is outside its domain");
-    }
-    const std::size_t end = count + (curve->periodic ? degree : 0);
-    const std::size_t span = parameter == last ?
-        std::lower_bound(knots.begin() + degree, knots.begin() + end + 1, parameter) - knots.begin() - 1 :
-        std::upper_bound(knots.begin() + degree, knots.begin() + end + 1, parameter) - knots.begin() - 1;
-    double maxWeight = 0;
-    for (std::size_t j = 0; j <= degree; ++j)
-        maxWeight = std::max(maxWeight, curve->weights[(span - degree + j) % count]);
-    std::vector<std::array<long double, 3>> values(degree + 1);
-    for (std::size_t j = 0; j <= degree; ++j) {
-        const std::size_t i = (span - degree + j) % count;
-        const auto* point = get<Point2D>(curve->pointIds[i]);
+    long double x = 0, y = 0;
+    for (const auto& term : curve->basis(parameter)) {
+        const auto* point = get<Point2D>(curve->pointIds[term.index]);
         if (!point) throw std::runtime_error("Curve control point not found");
         point->validate();
-        const long double weight = static_cast<long double>(curve->weights[i]) / maxWeight;
-        values[j] = {point->x() * weight, point->y() * weight, weight};
+        x += static_cast<long double>(term.coefficient) * point->x();
+        y += static_cast<long double>(term.coefficient) * point->y();
     }
-    for (std::size_t r = 1; r <= degree; ++r) {
-        for (std::size_t j = degree; j >= r; --j) {
-            const std::size_t i = span - degree + j;
-            const double alpha = (parameter - knots[i]) / (knots[i + degree - r + 1] - knots[i]);
-            for (std::size_t axis = 0; axis < 3; ++axis)
-                values[j][axis] = std::lerp(values[j - 1][axis], values[j][axis], alpha);
-        }
-    }
-    return {static_cast<double>(values[degree][0] / values[degree][2]),
-            static_cast<double>(values[degree][1] / values[degree][2])};
+    return {static_cast<double>(x), static_cast<double>(y)};
 }
 
 ID GeometryStorage::createFigure(FigureType type, const FigureData& data) {

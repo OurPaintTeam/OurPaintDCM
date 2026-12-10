@@ -69,6 +69,11 @@ struct RequirementDescriptor {
         return {RequirementType::ET_POINTONLINE, {pointId, lineId}};
     }
 
+    /// Point may slide along the NURBS, including the endpoints of an open curve.
+    static RequirementDescriptor pointOnCurve(ID pointId, ID curveId) {
+        return {RequirementType::ET_POINTONCURVE, {pointId, curveId}};
+    }
+
     /// @brief Create point-point distance descriptor
     static RequirementDescriptor pointPointDist(ID p1Id, ID p2Id, double dist) {
         return {RequirementType::ET_POINTPOINTDIST, {p1Id, p2Id}, dist};
@@ -307,6 +312,7 @@ struct RequirementDescriptor {
                 break;
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
+            case RequirementType::ET_POINTONCURVE:
             case RequirementType::ET_POINTPOINTDIST:
             case RequirementType::ET_POINTPOINTHORIZONTALDIST:
             case RequirementType::ET_POINTPOINTVERTICALDIST:

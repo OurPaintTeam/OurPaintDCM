@@ -53,6 +53,8 @@ class RequirementSystem : public RequirementFunctionSystem {
     std::vector<RequirementEntry> _requirements;
     std::unordered_map<Utils::ID, Utils::ID> _pointRepresentative;
     std::unordered_map<Utils::ID, std::vector<Utils::ID>> _coincidentPointGroups;
+    using CurveContactParameters = std::unordered_map<Utils::ID, std::shared_ptr<double>>;
+    std::shared_ptr<CurveContactParameters> _curveContactParameters = std::make_shared<CurveContactParameters>();
 
     void rebuildFunctionsAndAliases();
     /** Replaces all records and rebuilds function state once; used by DCM restoration. */

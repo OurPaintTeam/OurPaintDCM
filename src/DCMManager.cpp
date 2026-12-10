@@ -77,6 +77,9 @@ class GeometrySolveState {
     bool _accepted = false;
 
 public:
+    void saveParameter(double& parameter) {
+        _values.push_back({&parameter, parameter, false});
+    }
     void savePoint(OurPaintDCM::Figures::Point2D& point) {
         _values.push_back({point.ptrX(), point.x(), false});
         _values.push_back({point.ptrY(), point.y(), false});
@@ -110,6 +113,10 @@ public:
 void saveGeometry(GeometrySolveState& state, OurPaintDCM::Figures::GeometryStorage& storage) {
     for (const auto& ref : storage.pointsWithIds()) state.savePoint(*storage.get<OurPaintDCM::Figures::Point2D>(ref.id));
     for (const auto& ref : storage.circlesWithIds()) state.saveCircle(*storage.get<OurPaintDCM::Figures::Circle2D>(ref.id));
+}
+
+void saveParameters(GeometrySolveState& state, const auto& parameters) {
+    for (const auto& [id, parameter] : parameters) if (parameter) state.saveParameter(*parameter);
 }
 
 } // anonymous namespace
@@ -185,6 +192,8 @@ DCMManager::Snapshot DCMManager::snapshot() const {
 
     state._requirements = getAllRequirements();
     state._fixedRequirementTargets = _fixedRequirementTargets;
+    for (const auto& [id, parameter] : *_reqSystem._curveContactParameters)
+        if (parameter && _requirementRecords.contains(id)) state._curveContactParameters[id] = *parameter;
     state._nextFigureId = _storage.currentID();
     state._nextRequirementId = _reqSystem._reqIdGen.current();
     state._solveMode = _solveMode;
@@ -197,6 +206,7 @@ void DCMManager::restoreSnapshot(const Snapshot& state) {
     for (const auto& [id, targets] : state._fixedRequirementTargets) {
         Utils::requireFiniteValues(targets);
     }
+    for (const auto& [id, parameter] : state._curveContactParameters) Utils::requireFinite(parameter);
     clear();
 
     for (const auto& figure : state._figures) {
@@ -215,6 +225,8 @@ void DCMManager::restoreSnapshot(const Snapshot& state) {
     }
 
     _fixedRequirementTargets = state._fixedRequirementTargets;
+    for (const auto& [id, parameter] : state._curveContactParameters)
+        (*_reqSystem._curveContactParameters)[id] = std::make_shared<double>(parameter);
     _storage.restoreNextID(state._nextFigureId);
     _reqSystem._reqIdGen.set(state._nextRequirementId);
     _solveMode = state._solveMode;
@@ -1189,6 +1201,7 @@ void DCMManager::removeRequirements(const std::vector<Utils::ID>& reqIds) {
     for (const auto reqId : reqIds) {
         _requirementRecords.erase(reqId);
         _fixedRequirementTargets.erase(reqId);
+        _reqSystem._curveContactParameters->erase(reqId);
     }
     std::erase_if(_requirementOrder, [this](Utils::ID id) {
         return !_requirementRecords.contains(id);
@@ -1393,6 +1406,7 @@ RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(
     options.validate();
     GeometrySolveState originalGeometry;
     saveGeometry(originalGeometry, _storage);
+    saveParameters(originalGeometry, *_reqSystem._curveContactParameters);
     const auto requirement = addRequirement(descriptor);
     GeometrySolveState editedGeometry;
     saveGeometry(editedGeometry, _storage);
@@ -1514,6 +1528,7 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
 
     GeometrySolveState originalGeometry;
     saveGeometry(originalGeometry, _storage);
+    saveParameters(originalGeometry, *_reqSystem._curveContactParameters);
     struct RestoreMode {
         Utils::SolveMode& mode;
         Utils::SolveMode previous;
@@ -1565,6 +1580,7 @@ TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targ
     // The relaxed attempt starts with the same guesses, not a failed iterate.
     GeometrySolveState preparedGeometry;
     saveGeometry(preparedGeometry, _storage);
+    saveParameters(preparedGeometry, *_reqSystem._curveContactParameters);
     preparedGeometry.accept();
     std::vector<Utils::ID> edited;
     for (const auto& target : targets) edited.push_back(target.point);
@@ -1618,6 +1634,7 @@ bool DCMManager::solveWithLockedVars(std::optional<ComponentID> componentId,
     }
 
     GeometrySolveState geometryState;
+    saveParameters(geometryState, *_reqSystem._curveContactParameters);
     if (!cacheKey.componentId || !_reqSystemSyncedWithRecords) {
         for (const auto& ref : _storage.pointsWithIds()) {
             geometryState.savePoint(*_storage.get<Figures::Point2D>(ref.id));
@@ -1850,6 +1867,7 @@ std::unique_ptr<System::RequirementSystem> DCMManager::buildSubsystem(ComponentI
         }
     }
 
+    subsystem->_curveContactParameters = _reqSystem._curveContactParameters;
     subsystem->replaceRequirements(descriptors, _reqSystem._reqIdGen.current(), _fixedRequirementTargets);
     return subsystem;
 }
@@ -1882,6 +1900,7 @@ void DCMManager::pruneRequirementsWithMissingObjects() {
         });
         if (stale) {
             _fixedRequirementTargets.erase(entry.first);
+            _reqSystem._curveContactParameters->erase(entry.first);
         }
         return stale;
     });

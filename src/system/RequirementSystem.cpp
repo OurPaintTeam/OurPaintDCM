@@ -1,8 +1,10 @@
 #include "RequirementSystem.h"
 #include "GeometryGraphBuilder.h"
+#include "core/RationalBSplineError.h"
 
 #include <algorithm>
 #include <functional>
+#include <limits>
 #include <stdexcept>
 #include <tuple>
 #include <unordered_map>
@@ -52,6 +54,28 @@ std::vector<VAR> makeLineCircleVars(OurPaintDCM::Figures::Point2D* l1,
         center->ptrX(), center->ptrY(), radius};
 }
 
+double initialCurveContactParameter(const OurPaintDCM::Figures::Curve2D& curve,
+                                   const std::vector<VAR>& x, const std::vector<VAR>& y) {
+    double best = curve.firstParameter();
+    long double bestDistance = std::numeric_limits<long double>::infinity();
+    const std::size_t end = curve.pointIds.size() + (curve.periodic ? curve.degree : 0);
+    for (std::size_t span = curve.degree; span < end; ++span) {
+        if (curve.knots[span] == curve.knots[span + 1]) continue;
+        for (unsigned sample = 0; sample <= 8; ++sample) {
+            const double u = std::lerp(curve.knots[span], curve.knots[span + 1], sample / 8.0);
+            long double cx = 0, cy = 0;
+            for (const auto& term : curve.basis(u)) {
+                cx += term.coefficient * *x[term.index + 1];
+                cy += term.coefficient * *y[term.index + 1];
+            }
+            const auto distance = std::hypot(cx - *x[0], cy - *y[0]);
+            if (distance < bestDistance) { bestDistance = distance; best = u; }
+        }
+    }
+    return static_cast<double>((static_cast<long double>(best) - curve.firstParameter()) /
+        (static_cast<long double>(curve.lastParameter()) - curve.firstParameter()));
+}
+
 } // namespace
 
 namespace OurPaintDCM::System {
@@ -89,6 +113,9 @@ RequirementFunctionSystem::Diagnosis RequirementSystem::diagnoseDetailed() const
                 addCoordinate(_storage->get<Figures::Circle2D>(circle.id)->ptrRadius());
         }
     }
+    for (const auto& entry : _requirements)
+        if (entry.type == Utils::RequirementType::ET_POINTONCURVE && entry.weight != 0)
+            addCoordinate(_curveContactParameters->at(entry.id).get());
     return diagnoseWithVariables(coordinates);
 }
 
@@ -140,6 +167,7 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
         rebuildFunctionsAndAliases();
     } catch (...) {
         _requirements.pop_back();
+        _curveContactParameters->erase(reqId);
         _reqIdGen.set(previousGeneratorState);
         rebuildFunctionsAndAliases();
         throw;
@@ -254,6 +282,31 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
         const std::size_t firstFunction = getFunctions().size();
 
         switch (entry.type) {
+            case Utils::RequirementType::ET_POINTONCURVE: {
+                auto* point = resolvePoint(ids[0]);
+                const auto* curve = requireGeometry(_storage->get<Figures::Curve2D>(ids[1]));
+                std::vector<VAR> x{point->ptrX()}, y{point->ptrY()};
+                for (auto id : curve->pointIds) {
+                    auto* control = resolvePoint(id);
+                    x.push_back(control->ptrX());
+                    y.push_back(control->ptrY());
+                }
+                auto& parameter = (*_curveContactParameters)[entry.id];
+                if (!parameter) parameter = std::make_shared<double>(initialCurveContactParameter(*curve, x, y));
+                if (curve->periodic) {
+                    for (unsigned i = 0; i < curve->degree; ++i) {
+                        x.push_back(x[i + 1]);
+                        y.push_back(y[i + 1]);
+                    }
+                }
+                x.push_back(parameter.get());
+                y.push_back(parameter.get());
+                for (const auto& coordinates : {x, y})
+                    addFunction(std::make_shared<Function::RequirementFunction>(entry.type,
+                        std::make_shared<RationalBSplineError>(coordinates, curve->degree,
+                            curve->knots, curve->numericalWeights(), curve->periodic ? 1.0 : 0.0)));
+                break;
+            }
             case Utils::RequirementType::ET_POINTLINEDIST: {
                 auto* point = resolvePoint(ids[0]);
                 const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
@@ -869,6 +922,7 @@ void RequirementSystem::addFixArc(Utils::ID arcId) {
 
 void RequirementSystem::clear() {
     RequirementFunctionSystem::clear();
+    _curveContactParameters = std::make_shared<CurveContactParameters>();
     _requirements.clear();
     _pointRepresentative.clear();
     _coincidentPointGroups.clear();

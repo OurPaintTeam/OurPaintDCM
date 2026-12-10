@@ -63,6 +63,7 @@ public:
         std::vector<Utils::FigureDescriptor> _figures;
         std::vector<Utils::RequirementDescriptor> _requirements;
         std::unordered_map<Utils::ID, std::vector<double>> _fixedRequirementTargets;
+        std::unordered_map<Utils::ID, double> _curveContactParameters;
         Utils::ID _nextFigureId;
         Utils::ID _nextRequirementId;
         Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
