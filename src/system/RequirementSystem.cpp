@@ -269,6 +269,13 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
                     makePointLineVars(point, lineP1, lineP2)));
                 break;
             }
+            case Utils::RequirementType::ET_NORMALTOCIRCLE: {
+                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+                const auto [center, _] = resolveCircleData(ids[1]);
+                addFunction(Function::RequirementFunctionFactory::bind<PointOnSectionError>(Utils::RequirementType::ET_POINTONLINE,
+                    makePointLineVars(center, lineP1, lineP2)));
+                break;
+            }
             case Utils::RequirementType::ET_POINTPOINTHORIZONTAL:
                 addFunction(Function::RequirementFunctionFactory::createPointPointHorizontal(
                     resolvePoint(ids[0]), resolvePoint(ids[1])));
@@ -694,6 +701,10 @@ void RequirementSystem::addPointLineDist(Utils::ID pointId, Utils::ID lineId, do
 
 void RequirementSystem::addPointOnLine(Utils::ID pointId, Utils::ID lineId) {
     addRequirement(Utils::RequirementDescriptor::pointOnLine(pointId, lineId));
+}
+
+void RequirementSystem::addNormalToCircle(Utils::ID lineId, Utils::ID circleId) {
+    addRequirement(Utils::RequirementDescriptor::normalToCircle(lineId, circleId));
 }
 
 void RequirementSystem::addPointPointDist(Utils::ID p1Id, Utils::ID p2Id, double dist) {

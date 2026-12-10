@@ -101,7 +101,9 @@ enum class RequirementType: uint8_t {
     /// Signed gap from a point to an arc's supporting circle.
     ET_POINTARCDIST,
     /// Non-negative clearance from a segment to an arc's supporting circle.
-    ET_LINEARCDIST
+    ET_LINEARCDIST,
+    /// A line passes through the center of a circle.
+    ET_NORMALTOCIRCLE
 };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.

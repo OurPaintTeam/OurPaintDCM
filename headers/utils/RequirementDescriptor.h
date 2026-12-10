@@ -114,6 +114,11 @@ struct RequirementDescriptor {
         return {RequirementType::ET_LINEONCIRCLE, {lineId, circleId}};
     }
 
+    /// A line is normal to a circle by passing through its center.
+    static RequirementDescriptor normalToCircle(ID lineId, ID circleId) {
+        return {RequirementType::ET_NORMALTOCIRCLE, {lineId, circleId}};
+    }
+
     /// @brief Create line-in-circle descriptor
     static RequirementDescriptor lineInCircle(ID lineId, ID circleId) {
         return {RequirementType::ET_LINEINCIRCLE, {lineId, circleId}};
@@ -312,6 +317,7 @@ struct RequirementDescriptor {
             case RequirementType::ET_LINEARCDIST:
             case RequirementType::ET_LINEONCIRCLE:
             case RequirementType::ET_LINEINCIRCLE:
+            case RequirementType::ET_NORMALTOCIRCLE:
             case RequirementType::ET_LINELINEPARALLEL:
             case RequirementType::ET_LINELINEPERPENDICULAR:
             case RequirementType::ET_LINELINEANGLE:

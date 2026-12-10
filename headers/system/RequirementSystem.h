@@ -177,6 +177,9 @@ public:
     /// @brief Add point-on-line constraint by IDs.
     void addPointOnLine(Utils::ID pointId, Utils::ID lineId);
 
+    /// @brief Add a line normal to a circle by requiring its center on the line.
+    void addNormalToCircle(Utils::ID lineId, Utils::ID circleId);
+
     /// @brief Add point-point distance constraint by IDs.
     void addPointPointDist(Utils::ID p1Id, Utils::ID p2Id, double dist);
 
