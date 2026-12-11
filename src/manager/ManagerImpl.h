@@ -165,39 +165,45 @@ struct DCMManager::Impl {
             System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
     };
 
+    struct Diagnostics {
+        Impl& doc;
+        explicit Diagnostics(Impl& document) : doc(document) {}
+        [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
+            std::optional<ComponentID> componentId = std::nullopt,
+            const System::ConstraintDiagnosticOptions& options = {}) const;
+        [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraintsWithLimits(
+            const System::ConstraintDiagnosticLimits& limits,
+            std::optional<ComponentID> componentId = std::nullopt,
+            const System::ConstraintDiagnosticOptions& options = {}) const;
+        std::vector<ComponentConstraintDiagnosis> diagnoseConstraintComponents(
+            std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
+            const System::ConstraintDiagnosticLimits* limits) const;
+        void validateDiagnosticComponent(ComponentID componentId) const;
+        ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
+            const System::ConstraintDiagnosticOptions& options,
+            const System::ConstraintDiagnosticLimits* limits = nullptr) const;
+        RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
+            const System::ConstraintDiagnosticOptions& options) const;
+        [[nodiscard]] RequirementChangeDiagnosis addRequirementWithDiagnosis(
+            const Utils::RequirementDescriptor& descriptor,
+            const System::ConstraintDiagnosticOptions& options = {});
+        [[nodiscard]] RequirementChangeDiagnosis updateRequirementParamWithDiagnosis(
+            Utils::ID requirementId, double newParam,
+            const System::ConstraintDiagnosticOptions& options = {});
+        [[nodiscard]] ConstraintSolveDiagnosis solveWithDiagnosis(
+            std::optional<ComponentID> componentId = std::nullopt,
+            double residualTolerance = 1e-6,
+            const System::ConstraintDiagnosticOptions& options = {});
+    };
+
     Geometry geometry{*this};
     Requirements requirements{*this};
     Components components{*this};
     Solver solver{*this};
+    Diagnostics diagnostics{*this};
     [[nodiscard]] Snapshot snapshot() const;
     void restoreSnapshot(const Snapshot& state);
-    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
-        std::optional<ComponentID> componentId = std::nullopt,
-        const System::ConstraintDiagnosticOptions& options = {}) const;
-    [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraintsWithLimits(
-        const System::ConstraintDiagnosticLimits& limits,
-        std::optional<ComponentID> componentId = std::nullopt,
-        const System::ConstraintDiagnosticOptions& options = {}) const;
-    std::vector<ComponentConstraintDiagnosis> diagnoseConstraintComponents(
-        std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
-        const System::ConstraintDiagnosticLimits* limits) const;
-    void validateDiagnosticComponent(ComponentID componentId) const;
-    ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
-        const System::ConstraintDiagnosticOptions& options,
-        const System::ConstraintDiagnosticLimits* limits = nullptr) const;
-    RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
-        const System::ConstraintDiagnosticOptions& options) const;
-    [[nodiscard]] RequirementChangeDiagnosis addRequirementWithDiagnosis(
-        const Utils::RequirementDescriptor& descriptor,
-        const System::ConstraintDiagnosticOptions& options = {});
-    [[nodiscard]] RequirementChangeDiagnosis updateRequirementParamWithDiagnosis(
-        Utils::ID requirementId, double newParam,
-        const System::ConstraintDiagnosticOptions& options = {});
     void clear();
-    [[nodiscard]] ConstraintSolveDiagnosis solveWithDiagnosis(
-        std::optional<ComponentID> componentId = std::nullopt,
-        double residualTolerance = 1e-6,
-        const System::ConstraintDiagnosticOptions& options = {});
 };
 } // namespace OurPaintDCM
 #endif

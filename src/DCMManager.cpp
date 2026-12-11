@@ -159,23 +159,23 @@ std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
     std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
-    return _impl->diagnoseConstraints(componentId, options);
+    return _impl->diagnostics.diagnoseConstraints(componentId, options);
 }
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintsWithLimits(
     const System::ConstraintDiagnosticLimits& limits, std::optional<ComponentID> componentId,
     const System::ConstraintDiagnosticOptions& options) const {
-    return _impl->diagnoseConstraintsWithLimits(limits, componentId, options);
+    return _impl->diagnostics.diagnoseConstraintsWithLimits(limits, componentId, options);
 }
 
 RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(
     const Utils::RequirementDescriptor& descriptor, const System::ConstraintDiagnosticOptions& options) {
-    return _impl->addRequirementWithDiagnosis(descriptor, options);
+    return _impl->diagnostics.addRequirementWithDiagnosis(descriptor, options);
 }
 
 RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(Utils::ID requirementId,
     double newParam, const System::ConstraintDiagnosticOptions& options) {
-    return _impl->updateRequirementParamWithDiagnosis(requirementId, newParam, options);
+    return _impl->diagnostics.updateRequirementParamWithDiagnosis(requirementId, newParam, options);
 }
 
 const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
@@ -228,7 +228,7 @@ bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTo
 
 ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID> componentId,
     double residualTolerance, const System::ConstraintDiagnosticOptions& options) {
-    return _impl->solveWithDiagnosis(componentId, residualTolerance, options);
+    return _impl->diagnostics.solveWithDiagnosis(componentId, residualTolerance, options);
 }
 
 TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targets,
