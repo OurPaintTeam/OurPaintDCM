@@ -1937,12 +1937,16 @@ void DCMManager::mergeComponents(const std::vector<Utils::ID>& figureIds) {
         return;
     }
 
+    const ComponentID targetCompId = *std::max_element(
+        componentsToMerge.begin(), componentsToMerge.end(),
+        [&](ComponentID lhs, ComponentID rhs) { return _components[lhs].size() < _components[rhs].size(); });
     auto targetIt = componentsToMerge.begin();
-    ComponentID targetCompId = *targetIt;
-    ++targetIt;
-
     while (targetIt != componentsToMerge.end()) {
         ComponentID srcCompId = *targetIt;
+        if (srcCompId == targetCompId) {
+            ++targetIt;
+            continue;
+        }
 
         for (const auto& figId : _components[srcCompId]) {
             _components[targetCompId].insert(figId);
