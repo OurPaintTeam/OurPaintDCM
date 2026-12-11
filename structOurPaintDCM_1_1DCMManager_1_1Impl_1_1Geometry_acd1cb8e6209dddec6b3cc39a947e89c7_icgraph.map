@@ -1,0 +1,16 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::validateCircleUpdate" name="OurPaintDCM::DCMManager::Impl::Geometry::validateCircleUpdate">
+<area shape="rect" id="Node000001" title=" " alt="" coords="838,61,1067,122"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a537271616bffee09dfe81f15febb5f97" title=" " alt="" coords="569,61,780,122"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="820,92,781,94,781,89,825,91"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#aab6af659b9029875efc52b19662c8451" title=" " alt="" coords="284,5,511,50"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="828,57,790,52,645,36,512,30,511,25,646,31,791,46,833,57"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a04fd2ba2c80bb933d0d7b89b0005aa14" title=" " alt="" coords="559,146,790,208"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="838,127,778,148,777,143,833,128"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a29759206ce84d67e487f9d571d684fba" title=" " alt="" coords="290,78,504,140"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="551,100,505,105,504,100,556,99"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="552,64,497,53,497,48,557,64"/>
+<area shape="rect" id="Node000004" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a305f199c2d46f9e91895daffd668789f" title=" " alt="" coords="5,121,236,166"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="272,125,236,132,235,127,277,124"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="541,145,505,138,505,133,546,145"/>
+<area shape="poly" id="edge8_Node000006_Node000004" title=" " alt="" coords="542,172,236,153,236,148,544,167"/>
+</map>

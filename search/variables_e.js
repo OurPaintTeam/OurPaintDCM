@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['needscoincidentsync_0',['needsCoincidentSync',['../structOurPaintDCM_1_1DCMManager_1_1BatchUpdateContext.html#adc23593672a9c397d0c402dc6c989621',1,'OurPaintDCM::DCMManager::BatchUpdateContext']]],
-  ['needsrebuild_1',['needsRebuild',['../structOurPaintDCM_1_1DCMManager_1_1SolveCache_1_1Component.html#ac6f6a396cf7d6e5ee13d5f5ceecaa140',1,'OurPaintDCM::DCMManager::SolveCache::Component']]],
+  ['needscoincidentsync_0',['needsCoincidentSync',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry_1_1BatchUpdateContext.html#a5b4a9d94effbc2f63526f6fc585c2e23',1,'OurPaintDCM::DCMManager::Impl::Geometry::BatchUpdateContext']]],
+  ['needsrebuild_1',['needsRebuild',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver_1_1Cache_1_1Component.html#a5d904bb78967a90c614144e2b5c58191',1,'OurPaintDCM::DCMManager::Impl::Solver::Cache::Component']]],
   ['newcenterx_2',['newCenterX',['../structOurPaintDCM_1_1Utils_1_1CircleUpdateDescriptor.html#a12fb549cbbb888f961401630feb6c42d',1,'OurPaintDCM::Utils::CircleUpdateDescriptor::newCenterX'],['../structOurPaintDCM_1_1Utils_1_1ArcUpdateDescriptor.html#a0310332aab9468716ec8678aa516ad2a',1,'OurPaintDCM::Utils::ArcUpdateDescriptor::newCenterX']]],
   ['newcentery_3',['newCenterY',['../structOurPaintDCM_1_1Utils_1_1CircleUpdateDescriptor.html#af59ad343f143405268187b4a037dddf9',1,'OurPaintDCM::Utils::CircleUpdateDescriptor::newCenterY'],['../structOurPaintDCM_1_1Utils_1_1ArcUpdateDescriptor.html#ae67a8dc4af084afd7918b2dedf78c778',1,'OurPaintDCM::Utils::ArcUpdateDescriptor::newCenterY']]],
   ['newradius_4',['newRadius',['../structOurPaintDCM_1_1Utils_1_1CircleUpdateDescriptor.html#a2e88b93665e4f711176fdcd6695302b5',1,'OurPaintDCM::Utils::CircleUpdateDescriptor']]],

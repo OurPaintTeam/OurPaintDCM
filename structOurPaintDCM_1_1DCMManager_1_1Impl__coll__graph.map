@@ -1,0 +1,32 @@
+<map id="OurPaintDCM::DCMManager::Impl" name="OurPaintDCM::DCMManager::Impl">
+<area shape="rect" id="Node000001" title=" " alt="" coords="902,348,1106,393"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html" title=" " alt="" coords="1249,40,1452,85"/>
+<area shape="poly" id="edge2_Node000002_Node000001" title=" " alt="" coords="1027,333,1066,269,1103,191,1109,162,1109,137,1111,114,1128,90,1148,79,1177,71,1251,64,1246,66,1178,76,1150,84,1131,94,1116,115,1114,138,1114,163,1108,193,1071,271,1031,337"/>
+<area shape="rect" id="Node000007" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Requirements.html" title=" " alt="" coords="1249,208,1452,253"/>
+<area shape="poly" id="edge8_Node000007_Node000001" title=" " alt="" coords="1032,334,1074,293,1100,273,1129,257,1188,238,1251,231,1246,232,1189,243,1131,262,1103,278,1077,297,1035,339"/>
+<area shape="rect" id="Node000010" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Components.html" title=" " alt="" coords="1249,348,1452,393"/>
+<area shape="poly" id="edge14_Node000010_Node000001" title=" " alt="" coords="1121,368,1251,370,1246,371,1121,373"/>
+<area shape="rect" id="Node000011" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html" title=" " alt="" coords="1249,471,1452,516"/>
+<area shape="poly" id="edge16_Node000011_Node000001" title=" " alt="" coords="1062,397,1131,428,1259,470,1253,470,1129,433,1061,403"/>
+<area shape="rect" id="Node000012" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html" title=" " alt="" coords="1249,562,1452,606"/>
+<area shape="poly" id="edge18_Node000012_Node000001" title=" " alt="" coords="1020,405,1039,442,1063,482,1093,521,1131,552,1158,566,1188,575,1251,588,1245,587,1187,581,1156,571,1128,556,1090,525,1058,485,1034,445,1018,410"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1287,90,1226,119,1198,129,1175,134,1154,141,1132,156,1084,235,1020,350,1016,346,1080,232,1128,153,1152,136,1174,129,1196,123,1224,114,1282,92"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html" title="ID&#45;first 2D geometry store with slot pools and a bidirectional point↔figure dependency index." alt="" coords="600,38,763,82"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="777,45,871,36,983,29,1104,28,1225,35,1251,40,1246,41,1224,40,1104,33,983,35,872,42,779,50"/>
+<area shape="rect" id="Node000008" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html" title="High&#45;level requirement system bound to GeometryStorage." alt="" coords="922,135,1086,180"/>
+<area shape="poly" id="edge11_Node000008_Node000003" title=" " alt="" coords="772,84,930,134,925,135,773,90"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Utils_1_1IDGenerator.html" title="Monotonic unique ID generator." alt="" coords="281,20,426,65"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="441,45,602,54,598,57,442,50"/>
+<area shape="poly" id="edge12_Node000008_Node000004" title=" " alt="" coords="440,65,461,75,473,86,484,96,539,120,597,138,656,151,715,159,828,165,924,165,919,166,828,171,715,165,655,156,595,143,537,125,482,101,469,90,457,79,441,71"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1Utils_1_1ID.html" title="Strongly typed wrapper for an unsigned long long identifier." alt="" coords="5,29,173,56"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="187,40,282,41,278,44,190,45"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex.html" title="Bidirectional adjacency for point↔figure incidence." alt="" coords="248,90,459,134"/>
+<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="474,93,549,81,602,74,598,76,549,86,476,97"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="1287,259,1226,287,1067,350,1065,345,1224,282,1282,260"/>
+<area shape="poly" id="edge9_Node000007_Node000008" title=" " alt="" coords="1101,175,1225,201,1251,209,1246,209,1224,207,1102,180"/>
+<area shape="rect" id="Node000009" href="$classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html" title=" " alt="" coords="573,198,790,242"/>
+<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="805,193,924,172,919,174,806,198"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="1232,396,1225,400,1177,403,1129,400,1105,396,1105,391,1130,394,1177,398,1224,394,1237,395"/>
+<area shape="poly" id="edge15_Node000001_Node000011" title=" " alt="" coords="1254,519,1193,526,1160,521,1129,511,1091,487,1059,456,1033,423,1016,396,1018,391,1038,420,1063,453,1094,483,1131,507,1161,516,1193,520,1260,519"/>
+<area shape="poly" id="edge17_Node000001_Node000012" title=" " alt="" coords="1296,613,1256,630,1213,639,1169,638,1148,633,1128,623,1099,600,1075,573,1055,541,1039,508,1017,444,1007,396,1010,391,1022,443,1044,506,1060,539,1079,569,1103,597,1131,619,1150,628,1170,633,1212,633,1254,625,1291,614"/>
+</map>

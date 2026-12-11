@@ -1,0 +1,17 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::addFigure" name="OurPaintDCM::DCMManager::Impl::Geometry::addFigure">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,64,209,108"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#af1a43faa50e20ca3ebe7a3c75ceee954" title="Validate descriptor fields for the given figure type." alt="" coords="257,55,402,117"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="209,84,244,85,239,87,210,89"/>
+<area shape="rect" id="Node000003" href="$namespaceOurPaintDCM_1_1Utils.html#a43757230430230c98e28b886fa685c32" title=" " alt="" coords="895,64,1040,108"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="402,58,492,32,604,11,664,5,726,3,787,7,847,18,887,33,925,56,920,55,885,38,846,23,787,12,726,8,665,10,605,16,493,37,403,63"/>
+<area shape="rect" id="Node000004" href="$namespaceOurPaintDCM_1_1Utils.html#ab147d3dfbb9b895aac22476639df5c7d" title=" " alt="" coords="684,33,838,78"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="402,78,671,61,666,63,403,84"/>
+<area shape="rect" id="Node000005" href="$namespaceOurPaintDCM_1_1Utils.html#a8d48225b0556798ea39a309eaf5af05b" title=" " alt="" coords="675,153,847,198"/>
+<area shape="poly" id="edge5_Node000002_Node000005" title=" " alt="" coords="379,115,414,133,451,148,503,160,558,168,663,178,657,178,557,174,502,165,449,153,411,138,378,120"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1Figures_1_1Curve2D.html#aa71c132ba3c4d05a9dc82a5ddd4d5d9d" title=" " alt="" coords="450,93,627,138"/>
+<area shape="poly" id="edge7_Node000002_Node000006" title=" " alt="" coords="402,94,437,101,432,101,402,99"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="839,64,882,73,877,73,839,70"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="814,150,898,116,903,115,815,155"/>
+<area shape="poly" id="edge8_Node000006_Node000003" title=" " alt="" coords="628,107,882,92,876,92,628,112"/>
+<area shape="poly" id="edge9_Node000006_Node000004" title=" " alt="" coords="623,90,666,81,671,80,624,95"/>
+</map>

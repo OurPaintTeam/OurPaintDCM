@@ -1,0 +1,39 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::updateArcs" name="OurPaintDCM::DCMManager::Impl::Geometry::updateArcs">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,341,217,386"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#af08863a673a2e1652918348ad95d16d8" title=" " alt="" coords="273,230,515,292"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="174,338,295,296,291,299,176,343"/>
+<area shape="rect" id="Node000015" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#afac2bac09220423fd82eb92e1594e767" title=" " alt="" coords="571,298,783,360"/>
+<area shape="poly" id="edge19_Node000001_Node000015" title=" " alt="" coords="217,355,557,334,555,339,217,360"/>
+<area shape="rect" id="Node000016" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a45294bf99145ca369fb8e8daf8defc88" title=" " alt="" coords="286,366,502,428"/>
+<area shape="poly" id="edge16_Node000001_Node000016" title=" " alt="" coords="217,373,273,382,268,383,217,379"/>
+<area shape="rect" id="Node000017" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#acf8266535e048d610fb889bb61b8b819" title=" " alt="" coords="265,452,523,497"/>
+<area shape="poly" id="edge17_Node000001_Node000017" title=" " alt="" coords="153,384,206,411,266,437,288,447,282,447,264,442,204,416,152,389"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#afc3470d2d3284e23d4c87270ef2671cf" title=" " alt="" coords="574,180,781,241"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="515,237,561,231,556,232,516,242"/>
+<area shape="poly" id="edge14_Node000002_Node000015" title=" " alt="" coords="515,287,558,300,553,300,516,293"/>
+<area shape="rect" id="Node000004" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a928f23565c689a77e0e11a7b97ee445e" title=" " alt="" coords="831,93,1062,138"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="754,176,830,148,855,142,850,144,832,153,756,181"/>
+<area shape="rect" id="Node000012" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a1816a0f4737c926e209a8a1e1c2b86f6" title=" " alt="" coords="841,162,1052,224"/>
+<area shape="poly" id="edge11_Node000003_Node000012" title=" " alt="" coords="781,201,828,200,823,201,782,206"/>
+<area shape="rect" id="Node000013" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a9a002c5ca5914dca2be55930cf555a0e" title=" " alt="" coords="834,248,1059,309"/>
+<area shape="poly" id="edge12_Node000003_Node000013" title=" " alt="" coords="781,234,822,246,817,246,781,239"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#aff2dab69a0ffbbd6578fd542ddb91486" title=" " alt="" coords="1110,34,1275,96"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1057,90,1097,84,1092,86,1059,95"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#a51844e21ead01c2bda6568905c777387" title=" " alt="" coords="1110,136,1275,197"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1058,136,1097,146,1092,146,1058,141"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1Figures_1_1Circle.html#afeaf4ede849ebf501c7b13247e66a70b" title=" " alt="" coords="1323,5,1485,50"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="1274,48,1310,44,1305,45,1276,53"/>
+<area shape="rect" id="Node000008" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ad4e6e2bae59f79ba39b367ca1bc6580f" title=" " alt="" coords="1323,75,1485,119"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="1274,137,1317,126,1322,124,1276,142"/>
+<area shape="rect" id="Node000009" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ae10b911d2116732ed615f9fc5d291e0d" title=" " alt="" coords="1323,144,1485,189"/>
+<area shape="poly" id="edge8_Node000007_Node000009" title=" " alt="" coords="1275,164,1310,166,1305,167,1275,169"/>
+<area shape="rect" id="Node000010" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a783b0f201624031dd0cd387bb6c52bf9" title="Get X coordinate." alt="" coords="1323,213,1485,258"/>
+<area shape="poly" id="edge9_Node000007_Node000010" title=" " alt="" coords="1275,191,1322,208,1317,208,1275,196"/>
+<area shape="rect" id="Node000011" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a7c02a5b6825f0d56942b49b68a6fd33c" title="Get Y coordinate." alt="" coords="1323,283,1485,327"/>
+<area shape="poly" id="edge10_Node000007_Node000011" title=" " alt="" coords="1228,195,1273,232,1324,268,1334,276,1329,275,1322,273,1270,237,1227,200"/>
+<area shape="rect" id="Node000014" href="$namespaceOurPaintDCM_1_1Utils.html#a43757230430230c98e28b886fa685c32" title=" " alt="" coords="1120,289,1265,334"/>
+<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="1059,291,1107,300,1102,300,1059,296"/>
+<area shape="poly" id="edge15_Node000015_Node000014" title=" " alt="" coords="784,326,1062,318,1107,318,1101,319,1062,324,784,331"/>
+<area shape="rect" id="Node000018" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#a0c6d420ea67bd83fe9e4889b3bf28d29" title=" " alt="" coords="594,444,760,505"/>
+<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="524,472,581,474,576,474,524,477"/>
+</map>

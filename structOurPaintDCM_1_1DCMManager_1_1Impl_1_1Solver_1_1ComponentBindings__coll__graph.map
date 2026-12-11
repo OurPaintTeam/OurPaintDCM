@@ -1,0 +1,16 @@
+<map id="OurPaintDCM::DCMManager::Impl::Solver::ComponentBindings" name="OurPaintDCM::DCMManager::Impl::Solver::ComponentBindings">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1171,77,1417,122"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html" title="High&#45;level requirement system bound to GeometryStorage." alt="" coords="902,77,1067,122"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1082,97,1173,100,1168,100,1083,102"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html" title=" " alt="" coords="573,5,790,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="794,51,905,80,899,80,793,57"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html" title="ID&#45;first 2D geometry store with slot pools and a bidirectional point↔figure dependency index." alt="" coords="600,148,763,193"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="778,160,878,141,933,123,938,122,879,146,779,165"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Utils_1_1IDGenerator.html" title="Monotonic unique ID generator." alt="" coords="281,93,426,138"/>
+<area shape="poly" id="edge7_Node000002_Node000005" title=" " alt="" coords="441,111,903,100,900,104,441,116"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="441,133,483,141,603,161,597,161,483,146,441,138"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1Utils_1_1ID.html" title="Strongly typed wrapper for an unsigned long long identifier." alt="" coords="5,102,173,130"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="188,113,283,115,278,117,189,118"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex.html" title="Bidirectional adjacency for point↔figure incidence." alt="" coords="248,179,459,223"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="474,201,549,197,597,191,603,191,549,202,475,207"/>
+</map>

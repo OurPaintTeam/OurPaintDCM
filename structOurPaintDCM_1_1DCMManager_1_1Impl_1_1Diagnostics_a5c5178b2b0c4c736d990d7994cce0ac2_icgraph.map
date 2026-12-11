@@ -1,0 +1,15 @@
+<map id="OurPaintDCM::DCMManager::Impl::Diagnostics::diagnoseComponent" name="OurPaintDCM::DCMManager::Impl::Diagnostics::diagnoseComponent">
+<area shape="rect" id="Node000001" title=" " alt="" coords="590,133,799,195"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a4ec11a350ea03cae0b3bd2b5d502347a" title=" " alt="" coords="333,91,542,152"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="572,144,542,142,542,136,577,144"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a234dd4af48c9d7b68ddd4b30121c6a57" title=" " alt="" coords="333,176,542,238"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="572,185,543,192,542,187,577,184"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a10368c38f4a2d9751c716bb09da8cc00" title=" " alt="" coords="40,5,250,67"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="315,88,250,69,250,64,320,86"/>
+<area shape="rect" id="Node000004" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a6a244f34fd36d03cc43a112aa0fe53b9" title=" " alt="" coords="40,91,250,152"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="315,123,250,124,249,119,319,120"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a706738b5d4f77690d7ee1c13f62858c0" title=" " alt="" coords="16,176,274,238"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="315,207,275,209,274,204,320,206"/>
+<area shape="rect" id="Node000007" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#ab77525fd0e78875a087a4d379d02e619" title=" " alt="" coords="5,261,285,323"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="320,241,254,263,252,258,315,242"/>
+</map>

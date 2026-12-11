@@ -1,0 +1,30 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::applyArcUpdateNoSolve" name="OurPaintDCM::DCMManager::Impl::Geometry::applyArcUpdateNoSolve">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,240,248,301"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#afc3470d2d3284e23d4c87270ef2671cf" title=" " alt="" coords="298,180,506,241"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="247,241,285,235,280,237,249,246"/>
+<area shape="rect" id="Node000014" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#afac2bac09220423fd82eb92e1594e767" title=" " alt="" coords="296,282,508,344"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="248,287,283,294,278,294,248,292"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a928f23565c689a77e0e11a7b97ee445e" title=" " alt="" coords="556,93,786,138"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="479,176,555,148,580,142,575,144,557,153,481,181"/>
+<area shape="rect" id="Node000011" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a1816a0f4737c926e209a8a1e1c2b86f6" title=" " alt="" coords="566,162,776,224"/>
+<area shape="poly" id="edge10_Node000002_Node000011" title=" " alt="" coords="505,201,553,200,548,201,506,206"/>
+<area shape="rect" id="Node000012" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a9a002c5ca5914dca2be55930cf555a0e" title=" " alt="" coords="559,248,783,309"/>
+<area shape="poly" id="edge11_Node000002_Node000012" title=" " alt="" coords="506,234,547,246,541,246,506,239"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#aff2dab69a0ffbbd6578fd542ddb91486" title=" " alt="" coords="834,34,1000,96"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="782,90,822,84,816,86,783,95"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#a51844e21ead01c2bda6568905c777387" title=" " alt="" coords="834,136,1000,197"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="783,136,822,146,816,146,783,141"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1Figures_1_1Circle.html#afeaf4ede849ebf501c7b13247e66a70b" title=" " alt="" coords="1048,5,1210,50"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="999,48,1035,44,1030,45,1000,53"/>
+<area shape="rect" id="Node000007" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ad4e6e2bae59f79ba39b367ca1bc6580f" title=" " alt="" coords="1048,75,1210,119"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="999,137,1041,125,1046,124,1001,142"/>
+<area shape="rect" id="Node000008" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ae10b911d2116732ed615f9fc5d291e0d" title=" " alt="" coords="1048,144,1210,189"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1000,164,1035,166,1029,167,1000,169"/>
+<area shape="rect" id="Node000009" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a783b0f201624031dd0cd387bb6c52bf9" title="Get X coordinate." alt="" coords="1048,213,1210,258"/>
+<area shape="poly" id="edge8_Node000006_Node000009" title=" " alt="" coords="1000,191,1047,208,1041,208,1000,196"/>
+<area shape="rect" id="Node000010" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a7c02a5b6825f0d56942b49b68a6fd33c" title="Get Y coordinate." alt="" coords="1048,283,1210,327"/>
+<area shape="poly" id="edge9_Node000006_Node000010" title=" " alt="" coords="953,195,998,232,1049,268,1059,276,1054,275,1046,273,995,237,951,200"/>
+<area shape="rect" id="Node000013" href="$namespaceOurPaintDCM_1_1Utils.html#a43757230430230c98e28b886fa685c32" title=" " alt="" coords="844,289,990,334"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="784,291,832,300,826,300,784,296"/>
+<area shape="poly" id="edge14_Node000014_Node000013" title=" " alt="" coords="508,317,556,318,671,321,786,318,826,319,831,319,786,324,671,326,556,324,508,322"/>
+</map>

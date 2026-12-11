@@ -1,0 +1,28 @@
+<map id="OurPaintDCM::Internal::saveGeometry" name="OurPaintDCM::Internal::saveGeometry">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,144,171,189"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a86fdaf33645554fa756915cd74ad954e" title="Read&#45;only cache of all circles." alt="" coords="219,5,462,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="109,142,157,100,217,60,233,54,230,58,220,65,160,104,114,145"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a62a4b5b4374ad2df26dc8611111690a0" title="Mutable access to a figure by ID and expected type." alt="" coords="254,75,427,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="170,141,244,122,240,126,173,146"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae5ae07dd8d403fae05b1a50622720247" title="Read&#45;only cache of all points for fast iteration (IDs + const pointers)." alt="" coords="220,144,461,189"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="170,164,206,165,202,168,172,169"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#aff2dab69a0ffbbd6578fd542ddb91486" title=" " alt="" coords="258,213,423,274"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="163,187,245,213,241,215,164,192"/>
+<area shape="rect" id="Node000009" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#a51844e21ead01c2bda6568905c777387" title=" " alt="" coords="258,325,423,386"/>
+<area shape="poly" id="edge9_Node000001_Node000009" title=" " alt="" coords="111,187,160,234,220,284,268,316,263,317,217,288,157,238,111,192"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abba15b83d0e995b133cef7f2dac33b15" title="Maps C++ figure type to FigureType enum." alt="" coords="510,75,742,119"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="427,94,497,96,492,98,428,100"/>
+<area shape="poly" id="edge5_Node000004_Node000004" title=" " alt="" coords="575,73,573,64,582,55,600,50,626,48,655,50,674,59,669,60,654,56,626,53,601,55,584,60,578,66,580,75"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#adfc608a6cdf13e3011d8a2a3d6a51512" title="Constructs an empty storage; IDs start from the generator default." alt="" coords="790,66,1008,128"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="742,94,778,96,772,98,743,100"/>
+<area shape="rect" id="Node000008" href="$structOurPaintDCM_1_1Figures_1_1Circle.html#afeaf4ede849ebf501c7b13247e66a70b" title=" " alt="" coords="545,195,707,239"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="423,233,532,225,527,227,424,239"/>
+<area shape="rect" id="Node000010" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ad4e6e2bae59f79ba39b367ca1bc6580f" title=" " alt="" coords="545,264,707,309"/>
+<area shape="poly" id="edge10_Node000009_Node000010" title=" " alt="" coords="423,333,533,309,528,310,424,338"/>
+<area shape="rect" id="Node000011" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ae10b911d2116732ed615f9fc5d291e0d" title=" " alt="" coords="545,333,707,378"/>
+<area shape="poly" id="edge11_Node000009_Node000011" title=" " alt="" coords="423,353,532,355,527,356,424,358"/>
+<area shape="rect" id="Node000012" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a783b0f201624031dd0cd387bb6c52bf9" title="Get X coordinate." alt="" coords="545,403,707,447"/>
+<area shape="poly" id="edge12_Node000009_Node000012" title=" " alt="" coords="424,373,533,401,527,402,423,378"/>
+<area shape="rect" id="Node000013" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a7c02a5b6825f0d56942b49b68a6fd33c" title="Get Y coordinate." alt="" coords="545,472,707,517"/>
+<area shape="poly" id="edge13_Node000009_Node000013" title=" " alt="" coords="386,384,445,422,511,457,533,468,528,468,509,462,442,427,385,390"/>
+</map>

@@ -1,0 +1,17 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::addDragLocks" name="OurPaintDCM::DCMManager::Impl::Geometry::addDragLocks">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,101,236,146"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#aff2dab69a0ffbbd6578fd542ddb91486" title=" " alt="" coords="284,24,449,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="201,98,271,80,267,83,204,103"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html#a51844e21ead01c2bda6568905c777387" title=" " alt="" coords="284,136,449,197"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="236,141,271,149,265,150,237,146"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1Figures_1_1Circle.html#afeaf4ede849ebf501c7b13247e66a70b" title=" " alt="" coords="497,5,659,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="448,41,484,39,479,41,450,46"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ad4e6e2bae59f79ba39b367ca1bc6580f" title=" " alt="" coords="497,75,659,119"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="448,137,496,124,491,126,450,142"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#ae10b911d2116732ed615f9fc5d291e0d" title=" " alt="" coords="497,144,659,189"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="449,164,484,166,479,167,450,169"/>
+<area shape="rect" id="Node000007" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a783b0f201624031dd0cd387bb6c52bf9" title="Get X coordinate." alt="" coords="497,213,659,258"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="449,191,496,208,491,208,449,196"/>
+<area shape="rect" id="Node000008" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a7c02a5b6825f0d56942b49b68a6fd33c" title="Get Y coordinate." alt="" coords="497,283,659,327"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="402,195,447,232,498,268,508,276,503,275,496,273,444,237,401,200"/>
+</map>

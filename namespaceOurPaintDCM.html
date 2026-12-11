@@ -106,6 +106,7 @@ Namespaces</h2></td></tr>
 <tr class="memitem:Utils" id="r_Utils"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceOurPaintDCM_1_1Utils.html">Utils</a></td></tr>
 <tr class="memitem:Requirements" id="r_Requirements"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceOurPaintDCM_1_1Requirements.html">Requirements</a></td></tr>
 <tr class="memitem:System" id="r_System"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceOurPaintDCM_1_1System.html">System</a></td></tr>
+<tr class="memitem:Internal" id="r_Internal"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceOurPaintDCM_1_1Internal.html">Internal</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -116,6 +117,7 @@ Classes</h2></td></tr>
 <tr class="memitem:ComponentConstraintDiagnosis" id="r_ComponentConstraintDiagnosis"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1ComponentConstraintDiagnosis.html">ComponentConstraintDiagnosis</a></td></tr>
 <tr class="memitem:RequirementChangeDiagnosis" id="r_RequirementChangeDiagnosis"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1RequirementChangeDiagnosis.html">RequirementChangeDiagnosis</a></td></tr>
 <tr class="memitem:ConstraintSolveDiagnosis" id="r_ConstraintSolveDiagnosis"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structOurPaintDCM_1_1ConstraintSolveDiagnosis.html">ConstraintSolveDiagnosis</a></td></tr>
+<tr class="memitem:GeometrySolveState" id="r_GeometrySolveState"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classOurPaintDCM_1_1GeometrySolveState.html">GeometrySolveState</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -127,6 +129,11 @@ Enumerations</h2></td></tr>
 <tr class="memitem:ad151bf1d7804f784ece03d94afeaf435" id="r_ad151bf1d7804f784ece03d94afeaf435"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad151bf1d7804f784ece03d94afeaf435">TargetPolicy</a> { <a class="el" href="#ad151bf1d7804f784ece03d94afeaf435aa942541eeaaaa1b2ab8cf0e43b5a03f9">Require</a>
 , <a class="el" href="#ad151bf1d7804f784ece03d94afeaf435afed8597cb02dc50d094035240fdad0b0">Prefer</a>
  }</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:aa45b97c8be734bd3072ca1f715895abb" id="r_aa45b97c8be734bd3072ca1f715895abb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa45b97c8be734bd3072ca1f715895abb">saveGeometry</a> (<a class="el" href="classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html">GeometrySolveState</a> &amp;state, <a class="el" href="classOurPaintDCM_1_1Figures_1_1GeometryStorage.html">OurPaintDCM::Figures::GeometryStorage</a> &amp;storage)</td></tr>
+<tr class="memitem:aa45b97c8be734bd3072ca1f715895abb" id="r_aa45b97c8be734bd3072ca1f715895abb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa45b97c8be734bd3072ca1f715895abb">saveGeometry</a> (<a class="el" href="classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html">GeometrySolveState</a> &amp;state, <a class="el" href="classOurPaintDCM_1_1Figures_1_1GeometryStorage.html">OurPaintDCM::Figures::GeometryStorage</a> &amp;storage)</td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a404217416cd44f4a6911ae190dcaaeb6" name="a404217416cd44f4a6911ae190dcaaeb6"></a>
@@ -181,6 +188,77 @@ Enumerations</h2></td></tr>
 <tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ad151bf1d7804f784ece03d94afeaf435aa942541eeaaaa1b2ab8cf0e43b5a03f9" name="ad151bf1d7804f784ece03d94afeaf435aa942541eeaaaa1b2ab8cf0e43b5a03f9"></a>Require&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="ad151bf1d7804f784ece03d94afeaf435afed8597cb02dc50d094035240fdad0b0" name="ad151bf1d7804f784ece03d94afeaf435afed8597cb02dc50d094035240fdad0b0"></a>Prefer&#160;</td><td class="fielddoc"></td></tr>
 </table>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="aa45b97c8be734bd3072ca1f715895abb" name="aa45b97c8be734bd3072ca1f715895abb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa45b97c8be734bd3072ca1f715895abb">&#9670;&#160;</a></span>saveGeometry() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb">OurPaintDCM::Internal::saveGeometry</a> </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html">GeometrySolveState</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classOurPaintDCM_1_1Figures_1_1GeometryStorage.html">OurPaintDCM::Figures::GeometryStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>storage</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="namespaceOurPaintDCM_aa45b97c8be734bd3072ca1f715895abb_icgraph.png" border="0" usemap="#anamespaceOurPaintDCM_aa45b97c8be734bd3072ca1f715895abb_icgraph" loading="lazy" alt=""/></div>
+<map name="anamespaceOurPaintDCM_aa45b97c8be734bd3072ca1f715895abb_icgraph" id="anamespaceOurPaintDCM_aa45b97c8be734bd3072ca1f715895abb_icgraph">
+<area shape="rect" title=" " alt="" coords="312,61,523,89"/>
+<area shape="rect" href="structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a706738b5d4f77690d7ee1c13f62858c0" title=" " alt="" coords="5,5,264,67"/>
+<area shape="poly" title=" " alt="" coords="294,59,264,57,264,51,299,58"/>
+<area shape="rect" href="structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#ac6b661a35d2f208dc1748bec3ea57e25" title=" " alt="" coords="21,91,248,136"/>
+<area shape="poly" title=" " alt="" coords="294,92,249,101,248,95,299,91"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="aa45b97c8be734bd3072ca1f715895abb" name="aa45b97c8be734bd3072ca1f715895abb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa45b97c8be734bd3072ca1f715895abb">&#9670;&#160;</a></span>saveGeometry() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb">OurPaintDCM::Internal::saveGeometry</a> </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html">GeometrySolveState</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classOurPaintDCM_1_1Figures_1_1GeometryStorage.html">OurPaintDCM::Figures::GeometryStorage</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>storage</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

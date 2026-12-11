@@ -1,0 +1,7 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::getAllLines" name="OurPaintDCM::DCMManager::Impl::Geometry::getAllLines">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,40,216,85"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a783b0f201624031dd0cd387bb6c52bf9" title="Get X coordinate." alt="" coords="264,5,426,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="216,44,250,41,245,43,217,49"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html#a7c02a5b6825f0d56942b49b68a6fd33c" title="Get Y coordinate." alt="" coords="264,75,426,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,75,251,83,245,83,216,81"/>
+</map>

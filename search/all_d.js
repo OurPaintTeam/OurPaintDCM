@@ -32,5 +32,5 @@ var searchData=
   ['local_29',['LOCAL',['../namespaceOurPaintDCM_1_1Utils.html#a6f2b4a61c8ed5b8b772f8424adf5af15a54b4c4075463b2e02cd69f5cd139b5b2',1,'OurPaintDCM::Utils']]],
   ['locateconstraintgroups_30',['locateConstraintGroups',['../namespaceOurPaintDCM_1_1System.html#a6f28f0bc50386369e26713a2902dc96b',1,'OurPaintDCM::System']]],
   ['locations_31',['locations',['../structOurPaintDCM_1_1ComponentConstraintDiagnosis.html#a385998f5a384d6b5cb9146d8483b283b',1,'OurPaintDCM::ComponentConstraintDiagnosis']]],
-  ['lockedvarsbycomponent_32',['lockedVarsByComponent',['../structOurPaintDCM_1_1DCMManager_1_1BatchUpdateContext.html#a7f6108f80e1aa74f124bc105ff6af98d',1,'OurPaintDCM::DCMManager::BatchUpdateContext']]]
+  ['lockedvarsbycomponent_32',['lockedVarsByComponent',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry_1_1BatchUpdateContext.html#a2702883b970a2912dcdf623e9a10e9fd',1,'OurPaintDCM::DCMManager::Impl::Geometry::BatchUpdateContext']]]
 ];

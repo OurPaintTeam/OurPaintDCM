@@ -1,0 +1,16 @@
+<map id="OurPaintDCM::DCMManager::Impl::Geometry::validateArcUpdate" name="OurPaintDCM::DCMManager::Impl::Geometry::validateArcUpdate">
+<area shape="rect" id="Node000001" title=" " alt="" coords="836,61,1049,122"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#af08863a673a2e1652918348ad95d16d8" title=" " alt="" coords="546,61,788,122"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="818,92,789,94,788,89,823,91"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a0037fe3ab2095d5cacef7dc578b2c3e5" title=" " alt="" coords="285,5,496,50"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="823,57,788,52,713,42,636,35,497,30,497,24,636,30,713,36,789,46,828,57"/>
+<area shape="rect" id="Node000006" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a04fd2ba2c80bb933d0d7b89b0005aa14" title=" " alt="" coords="552,146,783,208"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="829,127,770,148,769,143,824,128"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a29759206ce84d67e487f9d571d684fba" title=" " alt="" coords="284,78,498,140"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="528,101,499,105,498,100,533,100"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="528,60,490,53,490,48,533,60"/>
+<area shape="rect" id="Node000004" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a305f199c2d46f9e91895daffd668789f" title=" " alt="" coords="5,121,236,166"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="266,125,237,131,236,126,271,124"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="534,145,498,138,499,133,539,145"/>
+<area shape="poly" id="edge8_Node000006_Node000004" title=" " alt="" coords="535,171,236,153,236,148,537,167"/>
+</map>

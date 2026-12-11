@@ -51,6 +51,7 @@ var classOurPaintDCM_1_1System_1_1RequirementSystem =
     [ "buildDependencyGraph", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a01c4378da09c06d5ef7aeedf48117fec", null ],
     [ "clear", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a9a71ab4b4c913f6a68d83c6b91368682", null ],
     [ "coincidencesSatisfied", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a7c7f4de0d0de08409db74d6e48fe2915", null ],
+    [ "createRequirementFunctions", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a674b6ddebe73cfe6785f7944e99897be", null ],
     [ "diagnoseDetailed", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a3394f69b42c0235746c809f937c20994", null ],
     [ "getCoincidentPoints", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a58dfea1e1805cb3e8d22c01bad9511e4", null ],
     [ "getFigureVariables", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a23cd63f4ebbfddd735bf3557d1bdbf1c", null ],
@@ -67,11 +68,14 @@ var classOurPaintDCM_1_1System_1_1RequirementSystem =
     [ "resolvePointRepresentative", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#ac24bdbca3b9199cf6a2d13a89369e49b", null ],
     [ "synchronizeCoincidentPoints", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a7e3877bfb65bd646430422cbb553b367", null ],
     [ "::OurPaintDCM::DCMManager", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1a0cc2370e25d558644ceeba4df39a36", null ],
+    [ "_boundClearGeneration", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#aa396542c10d87a868d3bac460949b363", null ],
+    [ "_boundTopologyRevision", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a1d618d23e78befe7f86c402771229768", null ],
     [ "_coincidentPointGroups", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a113d8c528952be24d359ebbb788412dd", null ],
     [ "_figureScope", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a12e3acc09fb8f51c80d6549e3b7a073c", null ],
     [ "_geometryPolicy", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a02d291fa9ef0ee5b92b71477009b66e4", null ],
     [ "_pointRepresentative", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#aec656f7a27c0130de6d0fb6b5a3393d2", null ],
     [ "_reqIdGen", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#af08a754bfa775add4dbe52c49e797d6a", null ],
+    [ "_requirementFunctionCount", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab2679f86b62e31df9bc936245c852bf8", null ],
     [ "_requirements", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#a36a15818b9622a1f33e27170eb8443a7", null ],
     [ "_storage", "classOurPaintDCM_1_1System_1_1RequirementSystem.html#af680e05066419680ef0d3931b669eda1", null ]
 ];

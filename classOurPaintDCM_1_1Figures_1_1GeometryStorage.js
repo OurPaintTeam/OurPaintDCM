@@ -60,6 +60,7 @@ var classOurPaintDCM_1_1Figures_1_1GeometryStorage =
     [ "removeFigureOnly", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#af0cdab99210478c27f80536c7dca275b", null ],
     [ "restoreNextID", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a735d665553a97313907f3c7fb439388b", null ],
     [ "size", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a6f791a6fa3cdbf0c6f2c0c353484d795", null ],
+    [ "topologyRevision", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#aeb81cfd38b7aaff2a2ed0ad766c0c32c", null ],
     [ "tryPointId", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae66902b25710423c263255bc7839cc5b", null ],
     [ "typeToEnum", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abba15b83d0e995b133cef7f2dac33b15", null ],
     [ "validate", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ad46e286ecbbd4094a480f68e4dee525c", null ],
@@ -85,5 +86,6 @@ var classOurPaintDCM_1_1Figures_1_1GeometryStorage =
     [ "m_pointFree", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a9ae4bb8d24e6da684567046f0780e66e", null ],
     [ "m_pointSlots", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a2379ce26f834ae64537c0a8daecea6b9", null ],
     [ "m_pointsWithIds", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a8ebe1df413edc09b6c52b859a1d2a2e8", null ],
-    [ "m_pointWithIdPos", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a60f1e6490cb61ccb49f877441ad8aafc", null ]
+    [ "m_pointWithIdPos", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a60f1e6490cb61ccb49f877441ad8aafc", null ],
+    [ "m_topologyRevision", "classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a73d7f3865d6c475ecd71c7924a60b4e3", null ]
 ];

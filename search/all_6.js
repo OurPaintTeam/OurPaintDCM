@@ -1,12 +1,12 @@
 var searchData=
 [
-  ['editedfiguresbycomponent_0',['editedFiguresByComponent',['../structOurPaintDCM_1_1DCMManager_1_1BatchUpdateContext.html#ac211b97e584a814831694fdc7215651d',1,'OurPaintDCM::DCMManager::BatchUpdateContext']]],
+  ['editedfiguresbycomponent_0',['editedFiguresByComponent',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry_1_1BatchUpdateContext.html#ac0f3d7ec91883f9ac181951baa04b401',1,'OurPaintDCM::DCMManager::Impl::Geometry::BatchUpdateContext']]],
   ['elemssize_1',['elemsSize',['../classOurPaintDCM_1_1Requirements_1_1Components.html#a49e4eadf1a9361b6e221de7bd0578901',1,'OurPaintDCM::Requirements::Components']]],
   ['empty_2',['EMPTY',['../namespaceOurPaintDCM_1_1Utils.html#ae51395db4b382114f464d061563658caaba2b45bdc11e2a4a6e86aab2ac693cbb',1,'OurPaintDCM::Utils']]],
   ['empty_3',['empty',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#aee3a22bc94d686612eea75c8b19ae9d7',1,'OurPaintDCM::Figures::GeometryStorage']]],
   ['emptyfigure_4',['emptyFigure',['../classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex.html#ae9571ceebff98ace05579546968120c9',1,'OurPaintDCM::Figures::GeometryDependencyIndex']]],
-  ['entries_5',['entries',['../structOurPaintDCM_1_1DCMManager_1_1SolveCache.html#a2b5b2295bc397f1f39820b2663d5a7af',1,'OurPaintDCM::DCMManager::SolveCache']]],
-  ['entry_6',['Entry',['../structOurPaintDCM_1_1DCMManager_1_1SolveCache_1_1Entry.html',1,'OurPaintDCM::DCMManager::SolveCache']]],
+  ['entries_5',['entries',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver_1_1Cache.html#ab76e177c559a6cb0a95489bf1c512db7',1,'OurPaintDCM::DCMManager::Impl::Solver::Cache']]],
+  ['entry_6',['Entry',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver_1_1Cache_1_1Entry.html',1,'OurPaintDCM::DCMManager::Impl::Solver::Cache']]],
   ['enums_2eh_7',['Enums.h',['../Enums_8h.html',1,'']]],
   ['equallength_8',['equalLength',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a03d15cf90149e16c9de6de1d42117bdc',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
   ['equalradius_9',['equalRadius',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a73ae3a8625fea670091f9fcac06a0efe',1,'OurPaintDCM::Utils::RequirementDescriptor']]],

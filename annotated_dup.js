@@ -59,12 +59,16 @@ var annotated_dup =
         [ "SolvePipeline", "structOurPaintDCM_1_1System_1_1SolvePipeline.html", "structOurPaintDCM_1_1System_1_1SolvePipeline" ],
         [ "ID", "structOurPaintDCM_1_1System_1_1ID.html", "structOurPaintDCM_1_1System_1_1ID" ]
       ] ],
+      [ "Internal", "namespaceOurPaintDCM_1_1Internal.html", [
+        [ "GeometrySolveState", "classOurPaintDCM_1_1Internal_1_1GeometrySolveState.html", "classOurPaintDCM_1_1Internal_1_1GeometrySolveState" ]
+      ] ],
       [ "PointTarget", "structOurPaintDCM_1_1PointTarget.html", "structOurPaintDCM_1_1PointTarget" ],
       [ "TargetSolveResult", "structOurPaintDCM_1_1TargetSolveResult.html", "structOurPaintDCM_1_1TargetSolveResult" ],
       [ "DCMManager", "classOurPaintDCM_1_1DCMManager.html", "classOurPaintDCM_1_1DCMManager" ],
       [ "ComponentConstraintDiagnosis", "structOurPaintDCM_1_1ComponentConstraintDiagnosis.html", "structOurPaintDCM_1_1ComponentConstraintDiagnosis" ],
       [ "RequirementChangeDiagnosis", "structOurPaintDCM_1_1RequirementChangeDiagnosis.html", "structOurPaintDCM_1_1RequirementChangeDiagnosis" ],
-      [ "ConstraintSolveDiagnosis", "structOurPaintDCM_1_1ConstraintSolveDiagnosis.html", "structOurPaintDCM_1_1ConstraintSolveDiagnosis" ]
+      [ "ConstraintSolveDiagnosis", "structOurPaintDCM_1_1ConstraintSolveDiagnosis.html", "structOurPaintDCM_1_1ConstraintSolveDiagnosis" ],
+      [ "GeometrySolveState", "classOurPaintDCM_1_1GeometrySolveState.html", "classOurPaintDCM_1_1GeometrySolveState" ]
     ] ],
     [ "std", "namespacestd.html", [
       [ "hash&lt; OurPaintDCM::Utils::ID &gt;", "structstd_1_1hash_3_01OurPaintDCM_1_1Utils_1_1ID_01_4.html", "structstd_1_1hash_3_01OurPaintDCM_1_1Utils_1_1ID_01_4" ]

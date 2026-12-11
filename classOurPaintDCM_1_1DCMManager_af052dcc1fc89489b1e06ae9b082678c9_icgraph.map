@@ -1,9 +1,7 @@
 <map id="OurPaintDCM::DCMManager::diagnoseConstraints" name="OurPaintDCM::DCMManager::diagnoseConstraints">
-<area shape="rect" id="Node000001" title=" " alt="" coords="257,52,460,97"/>
-<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="398,37,384,33,358,31,335,33,320,37,314,43,315,53,311,50,309,42,317,33,334,27,358,25,385,28,403,37"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1DCMManager.html#a8630b7c30625dd4668be0fba4c853eb0" title=" " alt="" coords="5,5,209,50"/>
-<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="239,53,209,49,209,44,244,52"/>
-<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1DCMManager.html#a7cd3b259b9676df3e5d59d8ed39a54a0" title=" " alt="" coords="5,99,209,143"/>
-<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="239,97,210,105,209,99,244,96"/>
-<area shape="poly" id="edge4_Node000003_Node000003" title=" " alt="" coords="147,84,133,80,107,77,83,79,69,84,63,90,64,99,59,97,58,89,66,80,82,74,107,72,134,75,152,83"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="269,44,472,89"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1DCMManager.html#ad41feed7cf746a6cbced1e94eef2bf35" title=" " alt="" coords="11,5,215,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="251,49,215,46,215,40,256,48"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Diagnostics.html#a1dc700274e29999eef5ed1bb1d68aca5" title=" " alt="" coords="5,74,221,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="251,84,221,91,220,86,256,83"/>
 </map>
