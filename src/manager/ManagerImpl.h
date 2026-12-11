@@ -6,16 +6,38 @@
 #include <initializer_list>
 namespace OurPaintDCM {
 struct DCMManager::Impl {
+    struct Requirements {
+        Impl& doc;
+        System::RequirementSystem _reqSystem;
+        std::unordered_map<Utils::ID, Utils::RequirementDescriptor> _requirementRecords;
+        std::unordered_map<Utils::ID, std::vector<double>> _fixedRequirementTargets;
+        std::vector<Utils::ID> _requirementOrder;
+        bool _reqSystemSyncedWithRecords = true;
+        explicit Requirements(Impl& document);
+        Utils::ID addRequirement(const Utils::RequirementDescriptor& descriptor);
+        void removeRequirement(Utils::ID reqId);
+        void removeRequirements(const std::vector<Utils::ID>& reqIds);
+        void updateRequirementParam(Utils::ID reqId, double newParam);
+        void updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side);
+        void updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind);
+        void updateRequirementWeight(Utils::ID reqId, double newWeight);
+        std::optional<Utils::RequirementDescriptor> getRequirement(Utils::ID reqId) const noexcept;
+        bool hasRequirement(Utils::ID reqId) const noexcept;
+        std::vector<Utils::RequirementDescriptor> getAllRequirements() const;
+        void rebuildRequirementSystem();
+        void syncRequirementSystemIfNeeded();
+        void pruneRequirementsWithMissingObjects();
+        const System::RequirementSystem& getRequirementSystem();
+        System::RequirementSystem& requirementSystem();
+        std::size_t requirementCount() const noexcept;
+    };
+
     struct FixedGeometry;
     struct BatchUpdateContext;
     struct SolveCache;
     Figures::GeometryStorage _storage;
     std::unordered_map<Utils::ID, Utils::FigureDescriptor> _figureRecords;
-    System::RequirementSystem _reqSystem;
-    std::unordered_map<Utils::ID, Utils::RequirementDescriptor> _requirementRecords;
-    std::unordered_map<Utils::ID, std::vector<double>> _fixedRequirementTargets;
-    std::vector<Utils::ID> _requirementOrder;
-    bool _reqSystemSyncedWithRecords = true;
+    Requirements requirements{*this};
     std::unordered_map<Utils::ID, ComponentID> _figureToComponent;
     std::vector<std::unordered_set<Utils::ID>> _components;
     ComponentID _nextComponentId = 0;
@@ -80,16 +102,6 @@ struct DCMManager::Impl {
     std::vector<Utils::FigureDescriptor> getAllCircles() const;
     std::vector<Utils::FigureDescriptor> getAllArcs() const;
     std::vector<Utils::FigureDescriptor> getAllCurves() const;
-    Utils::ID addRequirement(const Utils::RequirementDescriptor& descriptor);
-    void removeRequirement(Utils::ID reqId);
-    void removeRequirements(const std::vector<Utils::ID>& reqIds);
-    void updateRequirementParam(Utils::ID reqId, double newParam);
-    void updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side);
-    void updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind);
-    void updateRequirementWeight(Utils::ID reqId, double newWeight);
-    std::optional<Utils::RequirementDescriptor> getRequirement(Utils::ID reqId) const noexcept;
-    bool hasRequirement(Utils::ID reqId) const noexcept;
-    std::vector<Utils::RequirementDescriptor> getAllRequirements() const;
     std::size_t getComponentCount() const noexcept;
     std::optional<ComponentID> getComponentForFigure(Utils::ID figureId) const noexcept;
     std::vector<Utils::ID> getFiguresInComponent(ComponentID componentId) const;
@@ -118,11 +130,8 @@ struct DCMManager::Impl {
         Utils::ID requirementId, double newParam,
         const System::ConstraintDiagnosticOptions& options = {});
     const Figures::GeometryStorage& getStorage() const noexcept;
-    const System::RequirementSystem& getRequirementSystem();
     Figures::GeometryStorage& storage() noexcept;
-    System::RequirementSystem& requirementSystem();
     std::size_t figureCount() const noexcept;
-    std::size_t requirementCount() const noexcept;
     void clear();
     void setSolveMode(Utils::SolveMode mode) noexcept;
     Utils::SolveMode getSolveMode() const noexcept;
@@ -145,9 +154,6 @@ struct DCMManager::Impl {
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
-    void rebuildRequirementSystem();
-    void syncRequirementSystemIfNeeded();
-    void pruneRequirementsWithMissingObjects();
     void rebuildComponents();
     void mergeComponents(const std::vector<Utils::ID>& figureIds);
     void splitComponentsAfterRemoval();

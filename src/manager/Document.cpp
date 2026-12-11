@@ -110,7 +110,7 @@ struct OurPaintDCM::DCMManager::Impl::FixedGeometry {
 namespace OurPaintDCM {
 using Internal::GeometrySolveState;
 using Internal::saveGeometry;
-DCMManager::Impl::Impl() : _reqSystem(&_storage), _solveCache(std::make_unique<SolveCache>()) {}
+DCMManager::Impl::Impl() : _solveCache(std::make_unique<SolveCache>()) {}
 DCMManager::Impl::~Impl() = default;
 DCMManager::Snapshot DCMManager::Impl::snapshot() const {
     Snapshot state;
@@ -130,10 +130,10 @@ DCMManager::Snapshot DCMManager::Impl::snapshot() const {
         }
     }
 
-    state._requirements = getAllRequirements();
-    state._fixedRequirementTargets = _fixedRequirementTargets;
+    state._requirements = requirements.getAllRequirements();
+    state._fixedRequirementTargets = requirements._fixedRequirementTargets;
     state._nextFigureId = _storage.currentID();
-    state._nextRequirementId = _reqSystem._reqIdGen.current();
+    state._nextRequirementId = requirements._reqSystem._reqIdGen.current();
     state._solveMode = _solveMode;
     return state;
 }
@@ -157,15 +157,15 @@ void DCMManager::Impl::restoreSnapshot(const Snapshot& state) {
         }
     }
     for (const auto& requirement : state._requirements) {
-        _requirementRecords.emplace(*requirement.id, requirement);
-        _requirementOrder.push_back(*requirement.id);
+        requirements._requirementRecords.emplace(*requirement.id, requirement);
+        requirements._requirementOrder.push_back(*requirement.id);
     }
 
-    _fixedRequirementTargets = state._fixedRequirementTargets;
+    requirements._fixedRequirementTargets = state._fixedRequirementTargets;
     _storage.restoreNextID(state._nextFigureId);
-    _reqSystem._reqIdGen.set(state._nextRequirementId);
+    requirements._reqSystem._reqIdGen.set(state._nextRequirementId);
     _solveMode = state._solveMode;
-    rebuildRequirementSystem();
+    requirements.rebuildRequirementSystem();
     rebuildComponents();
     invalidateSolveCache();
 }
@@ -180,7 +180,7 @@ void DCMManager::Impl::invalidateSolveCache() noexcept {
 }
 
 void DCMManager::Impl::invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged) {
-    const auto& objects = _requirementRecords.at(requirementId).objectIds;
+    const auto& objects = requirements._requirementRecords.at(requirementId).objectIds;
     const auto componentId = objects.empty() ? std::nullopt : getComponentForFigure(objects.front());
     if (!componentId) {
         invalidateSolveCache();
@@ -344,7 +344,7 @@ Utils::ID DCMManager::Impl::addFigure(const Utils::FigureDescriptor& descriptor)
         mergeComponents(relatedFigures);
     }
 
-    _reqSystemSyncedWithRecords = false;
+    requirements._reqSystemSyncedWithRecords = false;
     invalidateSolveCache();
     return figureId;
 }
@@ -360,8 +360,8 @@ void DCMManager::Impl::removeFigures(const std::vector<Utils::ID>& figureIds, bo
     const auto idsToRemove = collectFiguresForRemoval(figureIds, forceCascade);
 
     invalidateSolveCache();
-    static_cast<System::RequirementFunctionSystem&>(_reqSystem).clear();
-    _reqSystemSyncedWithRecords = false;
+    static_cast<System::RequirementFunctionSystem&>(requirements._reqSystem).clear();
+    requirements._reqSystemSyncedWithRecords = false;
     for (const auto id : idsToRemove) {
         (void)_storage.remove(id);
         _figureRecords.erase(id);
@@ -369,16 +369,16 @@ void DCMManager::Impl::removeFigures(const std::vector<Utils::ID>& figureIds, bo
         removeFigureFromComponent(id);
     }
 
-    pruneRequirementsWithMissingObjects();
+    requirements.pruneRequirementsWithMissingObjects();
     splitComponentsAfterRemoval();
 }
 
 DCMManager::Impl::FixedGeometry DCMManager::Impl::collectFixedGeometry() const {
     FixedGeometry fixed;
 
-    for (const auto& reqId : _requirementOrder) {
-        const auto it = _requirementRecords.find(reqId);
-        if (it == _requirementRecords.end() || it->second.objectIds.empty()) {
+    for (const auto& reqId : requirements._requirementOrder) {
+        const auto it = requirements._requirementRecords.find(reqId);
+        if (it == requirements._requirementRecords.end() || it->second.objectIds.empty()) {
             continue;
         }
 
@@ -413,7 +413,7 @@ DCMManager::Impl::FixedGeometry DCMManager::Impl::collectFixedGeometry() const {
 bool DCMManager::Impl::pointGroupHasFixConstraint(
     Utils::ID pointId,
     const std::unordered_set<Utils::ID>& fixedPointIds) const {
-    const auto coincidentPoints = _reqSystem.getCoincidentPoints(pointId);
+    const auto coincidentPoints = requirements._reqSystem.getCoincidentPoints(pointId);
     for (const auto& coincidentPointId : coincidentPoints) {
         if (fixedPointIds.contains(coincidentPointId)) {
             return true;
@@ -573,7 +573,7 @@ void DCMManager::Impl::applyPointUpdateNoSolve(const Utils::PointUpdateDescripto
                                          BatchUpdateContext& context) {
     validatePointUpdate(descriptor);
 
-    const Utils::ID solvePointId = _reqSystem.resolvePointRepresentative(descriptor.pointId);
+    const Utils::ID solvePointId = requirements._reqSystem.resolvePointRepresentative(descriptor.pointId);
     auto* solvePoint = _storage.get<Figures::Point2D>(solvePointId);
     if (solvePoint == nullptr) {
         throw std::runtime_error("Point not found");
@@ -740,7 +740,7 @@ bool DCMManager::Impl::updatePoints(const std::vector<Utils::PointUpdateDescript
         validatePointUpdate(descriptor);
     }
 
-    syncRequirementSystemIfNeeded();
+    requirements.syncRequirementSystemIfNeeded();
     const auto fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
@@ -748,7 +748,7 @@ bool DCMManager::Impl::updatePoints(const std::vector<Utils::PointUpdateDescript
     }
 
     if (context.needsCoincidentSync) {
-        _reqSystem.synchronizeCoincidentPoints();
+        requirements._reqSystem.synchronizeCoincidentPoints();
     }
     return solveDragUpdates(context);
 }
@@ -762,7 +762,7 @@ bool DCMManager::Impl::updateLines(const std::vector<Utils::LineUpdateDescriptor
         validateLineUpdate(descriptor);
     }
 
-    syncRequirementSystemIfNeeded();
+    requirements.syncRequirementSystemIfNeeded();
     const auto fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
@@ -770,7 +770,7 @@ bool DCMManager::Impl::updateLines(const std::vector<Utils::LineUpdateDescriptor
     }
 
     if (context.needsCoincidentSync) {
-        _reqSystem.synchronizeCoincidentPoints();
+        requirements._reqSystem.synchronizeCoincidentPoints();
     }
     return solveDragUpdates(context);
 }
@@ -787,7 +787,7 @@ bool DCMManager::Impl::updateCircles(const std::vector<Utils::CircleUpdateDescri
     }
 
     if (needsPointResolution || _solveMode == Utils::SolveMode::DRAG) {
-        syncRequirementSystemIfNeeded();
+        requirements.syncRequirementSystemIfNeeded();
     }
 
     const auto fixedGeometry = collectFixedGeometry();
@@ -797,7 +797,7 @@ bool DCMManager::Impl::updateCircles(const std::vector<Utils::CircleUpdateDescri
     }
 
     if (context.needsCoincidentSync) {
-        _reqSystem.synchronizeCoincidentPoints();
+        requirements._reqSystem.synchronizeCoincidentPoints();
     }
     return solveDragUpdates(context);
 }
@@ -811,7 +811,7 @@ bool DCMManager::Impl::updateArcs(const std::vector<Utils::ArcUpdateDescriptor>&
         validateArcUpdate(descriptor);
     }
 
-    syncRequirementSystemIfNeeded();
+    requirements.syncRequirementSystemIfNeeded();
     const auto fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
@@ -819,7 +819,7 @@ bool DCMManager::Impl::updateArcs(const std::vector<Utils::ArcUpdateDescriptor>&
     }
 
     if (context.needsCoincidentSync) {
-        _reqSystem.synchronizeCoincidentPoints();
+        requirements._reqSystem.synchronizeCoincidentPoints();
     }
     return solveDragUpdates(context);
 }
@@ -841,7 +841,7 @@ bool DCMManager::Impl::updateFigures(const std::vector<Utils::FigureUpdateDescri
     }
 
     if (needsPointResolution || _solveMode == Utils::SolveMode::DRAG) {
-        syncRequirementSystemIfNeeded();
+        requirements.syncRequirementSystemIfNeeded();
     }
 
     const auto fixedGeometry = collectFixedGeometry();
@@ -851,7 +851,7 @@ bool DCMManager::Impl::updateFigures(const std::vector<Utils::FigureUpdateDescri
     }
 
     if (context.needsCoincidentSync) {
-        _reqSystem.synchronizeCoincidentPoints();
+        requirements._reqSystem.synchronizeCoincidentPoints();
     }
     return solveDragUpdates(context);
 }
@@ -1052,178 +1052,6 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::getAllCurves() const {
     return result;
 }
 
-Utils::ID DCMManager::Impl::addRequirement(const Utils::RequirementDescriptor& descriptor) {
-    descriptor.validate();
-
-    if (descriptor.id.has_value()) {
-        if (descriptor.id->id == 0ULL) {
-            throw std::invalid_argument("Requirement id must not be 0");
-        }
-        if (_requirementRecords.contains(*descriptor.id)) {
-            throw std::invalid_argument("Requirement id already exists");
-        }
-    }
-
-    syncRequirementSystemIfNeeded();
-
-    Utils::ID reqId = _reqSystem.addRequirement(descriptor);
-
-    Utils::RequirementDescriptor storedDesc = descriptor;
-    storedDesc.id = reqId;
-    _requirementRecords[reqId] = storedDesc;
-    switch (storedDesc.type) {
-        case Utils::RequirementType::ET_FIXPOINT: {
-            auto* point = _storage.get<Figures::Point2D>(storedDesc.objectIds[0]);
-            if (point == nullptr) {
-                throw std::runtime_error("Point not found");
-            }
-            _fixedRequirementTargets[reqId] = {point->x(), point->y()};
-            break;
-        }
-        case Utils::RequirementType::ET_FIXLINE: {
-            const auto dependencies = _storage.getDependencies(storedDesc.objectIds[0]);
-            if (dependencies.size() != 2) {
-                throw std::runtime_error("Line dependencies are inconsistent");
-            }
-            auto* p1 = _storage.get<Figures::Point2D>(dependencies[0]);
-            auto* p2 = _storage.get<Figures::Point2D>(dependencies[1]);
-            if (p1 == nullptr || p2 == nullptr) {
-                throw std::runtime_error("Line point not found");
-            }
-            _fixedRequirementTargets[reqId] = {p1->x(), p1->y(), p2->x(), p2->y()};
-            break;
-        }
-        case Utils::RequirementType::ET_FIXARC: {
-            for (const auto id : _storage.getDependencies(storedDesc.objectIds[0])) {
-                auto* point = _storage.get<Figures::Point2D>(id);
-                _fixedRequirementTargets[reqId].push_back(point->x());
-                _fixedRequirementTargets[reqId].push_back(point->y());
-            }
-            break;
-        }
-        case Utils::RequirementType::ET_FIXCIRCLE: {
-            auto* circle = _storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
-            const auto dependencies = _storage.getDependencies(storedDesc.objectIds[0]);
-            if (circle == nullptr || dependencies.size() != 1) {
-                throw std::runtime_error("Circle dependencies are inconsistent");
-            }
-            auto* center = _storage.get<Figures::Point2D>(dependencies[0]);
-            if (center == nullptr) {
-                throw std::runtime_error("Circle center not found");
-            }
-            _fixedRequirementTargets[reqId] = {center->x(), center->y(), circle->radius};
-            break;
-        }
-        default:
-            _fixedRequirementTargets.erase(reqId);
-            break;
-    }
-    _requirementOrder.push_back(reqId);
-
-    mergeComponents(descriptor.objectIds);
-    invalidateRequirementSolveCache(reqId, true);
-
-    return reqId;
-}
-
-void DCMManager::Impl::removeRequirement(Utils::ID reqId) {
-    removeRequirements({reqId});
-}
-
-void DCMManager::Impl::removeRequirements(const std::vector<Utils::ID>& reqIds) {
-    if (reqIds.empty()) {
-        return;
-    }
-    for (const auto reqId : reqIds) {
-        if (!_requirementRecords.contains(reqId)) {
-            throw std::runtime_error("Requirement not found");
-        }
-    }
-
-    for (const auto reqId : reqIds) {
-        _requirementRecords.erase(reqId);
-        _fixedRequirementTargets.erase(reqId);
-    }
-    std::erase_if(_requirementOrder, [this](Utils::ID id) {
-        return !_requirementRecords.contains(id);
-    });
-
-    _reqSystemSyncedWithRecords = false;
-    rebuildComponents();
-    invalidateSolveCache();
-}
-
-void DCMManager::Impl::updateRequirementParam(Utils::ID reqId, double newParam) {
-    auto it = _requirementRecords.find(reqId);
-    if (it == _requirementRecords.end()) {
-        throw std::runtime_error("Requirement not found");
-    }
-
-    if (!it->second.param.has_value()) {
-        throw std::runtime_error("Requirement has no parameter");
-    }
-
-    auto updated = it->second;
-    updated.param = newParam;
-    updated.validate();
-    it->second.param = newParam;
-    _reqSystemSyncedWithRecords = false;
-    invalidateRequirementSolveCache(reqId);
-}
-
-void DCMManager::Impl::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
-    const auto descriptor=getRequirement(reqId);
-    if (!descriptor || (descriptor->type != Utils::RequirementType::ET_LINECIRCLETANGENT &&
-                        descriptor->type != Utils::RequirementType::ET_ARCLINETANGENT))
-        throw std::invalid_argument("Requirement is not a line/circle tangency");
-    updateRequirementParam(reqId,static_cast<double>(side));
-}
-
-void DCMManager::Impl::updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind) {
-    const auto descriptor=getRequirement(reqId);
-    if (!descriptor || (descriptor->type != Utils::RequirementType::ET_CIRCLECIRCLETANGENT &&
-                        descriptor->type != Utils::RequirementType::ET_ARCARCTANGENT))
-        throw std::invalid_argument("Requirement is not a circle/circle tangency");
-    updateRequirementParam(reqId,static_cast<double>(kind));
-}
-
-void DCMManager::Impl::updateRequirementWeight(Utils::ID reqId, double newWeight) {
-    auto it = _requirementRecords.find(reqId);
-    if (it == _requirementRecords.end()) {
-        throw std::runtime_error("Requirement not found");
-    }
-    auto updated = it->second;
-    updated.weight = newWeight;
-    updated.validate();
-    it->second.weight = newWeight;
-    _reqSystemSyncedWithRecords = false;
-    invalidateRequirementSolveCache(reqId);
-}
-
-std::optional<Utils::RequirementDescriptor> DCMManager::Impl::getRequirement(Utils::ID reqId) const noexcept {
-    auto it = _requirementRecords.find(reqId);
-    if (it != _requirementRecords.end()) {
-        return it->second;
-    }
-    return std::nullopt;
-}
-
-bool DCMManager::Impl::hasRequirement(Utils::ID reqId) const noexcept {
-    return _requirementRecords.contains(reqId);
-}
-
-std::vector<Utils::RequirementDescriptor> DCMManager::Impl::getAllRequirements() const {
-    std::vector<Utils::RequirementDescriptor> result;
-    result.reserve(_requirementRecords.size());
-    for (const auto& reqId : _requirementOrder) {
-        const auto it = _requirementRecords.find(reqId);
-        if (it != _requirementRecords.end()) {
-            result.push_back(it->second);
-        }
-    }
-    return result;
-}
-
 std::size_t DCMManager::Impl::getComponentCount() const noexcept {
     return _activeComponentCount;
 }
@@ -1251,9 +1079,9 @@ std::vector<Utils::ID> DCMManager::Impl::getRequirementsInComponent(ComponentID 
     std::vector<Utils::ID> result;
     const auto& compFigures = _components[componentId];
 
-    for (const auto& reqId : _requirementOrder) {
-        const auto it = _requirementRecords.find(reqId);
-        if (it == _requirementRecords.end()) {
+    for (const auto& reqId : requirements._requirementOrder) {
+        const auto it = requirements._requirementRecords.find(reqId);
+        if (it == requirements._requirementRecords.end()) {
             continue;
         }
 
@@ -1337,7 +1165,7 @@ ComponentConstraintDiagnosis DCMManager::Impl::diagnoseComponent(ComponentID com
 
 RequirementChangeDiagnosis DCMManager::Impl::diagnoseRequirementChange(Utils::ID requirementId,
     const System::ConstraintDiagnosticOptions& options) const {
-    const auto& requirement = _requirementRecords.at(requirementId);
+    const auto& requirement = requirements._requirementRecords.at(requirementId);
     const auto component = getComponentForFigure(requirement.objectIds.front()).value();
     return {requirementId, diagnoseComponent(component, options)};
 }
@@ -1347,7 +1175,7 @@ RequirementChangeDiagnosis DCMManager::Impl::addRequirementWithDiagnosis(
     options.validate();
     GeometrySolveState originalGeometry;
     saveGeometry(originalGeometry, _storage);
-    const auto requirement = addRequirement(descriptor);
+    const auto requirement = requirements.addRequirement(descriptor);
     GeometrySolveState editedGeometry;
     saveGeometry(editedGeometry, _storage);
     // Keep the ordinary edit's geometry while reporting the pre-assignment configuration.
@@ -1359,7 +1187,7 @@ RequirementChangeDiagnosis DCMManager::Impl::addRequirementWithDiagnosis(
 RequirementChangeDiagnosis DCMManager::Impl::updateRequirementParamWithDiagnosis(Utils::ID requirementId,
     double newParam, const System::ConstraintDiagnosticOptions& options) {
     options.validate();
-    updateRequirementParam(requirementId, newParam);
+    requirements.updateRequirementParam(requirementId, newParam);
     return diagnoseRequirementChange(requirementId, options);
 }
 
@@ -1367,42 +1195,28 @@ const Figures::GeometryStorage& DCMManager::Impl::getStorage() const noexcept {
     return _storage;
 }
 
-const System::RequirementSystem& DCMManager::Impl::getRequirementSystem() {
-    syncRequirementSystemIfNeeded();
-    return _reqSystem;
-}
-
 Figures::GeometryStorage& DCMManager::Impl::storage() noexcept {
     return _storage;
-}
-
-System::RequirementSystem& DCMManager::Impl::requirementSystem() {
-    syncRequirementSystemIfNeeded();
-    return _reqSystem;
 }
 
 std::size_t DCMManager::Impl::figureCount() const noexcept {
     return _storage.size();
 }
 
-std::size_t DCMManager::Impl::requirementCount() const noexcept {
-    return _requirementRecords.size();
-}
-
 void DCMManager::Impl::clear() {
     _pendingEditedFigures.clear();
     invalidateSolveCache();
-    _reqSystem.clear();
+    requirements._reqSystem.clear();
     _storage.clear();
-    _requirementRecords.clear();
-    _fixedRequirementTargets.clear();
-    _requirementOrder.clear();
+    requirements._requirementRecords.clear();
+    requirements._fixedRequirementTargets.clear();
+    requirements._requirementOrder.clear();
     _figureRecords.clear();
     _figureToComponent.clear();
     _components.clear();
     _nextComponentId = 0;
     _activeComponentCount = 0;
-    _reqSystemSyncedWithRecords = true;
+    requirements._reqSystemSyncedWithRecords = true;
     invalidateSolveCache();
 }
 
@@ -1475,17 +1289,17 @@ TargetSolveResult DCMManager::Impl::solveWithTargets(std::span<const PointTarget
     } restoreMode{_solveMode, _solveMode};
     _solveMode = Utils::SolveMode::GLOBAL;
 
-    syncRequirementSystemIfNeeded();
+    requirements.syncRequirementSystemIfNeeded();
     std::unordered_map<Utils::ID, PointTarget> groupTargets;
     for (const auto& target : targets) {
-        const auto representative = _reqSystem.resolvePointRepresentative(target.point);
+        const auto representative = requirements._reqSystem.resolvePointRepresentative(target.point);
         const auto [it, inserted] = groupTargets.emplace(representative, target);
         if (!inserted && (it->second.x != target.x || it->second.y != target.y)) {
             throw std::invalid_argument("Conflicting targets for one coincidence group");
         }
     }
-    _reqSystem.applyDirectAssignments();
-    _reqSystem.synchronizeCoincidentPoints();
+    requirements._reqSystem.applyDirectAssignments();
+    requirements._reqSystem.synchronizeCoincidentPoints();
 
     const auto matches = [&](const Figures::Point2D& point, const PointTarget& target) {
         return std::abs(point.x() - target.x) <= residualTolerance &&
@@ -1514,7 +1328,7 @@ TargetSolveResult DCMManager::Impl::solveWithTargets(std::span<const PointTarget
         lockedVars.insert(point->ptrX());
         lockedVars.insert(point->ptrY());
     }
-    _reqSystem.synchronizeCoincidentPoints();
+    requirements._reqSystem.synchronizeCoincidentPoints();
 
     // The relaxed attempt starts with the same guesses, not a failed iterate.
     GeometrySolveState preparedGeometry;
@@ -1554,7 +1368,7 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
     SolveCacheKey cacheKey;
     // With no constraints, validate the whole document in every solve mode.
     // Empty LOCAL systems retain the existing behavior of accepting no component ID.
-    if (!_requirementRecords.empty() || _storage.arcCount() != 0) {
+    if (!requirements._requirementRecords.empty() || _storage.arcCount() != 0) {
         switch (_solveMode) {
             case Utils::SolveMode::GLOBAL:
                 cacheKey.componentId = std::nullopt;
@@ -1572,7 +1386,7 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
     }
 
     GeometrySolveState geometryState;
-    if (!cacheKey.componentId || !_reqSystemSyncedWithRecords) {
+    if (!cacheKey.componentId || !requirements._reqSystemSyncedWithRecords) {
         for (const auto& ref : _storage.pointsWithIds()) {
             geometryState.savePoint(*_storage.get<Figures::Point2D>(ref.id));
         }
@@ -1586,7 +1400,7 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
         }
     }
     if (!geometryState.valid()) return false;
-    if (_requirementRecords.empty() && _storage.arcCount() == 0) {
+    if (requirements._requirementRecords.empty() && _storage.arcCount() == 0) {
         geometryState.accept();
         return true;
     }
@@ -1612,8 +1426,8 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
             entry.subsystem = componentData(*cacheKey.componentId).system;
             buildSystem = entry.subsystem.get();
         } else {
-            syncRequirementSystemIfNeeded();
-            buildSystem = &_reqSystem;
+            requirements.syncRequirementSystemIfNeeded();
+            buildSystem = &requirements._reqSystem;
         }
 
         entry.fixedAssignments = System::collectFixedAssignments(buildSystem->getFunctions());
@@ -1626,8 +1440,8 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
     if (entry.subsystem != nullptr) {
         systemPtr = entry.subsystem.get();
     } else {
-        syncRequirementSystemIfNeeded();
-        systemPtr = &_reqSystem;
+        requirements.syncRequirementSystemIfNeeded();
+        systemPtr = &requirements._reqSystem;
     }
 
     auto& system = *systemPtr;
@@ -1798,55 +1612,14 @@ std::unique_ptr<System::RequirementSystem> DCMManager::Impl::buildSubsystem(Comp
     std::vector<Utils::RequirementDescriptor> descriptors;
     auto reqIds = getRequirementsInComponent(componentId);
     for (const auto& reqId : reqIds) {
-        auto it = _requirementRecords.find(reqId);
-        if (it != _requirementRecords.end()) {
+        auto it = requirements._requirementRecords.find(reqId);
+        if (it != requirements._requirementRecords.end()) {
             descriptors.push_back(it->second);
         }
     }
 
-    subsystem->replaceRequirements(descriptors, _reqSystem._reqIdGen.current(), _fixedRequirementTargets);
+    subsystem->replaceRequirements(descriptors, requirements._reqSystem._reqIdGen.current(), requirements._fixedRequirementTargets);
     return subsystem;
-}
-
-void DCMManager::Impl::rebuildRequirementSystem() {
-    std::vector<Utils::RequirementDescriptor> descriptors;
-    descriptors.reserve(_requirementOrder.size());
-    for (const auto& reqId : _requirementOrder) {
-        const auto it = _requirementRecords.find(reqId);
-        if (it != _requirementRecords.end()) {
-            descriptors.push_back(it->second);
-        }
-    }
-    _reqSystem.replaceRequirements(descriptors, _reqSystem._reqIdGen.current(), _fixedRequirementTargets);
-    _reqSystemSyncedWithRecords = true;
-}
-
-void DCMManager::Impl::syncRequirementSystemIfNeeded() {
-    if (_reqSystemSyncedWithRecords) {
-        return;
-    }
-    rebuildRequirementSystem();
-}
-
-void DCMManager::Impl::pruneRequirementsWithMissingObjects() {
-    const auto removed = std::erase_if(_requirementRecords, [this](const auto& entry) {
-        const auto& objectIds = entry.second.objectIds;
-        const bool stale = std::any_of(objectIds.begin(), objectIds.end(), [this](Utils::ID id) {
-            return !_storage.contains(id);
-        });
-        if (stale) {
-            _fixedRequirementTargets.erase(entry.first);
-        }
-        return stale;
-    });
-    if (removed == 0) {
-        return;
-    }
-
-    std::erase_if(_requirementOrder, [this](Utils::ID id) {
-        return !_requirementRecords.contains(id);
-    });
-    _reqSystemSyncedWithRecords = false;
 }
 
 void DCMManager::Impl::rebuildComponents() {
@@ -1869,7 +1642,7 @@ void DCMManager::Impl::rebuildComponents() {
         }
     }
 
-    for (const auto& entry : _requirementRecords) {
+    for (const auto& entry : requirements._requirementRecords) {
         mergeComponents(entry.second.objectIds);
     }
 }

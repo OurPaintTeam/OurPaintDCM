@@ -98,43 +98,43 @@ std::vector<Utils::FigureDescriptor> DCMManager::getAllCurves() const {
 }
 
 Utils::ID DCMManager::addRequirement(const Utils::RequirementDescriptor& descriptor) {
-    return _impl->addRequirement(descriptor);
+    return _impl->requirements.addRequirement(descriptor);
 }
 
 void DCMManager::removeRequirement(Utils::ID reqId) {
-    _impl->removeRequirement(reqId);
+    _impl->requirements.removeRequirement(reqId);
 }
 
 void DCMManager::removeRequirements(const std::vector<Utils::ID>& reqIds) {
-    _impl->removeRequirements(reqIds);
+    _impl->requirements.removeRequirements(reqIds);
 }
 
 void DCMManager::updateRequirementParam(Utils::ID reqId, double newParam) {
-    _impl->updateRequirementParam(reqId, newParam);
+    _impl->requirements.updateRequirementParam(reqId, newParam);
 }
 
 void DCMManager::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
-    _impl->updateLineCircleTangencySide(reqId, side);
+    _impl->requirements.updateLineCircleTangencySide(reqId, side);
 }
 
 void DCMManager::updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind) {
-    _impl->updateCircleCircleTangencyKind(reqId, kind);
+    _impl->requirements.updateCircleCircleTangencyKind(reqId, kind);
 }
 
 void DCMManager::updateRequirementWeight(Utils::ID reqId, double newWeight) {
-    _impl->updateRequirementWeight(reqId, newWeight);
+    _impl->requirements.updateRequirementWeight(reqId, newWeight);
 }
 
 std::optional<Utils::RequirementDescriptor> DCMManager::getRequirement(Utils::ID reqId) const noexcept {
-    return _impl->getRequirement(reqId);
+    return _impl->requirements.getRequirement(reqId);
 }
 
 bool DCMManager::hasRequirement(Utils::ID reqId) const noexcept {
-    return _impl->hasRequirement(reqId);
+    return _impl->requirements.hasRequirement(reqId);
 }
 
 std::vector<Utils::RequirementDescriptor> DCMManager::getAllRequirements() const {
-    return _impl->getAllRequirements();
+    return _impl->requirements.getAllRequirements();
 }
 
 std::size_t DCMManager::getComponentCount() const noexcept {
@@ -183,7 +183,7 @@ const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
 }
 
 const System::RequirementSystem& DCMManager::getRequirementSystem() const {
-    return _impl->getRequirementSystem();
+    return _impl->requirements.getRequirementSystem();
 }
 
 Figures::GeometryStorage& DCMManager::storage() noexcept {
@@ -191,7 +191,7 @@ Figures::GeometryStorage& DCMManager::storage() noexcept {
 }
 
 System::RequirementSystem& DCMManager::requirementSystem() {
-    return _impl->requirementSystem();
+    return _impl->requirements.requirementSystem();
 }
 
 std::size_t DCMManager::figureCount() const noexcept {
@@ -199,7 +199,7 @@ std::size_t DCMManager::figureCount() const noexcept {
 }
 
 std::size_t DCMManager::requirementCount() const noexcept {
-    return _impl->requirementCount();
+    return _impl->requirements.requirementCount();
 }
 
 void DCMManager::clear() {
