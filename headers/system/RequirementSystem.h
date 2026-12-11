@@ -54,6 +54,9 @@ class RequirementSystem : public RequirementFunctionSystem {
     std::unordered_map<Utils::ID, Utils::ID> _pointRepresentative;
     std::unordered_map<Utils::ID, std::vector<Utils::ID>> _coincidentPointGroups;
 
+    std::size_t _requirementFunctionCount = 0;
+    std::size_t _boundClearGeneration = 0;
+    std::optional<std::size_t> _boundTopologyRevision;
     std::vector<std::shared_ptr<Function::RequirementFunction>> createRequirementFunctions(RequirementEntry& entry);
     void rebuildFunctionsAndAliases();
     /** Replaces all records and rebuilds function state once; used by DCM restoration. */

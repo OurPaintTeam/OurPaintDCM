@@ -360,3 +360,139 @@ TEST_F(RequirementSystemTest, BuildDependencyGraphMultiObjectConstraint) {
     
     EXPECT_TRUE(graph.hasEdge(p3Id, line1Id));
 }
+
+TEST_F(RequirementSystemTest, AddedRequirementsKeepImplicitArcEquationsLastAndCoordinateOrderStable) {
+    arcId = storage.createArc(p1Id, p2Id, centerId).value();
+    RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+    const auto distance = system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+    system.linearizeConstraints();
+    const auto fixed = system.addRequirement(RequirementDescriptor::fixPoint(p3Id));
+    const auto input = system.linearizeConstraints();
+    ASSERT_TRUE(input.defined);
+    ASSERT_EQ(input.equations.size(), 4u);
+    EXPECT_EQ(input.equations[0].requirementId, distance);
+    EXPECT_EQ(input.equations[1].requirementId, fixed);
+    EXPECT_EQ(input.equations[2].requirementId, fixed);
+    EXPECT_FALSE(input.equations[3].requirementId);
+    const std::vector<VAR> expected{
+        storage.get<Point2D>(p1Id)->ptrX(), storage.get<Point2D>(p1Id)->ptrY(),
+        storage.get<Point2D>(p2Id)->ptrX(), storage.get<Point2D>(p2Id)->ptrY(),
+        storage.get<Point2D>(p3Id)->ptrX(), storage.get<Point2D>(p3Id)->ptrY(),
+        storage.get<Point2D>(centerId)->ptrX(), storage.get<Point2D>(centerId)->ptrY()};
+    EXPECT_EQ(input.variables, expected);
+
+    const auto explicitArc = system.addRequirement(RequirementDescriptor::arcCenterOnPerpendicular(arcId));
+    const auto radius = system.addRequirement(RequirementDescriptor::arcRadius(arcId, 5));
+    const auto replaced = system.linearizeConstraints();
+    ASSERT_EQ(replaced.equations.size(), 5u);
+    EXPECT_EQ(replaced.equations[3].requirementId, explicitArc);
+    EXPECT_EQ(replaced.equations[4].requirementId, radius);
+}
+
+TEST_F(RequirementSystemTest, FailedAdditionPreservesLinearizationAndNextRequirementId) {
+    RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+    const auto first = system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+    const auto before = system.linearizeConstraints();
+    EXPECT_THROW(system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, ID(999), 1)), std::runtime_error);
+    const auto after = system.linearizeConstraints();
+    EXPECT_EQ(system.getRequirementCount(), 1u);
+    EXPECT_EQ(after.variables, before.variables);
+    ASSERT_EQ(after.equations.size(), 1u);
+    EXPECT_EQ(after.equations[0].requirementId, first);
+    EXPECT_DOUBLE_EQ(after.residuals(0, 0), before.residuals(0, 0));
+    EXPECT_EQ(system.addRequirement(RequirementDescriptor::fixPoint(p3Id)), ID(first.id + 1));
+}
+
+TEST_F(RequirementSystemTest, ReplacingArcWithSameCountRefreshesImplicitEquation) {
+    for (const bool reuseId : {false, true}) {
+        SCOPED_TRACE(reuseId);
+        const auto oldArc = storage.createArc(p1Id, p2Id, centerId).value();
+        RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+        ASSERT_EQ(storage.remove(oldArc), RemoveResult::Ok);
+        const auto replacement = storage.createArc(p3Id, p2Id, centerId,
+            reuseId ? std::optional<ID>{oldArc} : std::nullopt).value();
+        system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+        ASSERT_EQ(system.getFunctions().size(), 2u);
+        const auto& implicit = system.getFunctions().back();
+        EXPECT_EQ(implicit->figureIds(), std::vector<ID>{replacement});
+        EXPECT_EQ(implicit->getVars()[0], storage.get<Point2D>(p3Id)->ptrX());
+        EXPECT_EQ(implicit->getVars()[1], storage.get<Point2D>(p3Id)->ptrY());
+        ArcCenterOnPerpendicularError expected(std::vector<VAR>{
+            storage.get<Point2D>(p3Id)->ptrX(), storage.get<Point2D>(p3Id)->ptrY(),
+            storage.get<Point2D>(p2Id)->ptrX(), storage.get<Point2D>(p2Id)->ptrY(),
+            storage.get<Point2D>(centerId)->ptrX(), storage.get<Point2D>(centerId)->ptrY()});
+        EXPECT_DOUBLE_EQ(implicit->mathematical()->evaluate(), expected.evaluate());
+        ASSERT_EQ(storage.remove(replacement), RemoveResult::Ok);
+    }
+}
+
+TEST_F(RequirementSystemTest, BaseClearRestoresRecordedRequirementsOnNextAddition) {
+    arcId = storage.createArc(p1Id, p2Id, centerId).value();
+    RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+    const auto distance = system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+    const auto original = system.linearizeConstraints();
+    auto& base = static_cast<RequirementFunctionSystem&>(system);
+    base.clear();
+    base.clear();
+    const auto fixed = system.addRequirement(RequirementDescriptor::fixPoint(p3Id));
+    const auto restored = system.linearizeConstraints();
+    EXPECT_TRUE(restored.defined);
+    EXPECT_EQ(system.getRequirementCount(), 2u);
+    ASSERT_EQ(restored.equations.size(), 4u);
+    EXPECT_EQ(restored.equations[0].requirementId, distance);
+    EXPECT_EQ(restored.equations[1].requirementId, fixed);
+    EXPECT_EQ(restored.equations[2].requirementId, fixed);
+    EXPECT_FALSE(restored.equations[3].requirementId);
+    EXPECT_DOUBLE_EQ(restored.residuals(0, 0), original.residuals(0, 0));
+    EXPECT_DOUBLE_EQ(restored.residuals(3, 0), original.residuals(1, 0));
+
+    system.clear();
+    EXPECT_EQ(system.getRequirementCount(), 0u);
+    const auto next = system.addRequirement(RequirementDescriptor::fixPoint(p1Id));
+    const auto cleared = system.linearizeConstraints();
+    ASSERT_EQ(cleared.equations.size(), 3u);
+    EXPECT_EQ(cleared.equations[0].requirementId, next);
+    EXPECT_EQ(cleared.equations[1].requirementId, next);
+    EXPECT_FALSE(cleared.equations[2].requirementId);
+}
+
+TEST_F(RequirementSystemTest, ReplacingLineWithSameIdRebindsItsRequirements) {
+    RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+    const auto horizontal = system.addRequirement(RequirementDescriptor::horizontal(line1Id));
+    ASSERT_EQ(storage.remove(line1Id), RemoveResult::Ok);
+    ASSERT_EQ(storage.createLine(p3Id, centerId, line1Id), line1Id);
+    system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+    const auto input = system.linearizeConstraints();
+    ASSERT_TRUE(input.defined);
+    ASSERT_EQ(input.equations.size(), 2u);
+    EXPECT_EQ(input.equations[0].requirementId, horizontal);
+    EXPECT_EQ(system.getFunctions().front()->getVars()[0], storage.get<Point2D>(p3Id)->ptrX());
+    HorizontalError expected(std::vector<VAR>{
+        storage.get<Point2D>(p3Id)->ptrX(), storage.get<Point2D>(p3Id)->ptrY(),
+        storage.get<Point2D>(centerId)->ptrX(), storage.get<Point2D>(centerId)->ptrY()});
+    EXPECT_DOUBLE_EQ(input.residuals(0, 0), expected.evaluate());
+    EXPECT_NE(input.residuals(0, 0), 0);
+}
+
+TEST_F(RequirementSystemTest, AdditionRejectsRequirementsWhoseLineWasDeleted) {
+    RequirementSystem system(&storage);
+    system.addRequirement(RequirementDescriptor::horizontal(line1Id));
+    ASSERT_EQ(storage.remove(line1Id), RemoveResult::Ok);
+    EXPECT_THROW(system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5)), std::runtime_error);
+    EXPECT_EQ(system.getRequirementCount(), 1u);
+    ASSERT_EQ(storage.createLine(p3Id, centerId, line1Id), line1Id);
+    EXPECT_NO_THROW(system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5)));
+    EXPECT_EQ(system.getRequirementCount(), 2u);
+    EXPECT_EQ(system.getFunctions().front()->getVars()[0], storage.get<Point2D>(p3Id)->ptrX());
+}
+
+TEST_F(RequirementSystemTest, ReplacingCircleRebindsItsRadiusRequirement) {
+    RequirementSystem system(&storage, std::nullopt, GeometryPolicy::PRESERVE);
+    system.addRequirement(RequirementDescriptor::circleRadius(circleId, 10));
+    ASSERT_EQ(storage.remove(circleId), RemoveResult::Ok);
+    ASSERT_EQ(storage.createCircle(centerId, 12, circleId), circleId);
+    system.addRequirement(RequirementDescriptor::pointPointDist(p1Id, p2Id, 5));
+    ASSERT_EQ(system.getFunctions().size(), 2u);
+    EXPECT_EQ(system.getFunctions().front()->getVars()[0], storage.get<Circle2D>(circleId)->ptrRadius());
+    EXPECT_DOUBLE_EQ(system.getFunctions().front()->mathematical()->evaluate(), 2);
+}

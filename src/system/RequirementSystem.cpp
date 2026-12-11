@@ -137,7 +137,20 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
                              descriptor.param, {}, descriptor.weight});
 
     try {
-        rebuildFunctionsAndAliases();
+        if (!_storage || _boundClearGeneration != clearGeneration() || _boundTopologyRevision != _storage->topologyRevision() ||
+            descriptor.type == Utils::RequirementType::ET_POINTONPOINT ||
+            descriptor.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR) {
+            rebuildFunctionsAndAliases();
+        } else {
+            auto functions = createRequirementFunctions(_requirements.back());
+            const auto count = functions.size();
+            insertFunctions(_requirementFunctionCount, std::move(functions));
+            _requirementFunctionCount += count;
+            if (_geometryPolicy == GeometryPolicy::APPLY_ASSIGNMENTS) {
+                applyDirectAssignments();
+                synchronizeCoincidentPoints();
+            }
+        }
     } catch (...) {
         _requirements.pop_back();
         _reqIdGen.set(previousGeneratorState);
@@ -577,6 +590,7 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
 
 void RequirementSystem::rebuildFunctionsAndAliases() {
     RequirementFunctionSystem::clear();
+    _boundClearGeneration = clearGeneration();
     _pointRepresentative.clear();
     _coincidentPointGroups.clear();
 
@@ -636,6 +650,7 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
 
     for (auto& entry : _requirements)
         for (auto& function : createRequirementFunctions(entry)) addFunction(std::move(function));
+    _requirementFunctionCount = getFunctions().size();
 
     // Every arc requires a valid chord and equal endpoint radii, including arcs
     // with no user requirement. Local systems attach only arcs in their scope.
@@ -657,6 +672,7 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
         applyDirectAssignments();
         synchronizeCoincidentPoints();
     }
+    _boundTopologyRevision = _storage->topologyRevision();
 }
 
 const RequirementSystem::RequirementEntry* RequirementSystem::getRequirement(Utils::ID reqId) const noexcept {
@@ -866,7 +882,10 @@ void RequirementSystem::addFixArc(Utils::ID arcId) {
 
 void RequirementSystem::clear() {
     RequirementFunctionSystem::clear();
+    _boundClearGeneration = clearGeneration();
     _requirements.clear();
+    _requirementFunctionCount = 0;
+    _boundTopologyRevision.reset();
     _pointRepresentative.clear();
     _coincidentPointGroups.clear();
 }
@@ -893,7 +912,7 @@ std::vector<Utils::ID> RequirementSystem::getCoincidentPoints(Utils::ID pointId)
 }
 
 void RequirementSystem::applyDirectAssignments() const {
-    for (const auto& function : getFunctions()) {
+    for (const auto& function : assignmentFunctions()) {
         VAR var = nullptr;
         double value = 0.0;
         if (function->tryGetAssignment(var, value)) {
