@@ -268,6 +268,9 @@ public:
      */
     [[nodiscard]] std::optional<ObjectGraph> buildObjectSubgraph(ID id) const;
 
+    /// Changes on topology edits; coordinate updates retain existing bindings.
+    [[nodiscard]] std::size_t topologyRevision() const noexcept { return m_topologyRevision; }
+
     /** @brief Read-only cache of all points for fast iteration (IDs + const pointers). */
     [[nodiscard]] const std::vector<FigureRef<Point2D>>& pointsWithIds() const noexcept { return m_pointsWithIds; }
     /** @brief Read-only cache of all lines. */
@@ -293,6 +296,8 @@ public:
 #endif
 
 private:
+    std::size_t m_topologyRevision = 0;
+
     /** @brief Uses a requested ID or allocates the next automatic one. */
     ID acquireID(std::optional<ID> requestedId);
 
