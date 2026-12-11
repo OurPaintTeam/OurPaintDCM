@@ -138,23 +138,23 @@ std::vector<Utils::RequirementDescriptor> DCMManager::getAllRequirements() const
 }
 
 std::size_t DCMManager::getComponentCount() const noexcept {
-    return _impl->getComponentCount();
+    return _impl->components.getComponentCount();
 }
 
 std::optional<ComponentID> DCMManager::getComponentForFigure(Utils::ID figureId) const noexcept {
-    return _impl->getComponentForFigure(figureId);
+    return _impl->components.getComponentForFigure(figureId);
 }
 
 std::vector<Utils::ID> DCMManager::getFiguresInComponent(ComponentID componentId) const {
-    return _impl->getFiguresInComponent(componentId);
+    return _impl->components.getFiguresInComponent(componentId);
 }
 
 std::vector<Utils::ID> DCMManager::getRequirementsInComponent(ComponentID componentId) const {
-    return _impl->getRequirementsInComponent(componentId);
+    return _impl->components.getRequirementsInComponent(componentId);
 }
 
 std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
-    return _impl->getAllComponents();
+    return _impl->components.getAllComponents();
 }
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(

@@ -166,7 +166,7 @@ void DCMManager::Impl::restoreSnapshot(const Snapshot& state) {
     requirements._reqSystem._reqIdGen.set(state._nextRequirementId);
     _solveMode = state._solveMode;
     requirements.rebuildRequirementSystem();
-    rebuildComponents();
+    components.rebuildComponents();
     invalidateSolveCache();
 }
 
@@ -181,7 +181,7 @@ void DCMManager::Impl::invalidateSolveCache() noexcept {
 
 void DCMManager::Impl::invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged) {
     const auto& objects = requirements._requirementRecords.at(requirementId).objectIds;
-    const auto componentId = objects.empty() ? std::nullopt : getComponentForFigure(objects.front());
+    const auto componentId = objects.empty() ? std::nullopt : components.getComponentForFigure(objects.front());
     if (!componentId) {
         invalidateSolveCache();
         return;
@@ -189,7 +189,7 @@ void DCMManager::Impl::invalidateRequirementSolveCache(Utils::ID requirementId, 
     if (!_solveCache) return;
     const auto affected = [&](ComponentID id) {
         return id == *componentId ||
-            (topologyChanged && (id >= _components.size() || _components[id].empty()));
+            (topologyChanged && (id >= components.groups().size() || components.groups()[id].empty()));
     };
     std::erase_if(_solveCache->entries, [&](const auto& entry) {
         return !entry.first.componentId || affected(*entry.first.componentId);
@@ -229,8 +229,8 @@ Utils::ID DCMManager::Impl::addFigure(const Utils::FigureDescriptor& descriptor)
         pd.x = px;
         pd.y = py;
         _figureRecords[pid] = pd;
-        ComponentID c = createNewComponent();
-        addFigureToComponent(pid, c);
+        ComponentID c = components.createNewComponent();
+        components.addFigureToComponent(pid, c);
     };
 
     switch (descriptor.type) {
@@ -336,12 +336,12 @@ Utils::ID DCMManager::Impl::addFigure(const Utils::FigureDescriptor& descriptor)
     storedDesc.id = figureId;
     _figureRecords[figureId] = storedDesc;
 
-    ComponentID compId = createNewComponent();
-    addFigureToComponent(figureId, compId);
+    ComponentID compId = components.createNewComponent();
+    components.addFigureToComponent(figureId, compId);
 
     if (!relatedFigures.empty()) {
         relatedFigures.push_back(figureId);
-        mergeComponents(relatedFigures);
+        components.mergeComponents(relatedFigures);
     }
 
     requirements._reqSystemSyncedWithRecords = false;
@@ -366,11 +366,11 @@ void DCMManager::Impl::removeFigures(const std::vector<Utils::ID>& figureIds, bo
         (void)_storage.remove(id);
         _figureRecords.erase(id);
         _pendingEditedFigures.erase(id);
-        removeFigureFromComponent(id);
+        components.removeFigureFromComponent(id);
     }
 
     requirements.pruneRequirementsWithMissingObjects();
-    splitComponentsAfterRemoval();
+    components.splitComponentsAfterRemoval();
 }
 
 DCMManager::Impl::FixedGeometry DCMManager::Impl::collectFixedGeometry() const {
@@ -431,14 +431,14 @@ void DCMManager::Impl::addDragLocks(Utils::ID figureId,
         return;
     }
 
-    auto comp = getComponentForFigure(figureId);
+    auto comp = components.getComponentForFigure(figureId);
     if (!comp.has_value()) {
         return;
     }
 
     auto [it, inserted] = context.lockedVarsByComponent.try_emplace(comp.value());
     if (inserted) {
-        for (const auto id : getFiguresInComponent(comp.value())) {
+        for (const auto id : components.getFiguresInComponent(comp.value())) {
             if (auto* point = _storage.get<Figures::Point2D>(id)) context.geometryState.savePoint(*point);
             if (auto* circle = _storage.get<Figures::Circle2D>(id)) context.geometryState.saveCircle(*circle);
         }
@@ -1052,62 +1052,6 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::getAllCurves() const {
     return result;
 }
 
-std::size_t DCMManager::Impl::getComponentCount() const noexcept {
-    return _activeComponentCount;
-}
-
-std::optional<ComponentID> DCMManager::Impl::getComponentForFigure(Utils::ID figureId) const noexcept {
-    auto it = _figureToComponent.find(figureId);
-    if (it != _figureToComponent.end()) {
-        return it->second;
-    }
-    return std::nullopt;
-}
-
-std::vector<Utils::ID> DCMManager::Impl::getFiguresInComponent(ComponentID componentId) const {
-    if (componentId >= _components.size()) {
-        return {};
-    }
-    return {_components[componentId].begin(), _components[componentId].end()};
-}
-
-std::vector<Utils::ID> DCMManager::Impl::getRequirementsInComponent(ComponentID componentId) const {
-    if (componentId >= _components.size() || _components[componentId].empty()) {
-        return {};
-    }
-
-    std::vector<Utils::ID> result;
-    const auto& compFigures = _components[componentId];
-
-    for (const auto& reqId : requirements._requirementOrder) {
-        const auto it = requirements._requirementRecords.find(reqId);
-        if (it == requirements._requirementRecords.end()) {
-            continue;
-        }
-
-        const auto& desc = it->second;
-        for (const auto& objId : desc.objectIds) {
-            if (compFigures.contains(objId)) {
-                result.push_back(reqId);
-                break;
-            }
-        }
-    }
-
-    return result;
-}
-
-std::vector<std::vector<Utils::ID>> DCMManager::Impl::getAllComponents() const {
-    std::vector<std::vector<Utils::ID>> result;
-    result.reserve(_activeComponentCount);
-    for (const auto& comp : _components) {
-        if (!comp.empty()) {
-            result.emplace_back(comp.begin(), comp.end());
-        }
-    }
-    return result;
-}
-
 std::vector<ComponentConstraintDiagnosis> DCMManager::Impl::diagnoseConstraints(
     std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
     return diagnoseConstraintComponents(componentId, options, nullptr);
@@ -1124,19 +1068,19 @@ std::vector<ComponentConstraintDiagnosis> DCMManager::Impl::diagnoseConstraintCo
     const System::ConstraintDiagnosticLimits* limits) const {
     options.validate();
     std::vector<ComponentConstraintDiagnosis> result;
-    result.reserve(componentId ? 1 : _activeComponentCount);
+    result.reserve(componentId ? 1 : components.getComponentCount());
     if (componentId) {
         validateDiagnosticComponent(*componentId);
         result.push_back(diagnoseComponent(*componentId, options, limits));
         return result;
     }
-    for (ComponentID id = 0; id < _components.size(); ++id)
-        if (!_components[id].empty()) result.push_back(diagnoseComponent(id, options, limits));
+    for (ComponentID id = 0; id < components.groups().size(); ++id)
+        if (!components.groups()[id].empty()) result.push_back(diagnoseComponent(id, options, limits));
     return result;
 }
 
 void DCMManager::Impl::validateDiagnosticComponent(ComponentID componentId) const {
-    if (componentId >= _components.size() || _components[componentId].empty())
+    if (componentId >= components.groups().size() || components.groups()[componentId].empty())
         throw std::out_of_range("Diagnostic component does not exist");
 }
 
@@ -1151,7 +1095,7 @@ ComponentConstraintDiagnosis DCMManager::Impl::diagnoseComponent(ComponentID com
     result.equations = std::move(input.equations);
     if (component.decomposition) result.blocks = component.decomposition->blocks;
     else {
-        result.blocks.push_back({getFiguresInComponent(componentId), getRequirementsInComponent(componentId), {}});
+        result.blocks.push_back({components.getFiguresInComponent(componentId), components.getRequirementsInComponent(componentId), {}});
         auto& block = result.blocks.back();
         std::ranges::sort(block.figures);
         std::ranges::sort(block.requirements);
@@ -1166,7 +1110,7 @@ ComponentConstraintDiagnosis DCMManager::Impl::diagnoseComponent(ComponentID com
 RequirementChangeDiagnosis DCMManager::Impl::diagnoseRequirementChange(Utils::ID requirementId,
     const System::ConstraintDiagnosticOptions& options) const {
     const auto& requirement = requirements._requirementRecords.at(requirementId);
-    const auto component = getComponentForFigure(requirement.objectIds.front()).value();
+    const auto component = components.getComponentForFigure(requirement.objectIds.front()).value();
     return {requirementId, diagnoseComponent(component, options)};
 }
 
@@ -1212,10 +1156,7 @@ void DCMManager::Impl::clear() {
     requirements._fixedRequirementTargets.clear();
     requirements._requirementOrder.clear();
     _figureRecords.clear();
-    _figureToComponent.clear();
-    _components.clear();
-    _nextComponentId = 0;
-    _activeComponentCount = 0;
+    components.clear();
     requirements._reqSystemSyncedWithRecords = true;
     invalidateSolveCache();
 }
@@ -1262,7 +1203,7 @@ ConstraintSolveDiagnosis DCMManager::Impl::solveWithDiagnosis(std::optional<Comp
 
 void DCMManager::Impl::forgetEditedFigures(std::optional<ComponentID> componentId) {
     std::erase_if(_pendingEditedFigures, [&](Utils::ID id) {
-        const auto component = getComponentForFigure(id);
+        const auto component = components.getComponentForFigure(id);
         return !component || !componentId || component == componentId;
     });
 }
@@ -1394,7 +1335,7 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
             geometryState.saveCircle(*_storage.get<Figures::Circle2D>(ref.id));
         }
     } else {
-        for (const auto id : getFiguresInComponent(*cacheKey.componentId)) {
+        for (const auto id : components.getFiguresInComponent(*cacheKey.componentId)) {
             if (auto* point = _storage.get<Figures::Point2D>(id)) geometryState.savePoint(*point);
             if (auto* circle = _storage.get<Figures::Circle2D>(id)) geometryState.saveCircle(*circle);
         }
@@ -1529,12 +1470,12 @@ bool DCMManager::Impl::solveWithLockedVars(std::optional<ComponentID> componentI
     } else {
         // GLOBAL still selects every existing connected component; graph searches remain local.
         bool hasSplit = false;
-        for (ComponentID id = 0; id < _components.size(); ++id)
-            if (!_components[id].empty() && componentData(id).decomposition) hasSplit = true;
+        for (ComponentID id = 0; id < components.groups().size(); ++id)
+            if (!components.groups()[id].empty() && componentData(id).decomposition) hasSplit = true;
         if (hasSplit) {
             decomposed = true;
-            for (ComponentID id = 0; id < _components.size(); ++id) {
-                if (_components[id].empty()) continue;
+            for (ComponentID id = 0; id < components.groups().size(); ++id) {
+                if (components.groups()[id].empty()) continue;
                 if (!solveComponentBlocks(id)) { decomposed = false; break; }
             }
         }
@@ -1607,10 +1548,10 @@ void DCMManager::Impl::prepareComponentBindings(ComponentID componentId, System:
 std::unique_ptr<System::RequirementSystem> DCMManager::Impl::buildSubsystem(ComponentID componentId,
     System::GeometryPolicy geometryPolicy) const {
     auto subsystem = std::make_unique<System::RequirementSystem>(
-        &const_cast<Figures::GeometryStorage&>(_storage), getFiguresInComponent(componentId), geometryPolicy);
+        &const_cast<Figures::GeometryStorage&>(_storage), components.getFiguresInComponent(componentId), geometryPolicy);
 
     std::vector<Utils::RequirementDescriptor> descriptors;
-    auto reqIds = getRequirementsInComponent(componentId);
+    auto reqIds = components.getRequirementsInComponent(componentId);
     for (const auto& reqId : reqIds) {
         auto it = requirements._requirementRecords.find(reqId);
         if (it != requirements._requirementRecords.end()) {
@@ -1620,103 +1561,6 @@ std::unique_ptr<System::RequirementSystem> DCMManager::Impl::buildSubsystem(Comp
 
     subsystem->replaceRequirements(descriptors, requirements._reqSystem._reqIdGen.current(), requirements._fixedRequirementTargets);
     return subsystem;
-}
-
-void DCMManager::Impl::rebuildComponents() {
-    _figureToComponent.clear();
-    _components.clear();
-    _nextComponentId = 0;
-    _activeComponentCount = 0;
-
-    for (const auto& entry : _figureRecords) {
-        const ComponentID compId = createNewComponent();
-        addFigureToComponent(entry.first, compId);
-    }
-
-    // Geometry links remain even when no requirement connects the objects
-    for (const auto& entry : _figureRecords) {
-        auto relatedFigures = _storage.getDependencies(entry.first);
-        if (!relatedFigures.empty()) {
-            relatedFigures.push_back(entry.first);
-            mergeComponents(relatedFigures);
-        }
-    }
-
-    for (const auto& entry : requirements._requirementRecords) {
-        mergeComponents(entry.second.objectIds);
-    }
-}
-
-void DCMManager::Impl::mergeComponents(const std::vector<Utils::ID>& figureIds) {
-    if (figureIds.empty()) {
-        return;
-    }
-
-    std::unordered_set<ComponentID> componentsToMerge;
-    for (const auto& fid : figureIds) {
-        auto it = _figureToComponent.find(fid);
-        if (it != _figureToComponent.end()) {
-            componentsToMerge.insert(it->second);
-        }
-    }
-
-    if (componentsToMerge.size() <= 1) {
-        return;
-    }
-
-    const ComponentID targetCompId = *std::max_element(
-        componentsToMerge.begin(), componentsToMerge.end(),
-        [&](ComponentID lhs, ComponentID rhs) { return _components[lhs].size() < _components[rhs].size(); });
-    auto targetIt = componentsToMerge.begin();
-    while (targetIt != componentsToMerge.end()) {
-        ComponentID srcCompId = *targetIt;
-        if (srcCompId == targetCompId) {
-            ++targetIt;
-            continue;
-        }
-
-        for (const auto& figId : _components[srcCompId]) {
-            _components[targetCompId].insert(figId);
-            _figureToComponent[figId] = targetCompId;
-        }
-        _components[srcCompId].clear();
-        --_activeComponentCount;
-
-        ++targetIt;
-    }
-}
-
-void DCMManager::Impl::splitComponentsAfterRemoval() {
-    rebuildComponents();
-}
-
-ComponentID DCMManager::Impl::createNewComponent() {
-    ComponentID id = _nextComponentId++;
-    if (id >= _components.size()) {
-        _components.resize(id + 1);
-    }
-    ++_activeComponentCount;
-    return id;
-}
-
-void DCMManager::Impl::addFigureToComponent(Utils::ID figureId, ComponentID componentId) {
-    if (componentId >= _components.size()) {
-        _components.resize(componentId + 1);
-    }
-    _components[componentId].insert(figureId);
-    _figureToComponent[figureId] = componentId;
-}
-
-void DCMManager::Impl::removeFigureFromComponent(Utils::ID figureId) {
-    auto it = _figureToComponent.find(figureId);
-    if (it != _figureToComponent.end()) {
-        ComponentID compId = it->second;
-        _components[compId].erase(figureId);
-        if (_components[compId].empty()) {
-            --_activeComponentCount;
-        }
-        _figureToComponent.erase(it);
-    }
 }
 
 std::vector<Utils::ID> DCMManager::Impl::collectFiguresForRemoval(

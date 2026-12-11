@@ -32,16 +32,37 @@ struct DCMManager::Impl {
         std::size_t requirementCount() const noexcept;
     };
 
+    struct Components {
+    private:
+        Impl& doc;
+        std::unordered_map<Utils::ID, ComponentID> _figureToComponent;
+        std::vector<std::unordered_set<Utils::ID>> _components;
+        ComponentID _nextComponentId = 0;
+        std::size_t _activeComponentCount = 0;
+    public:
+        explicit Components(Impl& document) : doc(document) {}
+        void clear();
+        const auto& groups() const noexcept { return _components; }
+        std::size_t getComponentCount() const noexcept;
+        std::optional<ComponentID> getComponentForFigure(Utils::ID figureId) const noexcept;
+        std::vector<Utils::ID> getFiguresInComponent(ComponentID componentId) const;
+        std::vector<Utils::ID> getRequirementsInComponent(ComponentID componentId) const;
+        std::vector<std::vector<Utils::ID>> getAllComponents() const;
+        void rebuildComponents();
+        void mergeComponents(const std::vector<Utils::ID>& figureIds);
+        void splitComponentsAfterRemoval();
+        ComponentID createNewComponent();
+        void addFigureToComponent(Utils::ID figureId, ComponentID componentId);
+        void removeFigureFromComponent(Utils::ID figureId);
+    };
+
     struct FixedGeometry;
     struct BatchUpdateContext;
     struct SolveCache;
     Figures::GeometryStorage _storage;
     std::unordered_map<Utils::ID, Utils::FigureDescriptor> _figureRecords;
     Requirements requirements{*this};
-    std::unordered_map<Utils::ID, ComponentID> _figureToComponent;
-    std::vector<std::unordered_set<Utils::ID>> _components;
-    ComponentID _nextComponentId = 0;
-    std::size_t _activeComponentCount = 0;
+    Components components{*this};
     Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
     Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
     mutable std::unique_ptr<SolveCache> _solveCache;
@@ -102,11 +123,6 @@ struct DCMManager::Impl {
     std::vector<Utils::FigureDescriptor> getAllCircles() const;
     std::vector<Utils::FigureDescriptor> getAllArcs() const;
     std::vector<Utils::FigureDescriptor> getAllCurves() const;
-    std::size_t getComponentCount() const noexcept;
-    std::optional<ComponentID> getComponentForFigure(Utils::ID figureId) const noexcept;
-    std::vector<Utils::ID> getFiguresInComponent(ComponentID componentId) const;
-    std::vector<Utils::ID> getRequirementsInComponent(ComponentID componentId) const;
-    std::vector<std::vector<Utils::ID>> getAllComponents() const;
     [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
         std::optional<ComponentID> componentId = std::nullopt,
         const System::ConstraintDiagnosticOptions& options = {}) const;
@@ -154,12 +170,6 @@ struct DCMManager::Impl {
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
-    void rebuildComponents();
-    void mergeComponents(const std::vector<Utils::ID>& figureIds);
-    void splitComponentsAfterRemoval();
-    ComponentID createNewComponent();
-    void addFigureToComponent(Utils::ID figureId, ComponentID componentId);
-    void removeFigureFromComponent(Utils::ID figureId);
     std::vector<Utils::ID> collectFiguresForRemoval(
         const std::vector<Utils::ID>& figureIds, bool forceCascade) const;
 };

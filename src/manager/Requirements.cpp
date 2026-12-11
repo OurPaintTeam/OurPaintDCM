@@ -72,7 +72,7 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
     }
     _requirementOrder.push_back(reqId);
 
-    doc.mergeComponents(descriptor.objectIds);
+    doc.components.mergeComponents(descriptor.objectIds);
     doc.invalidateRequirementSolveCache(reqId, true);
 
     return reqId;
@@ -101,7 +101,7 @@ void DCMManager::Impl::Requirements::removeRequirements(const std::vector<Utils:
     });
 
     _reqSystemSyncedWithRecords = false;
-    doc.rebuildComponents();
+    doc.components.rebuildComponents();
     doc.invalidateSolveCache();
 }
 
