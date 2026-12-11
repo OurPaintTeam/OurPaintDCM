@@ -77,8 +77,8 @@ public:
 
     DCMManager(const DCMManager&) = delete;
     DCMManager& operator=(const DCMManager&) = delete;
-    DCMManager(DCMManager&&) noexcept = default;
-    DCMManager& operator=(DCMManager&&) noexcept = default;
+    DCMManager(DCMManager&&) noexcept;
+    DCMManager& operator=(DCMManager&&) noexcept;
 
     /**
      * @brief Capture all persistent DCM state for an externally managed edit transaction.
@@ -459,93 +459,8 @@ public:
                                       double residualTolerance = 1e-6);
 
 private:
-    struct SolveCache;
-    struct BatchUpdateContext;
-    struct FixedGeometry;
-
-    bool solveWithLockedVars(std::optional<ComponentID> componentId,
-                             const std::unordered_set<double*>& lockedVars,
-                             double residualTolerance = 1e-6,
-                             std::span<const Utils::ID> editedFigures = {});
-    void invalidateSolveCache() noexcept;
-    void invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged = false);
-    void forgetEditedFigures(std::optional<ComponentID> componentId);
-
-    Figures::GeometryStorage _storage;
-    System::RequirementSystem _reqSystem;
-
-    std::unordered_map<Utils::ID, Utils::FigureDescriptor> _figureRecords;
-    std::unordered_map<Utils::ID, Utils::RequirementDescriptor> _requirementRecords;
-    std::unordered_map<Utils::ID, std::vector<double>> _fixedRequirementTargets;
-    std::vector<Utils::ID> _requirementOrder;
-    std::unordered_map<Utils::ID, ComponentID> _figureToComponent;
-    std::vector<std::unordered_set<Utils::ID>> _components;
-    ComponentID _nextComponentId = 0;
-    std::size_t _activeComponentCount = 0;
-    Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
-    Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
-    mutable std::unique_ptr<SolveCache> _solveCache;
-    std::unordered_set<Utils::ID> _pendingEditedFigures;
-
-    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
-        System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
-    void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
-    ComponentConstraintDiagnosis diagnoseComponent(ComponentID componentId,
-        const System::ConstraintDiagnosticOptions& options,
-        const System::ConstraintDiagnosticLimits* limits = nullptr) const;
-    std::vector<ComponentConstraintDiagnosis> diagnoseConstraintComponents(
-        std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options,
-        const System::ConstraintDiagnosticLimits* limits) const;
-    void validateDiagnosticComponent(ComponentID componentId) const;
-    RequirementChangeDiagnosis diagnoseRequirementChange(Utils::ID requirementId,
-        const System::ConstraintDiagnosticOptions& options) const;
-
-    FixedGeometry collectFixedGeometry() const;
-    bool pointGroupHasFixConstraint(
-        Utils::ID pointId,
-        const std::unordered_set<Utils::ID>& fixedPointIds) const;
-    void addDragLocks(Utils::ID figureId,
-                      std::initializer_list<double*> vars,
-                      BatchUpdateContext& context,
-                      bool edited = false);
-    bool solveDragUpdates(BatchUpdateContext& context);
-    void applyPointUpdateNoSolve(const Utils::PointUpdateDescriptor& descriptor,
-                                 const FixedGeometry& fixedGeometry,
-                                 BatchUpdateContext& context);
-    void applyLineUpdateNoSolve(const Utils::LineUpdateDescriptor& descriptor,
-                                const FixedGeometry& fixedGeometry,
-                                BatchUpdateContext& context);
-    void applyCircleUpdateNoSolve(const Utils::CircleUpdateDescriptor& descriptor,
-                                  const FixedGeometry& fixedGeometry,
-                                  BatchUpdateContext& context);
-    void applyArcUpdateNoSolve(const Utils::ArcUpdateDescriptor& descriptor,
-                               const FixedGeometry& fixedGeometry,
-                               BatchUpdateContext& context);
-    void applyFigureUpdateNoSolve(const Utils::FigureUpdateDescriptor& descriptor,
-                                  const FixedGeometry& fixedGeometry,
-                                  BatchUpdateContext& context);
-    void validatePointUpdate(const Utils::PointUpdateDescriptor& descriptor) const;
-    void validateLineUpdate(const Utils::LineUpdateDescriptor& descriptor) const;
-    void validateCircleUpdate(const Utils::CircleUpdateDescriptor& descriptor) const;
-    void validateArcUpdate(const Utils::ArcUpdateDescriptor& descriptor) const;
-    void validateFigureUpdate(const Utils::FigureUpdateDescriptor& descriptor) const;
-
-    /// Rebuild _reqSystem from _requirementRecords and mark it in sync.
-    void rebuildRequirementSystem();
-    /// If records and _reqSystem differ, perform rebuildRequirementSystem().
-    void syncRequirementSystemIfNeeded();
-
-    bool _reqSystemSyncedWithRecords = true;
-    /** Drops requirement records whose objectIds reference IDs no longer in GeometryStorage; rebuilds the system if needed. */
-    void pruneRequirementsWithMissingObjects();
-    void rebuildComponents();
-    void mergeComponents(const std::vector<Utils::ID>& figureIds);
-    void splitComponentsAfterRemoval();
-    ComponentID createNewComponent();
-    void addFigureToComponent(Utils::ID figureId, ComponentID componentId);
-    void removeFigureFromComponent(Utils::ID figureId);
-    std::vector<Utils::ID> collectFiguresForRemoval(
-        const std::vector<Utils::ID>& figureIds, bool forceCascade) const;
+    struct Impl;
+    std::unique_ptr<Impl> _impl;
 };
 
 } // namespace OurPaintDCM
