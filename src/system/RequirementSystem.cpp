@@ -137,7 +137,20 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
                              descriptor.param, {}, descriptor.weight});
 
     try {
-        rebuildFunctionsAndAliases();
+        if (!_storage || _boundClearGeneration != clearGeneration() || _boundTopologyRevision != _storage->topologyRevision() ||
+            descriptor.type == Utils::RequirementType::ET_POINTONPOINT ||
+            descriptor.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR) {
+            rebuildFunctionsAndAliases();
+        } else {
+            auto functions = createRequirementFunctions(_requirements.back());
+            const auto count = functions.size();
+            insertFunctions(_requirementFunctionCount, std::move(functions));
+            _requirementFunctionCount += count;
+            if (_geometryPolicy == GeometryPolicy::APPLY_ASSIGNMENTS) {
+                applyDirectAssignments();
+                synchronizeCoincidentPoints();
+            }
+        }
     } catch (...) {
         _requirements.pop_back();
         _reqIdGen.set(previousGeneratorState);
@@ -160,8 +173,424 @@ bool RequirementSystem::coincidencesSatisfied(double tolerance) const {
     return true;
 }
 
+std::vector<std::shared_ptr<Function::RequirementFunction>>
+RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
+    const auto resolveLinePoints = [&](Utils::ID lineId) {
+        requireGeometry(_storage->get<Figures::Line2D>(lineId));
+        const auto dependencies = _storage->getDependencies(lineId);
+        if (dependencies.size() != 2) {
+            throw std::runtime_error("Line dependencies are inconsistent");
+        }
+        return std::pair{resolvePoint(dependencies[0]), resolvePoint(dependencies[1])};
+    };
+
+    const auto resolveCircleData = [&](Utils::ID circleId) {
+        auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(circleId));
+        const auto dependencies = _storage->getDependencies(circleId);
+        if (dependencies.size() != 1) {
+            throw std::runtime_error("Circle dependencies are inconsistent");
+        }
+        return std::pair{resolvePoint(dependencies[0]), circle->ptrRadius()};
+    };
+
+    const auto resolveArcPoints = [&](Utils::ID arcId) {
+        requireGeometry(_storage->get<Figures::Arc2D>(arcId));
+        const auto dependencies = _storage->getDependencies(arcId);
+        if (dependencies.size() != 3) {
+            throw std::runtime_error("Arc dependencies are inconsistent");
+        }
+        return std::tuple{
+            resolvePoint(dependencies[0]),
+            resolvePoint(dependencies[1]),
+            resolvePoint(dependencies[2])};
+    };
+
+    const auto& ids = entry.objectIds;
+    std::vector<std::shared_ptr<Function::RequirementFunction>> functions;
+
+    switch (entry.type) {
+        case Utils::RequirementType::ET_POINTLINEDIST: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointSectionDistanceError>(Utils::RequirementType::ET_POINTLINEDIST,
+                makePointLineVars(point, lineP1, lineP2),
+                entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTONLINE: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointOnSectionError>(Utils::RequirementType::ET_POINTONLINE,
+                makePointLineVars(point, lineP1, lineP2)));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTPOINTHORIZONTAL:
+            functions.push_back(Function::RequirementFunctionFactory::createPointPointHorizontal(
+                resolvePoint(ids[0]), resolvePoint(ids[1])));
+            break;
+        case Utils::RequirementType::ET_POINTPOINTVERTICAL:
+            functions.push_back(Function::RequirementFunctionFactory::createPointPointVertical(
+                resolvePoint(ids[0]), resolvePoint(ids[1])));
+            break;
+        case Utils::RequirementType::ET_POINTPOINTVERTICALDIST: {
+            auto* first = resolvePoint(ids[0]);
+            auto* second = resolvePoint(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createPointPointVerticalDist(first, second, *entry.param));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTPOINTHORIZONTALDIST: {
+            auto* first = resolvePoint(ids[0]);
+            auto* second = resolvePoint(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createPointPointHorizontalDist(first, second, *entry.param));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTPOINTDIST: {
+            auto* p1 = resolvePoint(ids[0]);
+            auto* p2 = resolvePoint(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(Utils::RequirementType::ET_POINTPOINTDIST,
+                makeTwoPointVars(p1, p2),
+                entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTONPOINT:
+            break;
+        case Utils::RequirementType::ET_POINTATARCMIDPOINT: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [a, b, center] = resolveArcPoints(ids[1]);
+            const std::vector<VAR> vars{point->ptrX(), point->ptrY(), a->ptrX(), a->ptrY(),
+                b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()};
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcMidpointXError>(entry.type, vars));
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcMidpointYError>(entry.type, vars));
+            break;
+        }
+        case Utils::RequirementType::ET_LINEARCMIDPOINT: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            const auto [c, d, center] = resolveArcPoints(ids[1]);
+            const std::vector<VAR> vars{a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), c->ptrX(), c->ptrY(),
+                d->ptrX(), d->ptrY(), center->ptrX(), center->ptrY()};
+            functions.push_back(Function::RequirementFunctionFactory::bind<LineArcMidpointXError>(entry.type, vars));
+            functions.push_back(Function::RequirementFunctionFactory::bind<LineArcMidpointYError>(entry.type, vars));
+            break;
+        }
+        case Utils::RequirementType::ET_ARCARCMIDPOINT: {
+            const auto [a, b, c] = resolveArcPoints(ids[0]);
+            const auto [d, e, f] = resolveArcPoints(ids[1]);
+            const std::vector<VAR> vars{a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), c->ptrX(), c->ptrY(),
+                d->ptrX(), d->ptrY(), e->ptrX(), e->ptrY(), f->ptrX(), f->ptrY()};
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcArcMidpointXError>(entry.type, vars));
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcArcMidpointYError>(entry.type, vars));
+            break;
+        }
+        case Utils::RequirementType::ET_LINELINEMIDPOINT: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            const auto [c, d] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<MidpointDifferenceError>(entry.type,
+                {a->ptrX(), b->ptrX(), c->ptrX(), d->ptrX()}));
+            functions.push_back(Function::RequirementFunctionFactory::bind<MidpointDifferenceError>(entry.type,
+                {a->ptrY(), b->ptrY(), c->ptrY(), d->ptrY()}));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTATMIDPOINT: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [a, b] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<MidpointCoordinateError>(entry.type,
+                {point->ptrX(), a->ptrX(), b->ptrX()}));
+            functions.push_back(Function::RequirementFunctionFactory::bind<MidpointCoordinateError>(entry.type,
+                {point->ptrY(), a->ptrY(), b->ptrY()}));
+            break;
+        }
+        case Utils::RequirementType::ET_SYMMETRICABOUTLINE: {
+            auto* p=resolvePoint(ids[0]);
+            auto* q=resolvePoint(ids[1]);
+            const auto [a,b]=resolveLinePoints(ids[2]);
+            Figures::Line2D axis(a,b);
+            for (auto& row : Function::RequirementFunctionFactory::createSymmetricAboutLine(p,q,&axis))
+                functions.push_back(row);
+            break;
+        }
+        case Utils::RequirementType::ET_SYMMETRICABOUTHORIZONTAL:
+        case Utils::RequirementType::ET_SYMMETRICABOUTVERTICAL: {
+            auto* p=resolvePoint(ids[0]);
+            auto* q=resolvePoint(ids[1]);
+            const auto rows=entry.type == Utils::RequirementType::ET_SYMMETRICABOUTHORIZONTAL
+                ? Function::RequirementFunctionFactory::createSymmetricAboutHorizontal(p,q,entry.param.value())
+                : Function::RequirementFunctionFactory::createSymmetricAboutVertical(p,q,entry.param.value());
+            for (const auto& row : rows) functions.push_back(row);
+            break;
+        }
+        case Utils::RequirementType::ET_SYMMETRICABOUTPOINT: {
+            for (auto& row : Function::RequirementFunctionFactory::createSymmetricAboutPoint(
+                resolvePoint(ids[0]),resolvePoint(ids[1]),resolvePoint(ids[2]))) functions.push_back(row);
+            break;
+        }
+        case Utils::RequirementType::ET_POINTARCDIST: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [a, b, center] = resolveArcPoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointArcDistanceError>(entry.type,
+                makePointLineVars(point, a, center), entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTONARC: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [a, b, center] = resolveArcPoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointOnArcError>(entry.type,
+                makePointLineVars(point, a, center)));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTCIRCLEDIST: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [center, radius] = resolveCircleData(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointCircleDistanceError>(entry.type,
+                {point->ptrX(), point->ptrY(), center->ptrX(), center->ptrY(), radius}, entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTONCIRCLE: {
+            auto* point = resolvePoint(ids[0]);
+            const auto [center, radius] = resolveCircleData(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointOnCircleError>(entry.type,
+                {point->ptrX(), point->ptrY(), center->ptrX(), center->ptrY(), radius}));
+            break;
+        }
+        case Utils::RequirementType::ET_ARCANGLE: {
+            const auto [a, b, center] = resolveArcPoints(ids[0]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcAngleError>(entry.type,
+                {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()}, entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_ARCRADIUS: {
+            const auto [a, b, center] = resolveArcPoints(ids[0]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(entry.type,
+                makeTwoPointVars(a, center), entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_CIRCLERADIUS:
+        case Utils::RequirementType::ET_CIRCLEDIAMETER: {
+            auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
+            const double target = entry.type == Utils::RequirementType::ET_CIRCLEDIAMETER
+                ? entry.param.value() / 2.0 : entry.param.value();
+            functions.push_back(Function::RequirementFunctionFactory::bind<CircleRadiusError>(entry.type,
+                {circle->ptrRadius()}, target));
+            break;
+        }
+        case Utils::RequirementType::ET_EQUALLENGTH: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            const auto [c, d] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<EqualLengthError>(entry.type,
+                makeLineLineVars(a, b, c, d)));
+            break;
+        }
+        case Utils::RequirementType::ET_EQUALRADIUS: {
+            auto* first = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
+            auto* second = requireGeometry(_storage->get<Figures::Circle2D>(ids[1]));
+            functions.push_back(Function::RequirementFunctionFactory::bind<EqualRadiusError>(entry.type,
+                {first->ptrRadius(), second->ptrRadius()}));
+            break;
+        }
+        case Utils::RequirementType::ET_LINECIRCLEDIST: {
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            const auto [center, radius] = resolveCircleData(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<SectionCircleDistanceError>(Utils::RequirementType::ET_LINECIRCLEDIST,
+                makeLineCircleVars(lineP1, lineP2, center, radius),
+                entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_LINEARCDIST: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            const auto [p, q, center] = resolveArcPoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<SectionArcDistanceError>(entry.type,
+                {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), p->ptrX(), p->ptrY(),
+                 center->ptrX(), center->ptrY()}, entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_LINECIRCLETANGENT:
+        case Utils::RequirementType::ET_ARCLINETANGENT: {
+            const bool arcFirst=entry.type == Utils::RequirementType::ET_ARCLINETANGENT;
+            const auto [a,b]=resolveLinePoints(ids[arcFirst ? 1 : 0]);
+            const auto circularId=ids[arcFirst ? 0 : 1];
+            if (!arcFirst && _storage->getType(circularId) == Utils::FigureType::ET_CIRCLE) {
+                const auto [center,radius]=resolveCircleData(circularId);
+                functions.push_back(Function::RequirementFunctionFactory::bind<LineCircleTangentError>(entry.type,
+                    makeLineCircleVars(a,b,center,radius),entry.param.value()));
+            } else {
+                const auto [p,q,c]=resolveArcPoints(circularId);
+                functions.push_back(Function::RequirementFunctionFactory::bind<ArcLineTangentError>(entry.type,
+                    {p->ptrX(),p->ptrY(),c->ptrX(),c->ptrY(),
+                     a->ptrX(),a->ptrY(),b->ptrX(),b->ptrY()},entry.param.value()));
+            }
+            break;
+        }
+        case Utils::RequirementType::ET_CIRCLECIRCLETANGENT:
+        case Utils::RequirementType::ET_ARCARCTANGENT: {
+            const bool firstCircle=_storage->getType(ids[0]) == Utils::FigureType::ET_CIRCLE;
+            const bool secondCircle=_storage->getType(ids[1]) == Utils::FigureType::ET_CIRCLE;
+            if (entry.type == Utils::RequirementType::ET_ARCARCTANGENT) {
+                requireGeometry(_storage->get<Figures::Arc2D>(ids[0]));
+                requireGeometry(_storage->get<Figures::Arc2D>(ids[1]));
+            }
+            if (firstCircle && secondCircle) {
+                const auto [c1,r1]=resolveCircleData(ids[0]);
+                const auto [c2,r2]=resolveCircleData(ids[1]);
+                functions.push_back(Function::RequirementFunctionFactory::bind<CircleCircleTangentError>(entry.type,
+                    {c1->ptrX(),c1->ptrY(),r1,c2->ptrX(),c2->ptrY(),r2},entry.param.value()));
+            } else if (!firstCircle && !secondCircle) {
+                const auto [a,b,c1]=resolveArcPoints(ids[0]);
+                const auto [c,d,c2]=resolveArcPoints(ids[1]);
+                functions.push_back(Function::RequirementFunctionFactory::bind<ArcArcTangentError>(entry.type,
+                    {a->ptrX(),a->ptrY(),c1->ptrX(),c1->ptrY(),
+                     c->ptrX(),c->ptrY(),c2->ptrX(),c2->ptrY()},entry.param.value()));
+            } else {
+                const auto [center,radius]=resolveCircleData(ids[firstCircle ? 0 : 1]);
+                const auto [p,q,c]=resolveArcPoints(ids[firstCircle ? 1 : 0]);
+                double kind=entry.param.value();
+                // Canonical math order is circle, arc; containment follows descriptor order.
+                if (!firstCircle && kind != 0) kind=3-kind;
+                functions.push_back(Function::RequirementFunctionFactory::bind<CircleArcTangentError>(entry.type,
+                    {center->ptrX(),center->ptrY(),radius,p->ptrX(),p->ptrY(),c->ptrX(),c->ptrY()},kind));
+            }
+            break;
+        }
+        case Utils::RequirementType::ET_LINEONCIRCLE: {
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            const auto [center, radius] = resolveCircleData(ids[1]);
+            for (auto* endpoint : {lineP1, lineP2}) {
+                functions.push_back(Function::RequirementFunctionFactory::bind<PointOnCircleError>(Utils::RequirementType::ET_LINEONCIRCLE,
+                    std::vector<VAR>{endpoint->ptrX(), endpoint->ptrY(),
+                                     center->ptrX(), center->ptrY(), radius}));
+            }
+            break;
+        }
+        case Utils::RequirementType::ET_LINEINCIRCLE:
+            throw std::runtime_error("LineInCircle requirement is not yet supported via unified interface");
+        case Utils::RequirementType::ET_LINELINEPARALLEL: {
+            const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
+            const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<SectionSectionParallelError>(Utils::RequirementType::ET_LINELINEPARALLEL,
+                makeLineLineVars(l1p1, l1p2, l2p1, l2p2)));
+            break;
+        }
+        case Utils::RequirementType::ET_LINELINEPERPENDICULAR: {
+            const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
+            const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<SectionSectionPerpendicularError>(Utils::RequirementType::ET_LINELINEPERPENDICULAR,
+                makeLineLineVars(l1p1, l1p2, l2p1, l2p2)));
+            break;
+        }
+        case Utils::RequirementType::ET_LINELINEANGLE: {
+            const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
+            const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<SectionSectionAngleError>(Utils::RequirementType::ET_LINELINEANGLE,
+                makeLineLineVars(l1p1, l1p2, l2p1, l2p2),
+                entry.param.value()));
+            break;
+        }
+        case Utils::RequirementType::ET_VERTICAL: {
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<VerticalError>(Utils::RequirementType::ET_VERTICAL,
+                makeTwoPointVars(lineP1, lineP2)));
+            break;
+        }
+        case Utils::RequirementType::ET_HORIZONTAL: {
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<HorizontalError>(Utils::RequirementType::ET_HORIZONTAL,
+                makeTwoPointVars(lineP1, lineP2)));
+            break;
+        }
+        case Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR: {
+            const auto [arcP1, arcP2, center] = resolveArcPoints(ids[0]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<ArcCenterOnPerpendicularError>(Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR,
+                std::vector<VAR>{
+                    arcP1->ptrX(), arcP1->ptrY(),
+                    arcP2->ptrX(), arcP2->ptrY(),
+                    center->ptrX(), center->ptrY()}));
+            break;
+        }
+        case Utils::RequirementType::ET_FIXPOINT: {
+            auto* originalPoint = requireGeometry(_storage->get<Figures::Point2D>(ids[0]));
+            auto* point = resolvePoint(ids[0]);
+            if (entry.fixedTargets.empty()) entry.fixedTargets = {originalPoint->x(),originalPoint->y()};
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXPOINT,
+                std::vector<VAR>{point->ptrX()},
+                entry.fixedTargets.at(0)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXPOINT,
+                std::vector<VAR>{point->ptrY()},
+                entry.fixedTargets.at(1)));
+            break;
+        }
+        case Utils::RequirementType::ET_FIXLINE: {
+            requireGeometry(_storage->get<Figures::Line2D>(ids[0]));
+            const auto dependencies = _storage->getDependencies(ids[0]);
+            if (dependencies.size() != 2) {
+                throw std::runtime_error("Line dependencies are inconsistent");
+            }
+            auto* originalP1 = requireGeometry(_storage->get<Figures::Point2D>(dependencies[0]));
+            auto* originalP2 = requireGeometry(_storage->get<Figures::Point2D>(dependencies[1]));
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            if (entry.fixedTargets.empty()) entry.fixedTargets = {originalP1->x(),originalP1->y(),originalP2->x(),originalP2->y()};
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
+                std::vector<VAR>{lineP1->ptrX()},
+                entry.fixedTargets.at(0)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
+                std::vector<VAR>{lineP1->ptrY()},
+                entry.fixedTargets.at(1)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
+                std::vector<VAR>{lineP2->ptrX()},
+                entry.fixedTargets.at(2)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
+                std::vector<VAR>{lineP2->ptrY()},
+                entry.fixedTargets.at(3)));
+            break;
+        }
+        case Utils::RequirementType::ET_FIXARC: {
+            const auto [a, b, center] = resolveArcPoints(ids[0]);
+            if (entry.fixedTargets.empty()) {
+                for (const auto id : _storage->getDependencies(ids[0])) {
+                    auto* point = requireGeometry(_storage->get<Figures::Point2D>(id));
+                    entry.fixedTargets.push_back(point->x());
+                    entry.fixedTargets.push_back(point->y());
+                }
+            }
+            std::size_t i = 0;
+            for (auto* point : {a, b, center}) {
+                for (auto* coordinate : {point->ptrX(), point->ptrY()}) {
+                    functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(entry.type,
+                        {coordinate}, entry.fixedTargets.at(i++)));
+                }
+            }
+            break;
+        }
+        case Utils::RequirementType::ET_FIXCIRCLE: {
+            const auto [center, radius] = resolveCircleData(ids[0]);
+            auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
+            const auto dependencies = _storage->getDependencies(ids[0]);
+            if (dependencies.size() != 1) {
+                throw std::runtime_error("Circle dependencies are inconsistent");
+            }
+            auto* originalCenter = requireGeometry(_storage->get<Figures::Point2D>(dependencies[0]));
+            if (entry.fixedTargets.empty()) entry.fixedTargets = {originalCenter->x(),originalCenter->y(),circle->radius};
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
+                std::vector<VAR>{center->ptrX()},
+                entry.fixedTargets.at(0)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
+                std::vector<VAR>{center->ptrY()},
+                entry.fixedTargets.at(1)));
+            functions.push_back(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
+                std::vector<VAR>{radius},
+                entry.fixedTargets.at(2)));
+            break;
+        }
+    }
+    for (const auto& function : functions) {
+        function->setWeight(entry.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR && entry.weight > 0
+            ? std::max(1.0,entry.weight) : entry.weight);
+        function->setRequirementId(entry.id);
+        function->setFigureIds(entry.objectIds);
+    }
+    return functions;
+}
+
 void RequirementSystem::rebuildFunctionsAndAliases() {
     RequirementFunctionSystem::clear();
+    _boundClearGeneration = clearGeneration();
     _pointRepresentative.clear();
     _coincidentPointGroups.clear();
 
@@ -219,418 +648,9 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
         });
     }
 
-    const auto resolveLinePoints = [&](Utils::ID lineId) {
-        requireGeometry(_storage->get<Figures::Line2D>(lineId));
-        const auto dependencies = _storage->getDependencies(lineId);
-        if (dependencies.size() != 2) {
-            throw std::runtime_error("Line dependencies are inconsistent");
-        }
-        return std::pair{resolvePoint(dependencies[0]), resolvePoint(dependencies[1])};
-    };
-
-    const auto resolveCircleData = [&](Utils::ID circleId) {
-        auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(circleId));
-        const auto dependencies = _storage->getDependencies(circleId);
-        if (dependencies.size() != 1) {
-            throw std::runtime_error("Circle dependencies are inconsistent");
-        }
-        return std::pair{resolvePoint(dependencies[0]), circle->ptrRadius()};
-    };
-
-    const auto resolveArcPoints = [&](Utils::ID arcId) {
-        requireGeometry(_storage->get<Figures::Arc2D>(arcId));
-        const auto dependencies = _storage->getDependencies(arcId);
-        if (dependencies.size() != 3) {
-            throw std::runtime_error("Arc dependencies are inconsistent");
-        }
-        return std::tuple{
-            resolvePoint(dependencies[0]),
-            resolvePoint(dependencies[1]),
-            resolvePoint(dependencies[2])};
-    };
-
-    for (auto& entry : _requirements) {
-        const auto& ids = entry.objectIds;
-        const std::size_t firstFunction = getFunctions().size();
-
-        switch (entry.type) {
-            case Utils::RequirementType::ET_POINTLINEDIST: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointSectionDistanceError>(Utils::RequirementType::ET_POINTLINEDIST,
-                    makePointLineVars(point, lineP1, lineP2),
-                    entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTONLINE: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointOnSectionError>(Utils::RequirementType::ET_POINTONLINE,
-                    makePointLineVars(point, lineP1, lineP2)));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTPOINTHORIZONTAL:
-                addFunction(Function::RequirementFunctionFactory::createPointPointHorizontal(
-                    resolvePoint(ids[0]), resolvePoint(ids[1])));
-                break;
-            case Utils::RequirementType::ET_POINTPOINTVERTICAL:
-                addFunction(Function::RequirementFunctionFactory::createPointPointVertical(
-                    resolvePoint(ids[0]), resolvePoint(ids[1])));
-                break;
-            case Utils::RequirementType::ET_POINTPOINTVERTICALDIST: {
-                auto* first = resolvePoint(ids[0]);
-                auto* second = resolvePoint(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::createPointPointVerticalDist(first, second, *entry.param));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTPOINTHORIZONTALDIST: {
-                auto* first = resolvePoint(ids[0]);
-                auto* second = resolvePoint(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::createPointPointHorizontalDist(first, second, *entry.param));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTPOINTDIST: {
-                auto* p1 = resolvePoint(ids[0]);
-                auto* p2 = resolvePoint(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(Utils::RequirementType::ET_POINTPOINTDIST,
-                    makeTwoPointVars(p1, p2),
-                    entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTONPOINT:
-                break;
-            case Utils::RequirementType::ET_POINTATARCMIDPOINT: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [a, b, center] = resolveArcPoints(ids[1]);
-                const std::vector<VAR> vars{point->ptrX(), point->ptrY(), a->ptrX(), a->ptrY(),
-                    b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()};
-                addFunction(Function::RequirementFunctionFactory::bind<ArcMidpointXError>(entry.type, vars));
-                addFunction(Function::RequirementFunctionFactory::bind<ArcMidpointYError>(entry.type, vars));
-                break;
-            }
-            case Utils::RequirementType::ET_LINEARCMIDPOINT: {
-                const auto [a, b] = resolveLinePoints(ids[0]);
-                const auto [c, d, center] = resolveArcPoints(ids[1]);
-                const std::vector<VAR> vars{a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), c->ptrX(), c->ptrY(),
-                    d->ptrX(), d->ptrY(), center->ptrX(), center->ptrY()};
-                addFunction(Function::RequirementFunctionFactory::bind<LineArcMidpointXError>(entry.type, vars));
-                addFunction(Function::RequirementFunctionFactory::bind<LineArcMidpointYError>(entry.type, vars));
-                break;
-            }
-            case Utils::RequirementType::ET_ARCARCMIDPOINT: {
-                const auto [a, b, c] = resolveArcPoints(ids[0]);
-                const auto [d, e, f] = resolveArcPoints(ids[1]);
-                const std::vector<VAR> vars{a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), c->ptrX(), c->ptrY(),
-                    d->ptrX(), d->ptrY(), e->ptrX(), e->ptrY(), f->ptrX(), f->ptrY()};
-                addFunction(Function::RequirementFunctionFactory::bind<ArcArcMidpointXError>(entry.type, vars));
-                addFunction(Function::RequirementFunctionFactory::bind<ArcArcMidpointYError>(entry.type, vars));
-                break;
-            }
-            case Utils::RequirementType::ET_LINELINEMIDPOINT: {
-                const auto [a, b] = resolveLinePoints(ids[0]);
-                const auto [c, d] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<MidpointDifferenceError>(entry.type,
-                    {a->ptrX(), b->ptrX(), c->ptrX(), d->ptrX()}));
-                addFunction(Function::RequirementFunctionFactory::bind<MidpointDifferenceError>(entry.type,
-                    {a->ptrY(), b->ptrY(), c->ptrY(), d->ptrY()}));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTATMIDPOINT: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [a, b] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<MidpointCoordinateError>(entry.type,
-                    {point->ptrX(), a->ptrX(), b->ptrX()}));
-                addFunction(Function::RequirementFunctionFactory::bind<MidpointCoordinateError>(entry.type,
-                    {point->ptrY(), a->ptrY(), b->ptrY()}));
-                break;
-            }
-            case Utils::RequirementType::ET_SYMMETRICABOUTLINE: {
-                auto* p=resolvePoint(ids[0]);
-                auto* q=resolvePoint(ids[1]);
-                const auto [a,b]=resolveLinePoints(ids[2]);
-                Figures::Line2D axis(a,b);
-                for (auto& row : Function::RequirementFunctionFactory::createSymmetricAboutLine(p,q,&axis))
-                    addFunction(row);
-                break;
-            }
-            case Utils::RequirementType::ET_SYMMETRICABOUTHORIZONTAL:
-            case Utils::RequirementType::ET_SYMMETRICABOUTVERTICAL: {
-                auto* p=resolvePoint(ids[0]);
-                auto* q=resolvePoint(ids[1]);
-                const auto rows=entry.type == Utils::RequirementType::ET_SYMMETRICABOUTHORIZONTAL
-                    ? Function::RequirementFunctionFactory::createSymmetricAboutHorizontal(p,q,entry.param.value())
-                    : Function::RequirementFunctionFactory::createSymmetricAboutVertical(p,q,entry.param.value());
-                for (const auto& row : rows) addFunction(row);
-                break;
-            }
-            case Utils::RequirementType::ET_SYMMETRICABOUTPOINT: {
-                for (auto& row : Function::RequirementFunctionFactory::createSymmetricAboutPoint(
-                    resolvePoint(ids[0]),resolvePoint(ids[1]),resolvePoint(ids[2]))) addFunction(row);
-                break;
-            }
-            case Utils::RequirementType::ET_POINTARCDIST: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [a, b, center] = resolveArcPoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointArcDistanceError>(entry.type,
-                    makePointLineVars(point, a, center), entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTONARC: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [a, b, center] = resolveArcPoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointOnArcError>(entry.type,
-                    makePointLineVars(point, a, center)));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTCIRCLEDIST: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [center, radius] = resolveCircleData(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointCircleDistanceError>(entry.type,
-                    {point->ptrX(), point->ptrY(), center->ptrX(), center->ptrY(), radius}, entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_POINTONCIRCLE: {
-                auto* point = resolvePoint(ids[0]);
-                const auto [center, radius] = resolveCircleData(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointOnCircleError>(entry.type,
-                    {point->ptrX(), point->ptrY(), center->ptrX(), center->ptrY(), radius}));
-                break;
-            }
-            case Utils::RequirementType::ET_ARCANGLE: {
-                const auto [a, b, center] = resolveArcPoints(ids[0]);
-                addFunction(Function::RequirementFunctionFactory::bind<ArcAngleError>(entry.type,
-                    {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()}, entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_ARCRADIUS: {
-                const auto [a, b, center] = resolveArcPoints(ids[0]);
-                addFunction(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(entry.type,
-                    makeTwoPointVars(a, center), entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_CIRCLERADIUS:
-            case Utils::RequirementType::ET_CIRCLEDIAMETER: {
-                auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
-                const double target = entry.type == Utils::RequirementType::ET_CIRCLEDIAMETER
-                    ? entry.param.value() / 2.0 : entry.param.value();
-                addFunction(Function::RequirementFunctionFactory::bind<CircleRadiusError>(entry.type,
-                    {circle->ptrRadius()}, target));
-                break;
-            }
-            case Utils::RequirementType::ET_EQUALLENGTH: {
-                const auto [a, b] = resolveLinePoints(ids[0]);
-                const auto [c, d] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<EqualLengthError>(entry.type,
-                    makeLineLineVars(a, b, c, d)));
-                break;
-            }
-            case Utils::RequirementType::ET_EQUALRADIUS: {
-                auto* first = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
-                auto* second = requireGeometry(_storage->get<Figures::Circle2D>(ids[1]));
-                addFunction(Function::RequirementFunctionFactory::bind<EqualRadiusError>(entry.type,
-                    {first->ptrRadius(), second->ptrRadius()}));
-                break;
-            }
-            case Utils::RequirementType::ET_LINECIRCLEDIST: {
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
-                const auto [center, radius] = resolveCircleData(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<SectionCircleDistanceError>(Utils::RequirementType::ET_LINECIRCLEDIST,
-                    makeLineCircleVars(lineP1, lineP2, center, radius),
-                    entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_LINEARCDIST: {
-                const auto [a, b] = resolveLinePoints(ids[0]);
-                const auto [p, q, center] = resolveArcPoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<SectionArcDistanceError>(entry.type,
-                    {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), p->ptrX(), p->ptrY(),
-                     center->ptrX(), center->ptrY()}, entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_LINECIRCLETANGENT:
-            case Utils::RequirementType::ET_ARCLINETANGENT: {
-                const bool arcFirst=entry.type == Utils::RequirementType::ET_ARCLINETANGENT;
-                const auto [a,b]=resolveLinePoints(ids[arcFirst ? 1 : 0]);
-                const auto circularId=ids[arcFirst ? 0 : 1];
-                if (!arcFirst && _storage->getType(circularId) == Utils::FigureType::ET_CIRCLE) {
-                    const auto [center,radius]=resolveCircleData(circularId);
-                    addFunction(Function::RequirementFunctionFactory::bind<LineCircleTangentError>(entry.type,
-                        makeLineCircleVars(a,b,center,radius),entry.param.value()));
-                } else {
-                    const auto [p,q,c]=resolveArcPoints(circularId);
-                    addFunction(Function::RequirementFunctionFactory::bind<ArcLineTangentError>(entry.type,
-                        {p->ptrX(),p->ptrY(),c->ptrX(),c->ptrY(),
-                         a->ptrX(),a->ptrY(),b->ptrX(),b->ptrY()},entry.param.value()));
-                }
-                break;
-            }
-            case Utils::RequirementType::ET_CIRCLECIRCLETANGENT:
-            case Utils::RequirementType::ET_ARCARCTANGENT: {
-                const bool firstCircle=_storage->getType(ids[0]) == Utils::FigureType::ET_CIRCLE;
-                const bool secondCircle=_storage->getType(ids[1]) == Utils::FigureType::ET_CIRCLE;
-                if (entry.type == Utils::RequirementType::ET_ARCARCTANGENT) {
-                    requireGeometry(_storage->get<Figures::Arc2D>(ids[0]));
-                    requireGeometry(_storage->get<Figures::Arc2D>(ids[1]));
-                }
-                if (firstCircle && secondCircle) {
-                    const auto [c1,r1]=resolveCircleData(ids[0]);
-                    const auto [c2,r2]=resolveCircleData(ids[1]);
-                    addFunction(Function::RequirementFunctionFactory::bind<CircleCircleTangentError>(entry.type,
-                        {c1->ptrX(),c1->ptrY(),r1,c2->ptrX(),c2->ptrY(),r2},entry.param.value()));
-                } else if (!firstCircle && !secondCircle) {
-                    const auto [a,b,c1]=resolveArcPoints(ids[0]);
-                    const auto [c,d,c2]=resolveArcPoints(ids[1]);
-                    addFunction(Function::RequirementFunctionFactory::bind<ArcArcTangentError>(entry.type,
-                        {a->ptrX(),a->ptrY(),c1->ptrX(),c1->ptrY(),
-                         c->ptrX(),c->ptrY(),c2->ptrX(),c2->ptrY()},entry.param.value()));
-                } else {
-                    const auto [center,radius]=resolveCircleData(ids[firstCircle ? 0 : 1]);
-                    const auto [p,q,c]=resolveArcPoints(ids[firstCircle ? 1 : 0]);
-                    double kind=entry.param.value();
-                    // Canonical math order is circle, arc; containment follows descriptor order.
-                    if (!firstCircle && kind != 0) kind=3-kind;
-                    addFunction(Function::RequirementFunctionFactory::bind<CircleArcTangentError>(entry.type,
-                        {center->ptrX(),center->ptrY(),radius,p->ptrX(),p->ptrY(),c->ptrX(),c->ptrY()},kind));
-                }
-                break;
-            }
-            case Utils::RequirementType::ET_LINEONCIRCLE: {
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
-                const auto [center, radius] = resolveCircleData(ids[1]);
-                for (auto* endpoint : {lineP1, lineP2}) {
-                    addFunction(Function::RequirementFunctionFactory::bind<PointOnCircleError>(Utils::RequirementType::ET_LINEONCIRCLE,
-                        std::vector<VAR>{endpoint->ptrX(), endpoint->ptrY(),
-                                         center->ptrX(), center->ptrY(), radius}));
-                }
-                break;
-            }
-            case Utils::RequirementType::ET_LINEINCIRCLE:
-                throw std::runtime_error("LineInCircle requirement is not yet supported via unified interface");
-            case Utils::RequirementType::ET_LINELINEPARALLEL: {
-                const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
-                const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<SectionSectionParallelError>(Utils::RequirementType::ET_LINELINEPARALLEL,
-                    makeLineLineVars(l1p1, l1p2, l2p1, l2p2)));
-                break;
-            }
-            case Utils::RequirementType::ET_LINELINEPERPENDICULAR: {
-                const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
-                const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<SectionSectionPerpendicularError>(Utils::RequirementType::ET_LINELINEPERPENDICULAR,
-                    makeLineLineVars(l1p1, l1p2, l2p1, l2p2)));
-                break;
-            }
-            case Utils::RequirementType::ET_LINELINEANGLE: {
-                const auto [l1p1, l1p2] = resolveLinePoints(ids[0]);
-                const auto [l2p1, l2p2] = resolveLinePoints(ids[1]);
-                addFunction(Function::RequirementFunctionFactory::bind<SectionSectionAngleError>(Utils::RequirementType::ET_LINELINEANGLE,
-                    makeLineLineVars(l1p1, l1p2, l2p1, l2p2),
-                    entry.param.value()));
-                break;
-            }
-            case Utils::RequirementType::ET_VERTICAL: {
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
-                addFunction(Function::RequirementFunctionFactory::bind<VerticalError>(Utils::RequirementType::ET_VERTICAL,
-                    makeTwoPointVars(lineP1, lineP2)));
-                break;
-            }
-            case Utils::RequirementType::ET_HORIZONTAL: {
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
-                addFunction(Function::RequirementFunctionFactory::bind<HorizontalError>(Utils::RequirementType::ET_HORIZONTAL,
-                    makeTwoPointVars(lineP1, lineP2)));
-                break;
-            }
-            case Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR: {
-                const auto [arcP1, arcP2, center] = resolveArcPoints(ids[0]);
-                addFunction(Function::RequirementFunctionFactory::bind<ArcCenterOnPerpendicularError>(Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR,
-                    std::vector<VAR>{
-                        arcP1->ptrX(), arcP1->ptrY(),
-                        arcP2->ptrX(), arcP2->ptrY(),
-                        center->ptrX(), center->ptrY()}));
-                break;
-            }
-            case Utils::RequirementType::ET_FIXPOINT: {
-                auto* originalPoint = requireGeometry(_storage->get<Figures::Point2D>(ids[0]));
-                auto* point = resolvePoint(ids[0]);
-                if (entry.fixedTargets.empty()) entry.fixedTargets = {originalPoint->x(),originalPoint->y()};
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXPOINT,
-                    std::vector<VAR>{point->ptrX()},
-                    entry.fixedTargets.at(0)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXPOINT,
-                    std::vector<VAR>{point->ptrY()},
-                    entry.fixedTargets.at(1)));
-                break;
-            }
-            case Utils::RequirementType::ET_FIXLINE: {
-                requireGeometry(_storage->get<Figures::Line2D>(ids[0]));
-                const auto dependencies = _storage->getDependencies(ids[0]);
-                if (dependencies.size() != 2) {
-                    throw std::runtime_error("Line dependencies are inconsistent");
-                }
-                auto* originalP1 = requireGeometry(_storage->get<Figures::Point2D>(dependencies[0]));
-                auto* originalP2 = requireGeometry(_storage->get<Figures::Point2D>(dependencies[1]));
-                const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
-                if (entry.fixedTargets.empty()) entry.fixedTargets = {originalP1->x(),originalP1->y(),originalP2->x(),originalP2->y()};
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
-                    std::vector<VAR>{lineP1->ptrX()},
-                    entry.fixedTargets.at(0)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
-                    std::vector<VAR>{lineP1->ptrY()},
-                    entry.fixedTargets.at(1)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
-                    std::vector<VAR>{lineP2->ptrX()},
-                    entry.fixedTargets.at(2)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXLINE,
-                    std::vector<VAR>{lineP2->ptrY()},
-                    entry.fixedTargets.at(3)));
-                break;
-            }
-            case Utils::RequirementType::ET_FIXARC: {
-                const auto [a, b, center] = resolveArcPoints(ids[0]);
-                if (entry.fixedTargets.empty()) {
-                    for (const auto id : _storage->getDependencies(ids[0])) {
-                        auto* point = requireGeometry(_storage->get<Figures::Point2D>(id));
-                        entry.fixedTargets.push_back(point->x());
-                        entry.fixedTargets.push_back(point->y());
-                    }
-                }
-                std::size_t i = 0;
-                for (auto* point : {a, b, center}) {
-                    for (auto* coordinate : {point->ptrX(), point->ptrY()}) {
-                        addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(entry.type,
-                            {coordinate}, entry.fixedTargets.at(i++)));
-                    }
-                }
-                break;
-            }
-            case Utils::RequirementType::ET_FIXCIRCLE: {
-                const auto [center, radius] = resolveCircleData(ids[0]);
-                auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
-                const auto dependencies = _storage->getDependencies(ids[0]);
-                if (dependencies.size() != 1) {
-                    throw std::runtime_error("Circle dependencies are inconsistent");
-                }
-                auto* originalCenter = requireGeometry(_storage->get<Figures::Point2D>(dependencies[0]));
-                if (entry.fixedTargets.empty()) entry.fixedTargets = {originalCenter->x(),originalCenter->y(),circle->radius};
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
-                    std::vector<VAR>{center->ptrX()},
-                    entry.fixedTargets.at(0)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
-                    std::vector<VAR>{center->ptrY()},
-                    entry.fixedTargets.at(1)));
-                addFunction(Function::RequirementFunctionFactory::bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE,
-                    std::vector<VAR>{radius},
-                    entry.fixedTargets.at(2)));
-                break;
-            }
-        }
-        for (std::size_t i = firstFunction; i < getFunctions().size(); ++i) {
-            getFunctions()[i]->setWeight(entry.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR && entry.weight > 0
-                ? std::max(1.0,entry.weight) : entry.weight);
-            getFunctions()[i]->setRequirementId(entry.id);
-            getFunctions()[i]->setFigureIds(entry.objectIds);
-        }
-    }
+    for (auto& entry : _requirements)
+        for (auto& function : createRequirementFunctions(entry)) addFunction(std::move(function));
+    _requirementFunctionCount = getFunctions().size();
 
     // Every arc requires a valid chord and equal endpoint radii, including arcs
     // with no user requirement. Local systems attach only arcs in their scope.
@@ -640,7 +660,10 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
             return e.type == Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR && e.weight > 0 && e.objectIds[0] == ref.id;
         });
         if (explicitlyActive) continue;
-        const auto [a,b,c] = resolveArcPoints(ref.id);
+        const auto dependencies = _storage->getDependencies(ref.id);
+        auto* a = resolvePoint(dependencies.at(0));
+        auto* b = resolvePoint(dependencies.at(1));
+        auto* c = resolvePoint(dependencies.at(2));
         addFunction(Function::RequirementFunctionFactory::bind<ArcCenterOnPerpendicularError>(Utils::RequirementType::ET_ARCCENTERONPERPENDICULAR,
             {a->ptrX(),a->ptrY(),b->ptrX(),b->ptrY(),c->ptrX(),c->ptrY()}));
         getFunctions().back()->setFigureIds({ref.id});
@@ -649,6 +672,7 @@ void RequirementSystem::rebuildFunctionsAndAliases() {
         applyDirectAssignments();
         synchronizeCoincidentPoints();
     }
+    _boundTopologyRevision = _storage->topologyRevision();
 }
 
 const RequirementSystem::RequirementEntry* RequirementSystem::getRequirement(Utils::ID reqId) const noexcept {
@@ -858,7 +882,10 @@ void RequirementSystem::addFixArc(Utils::ID arcId) {
 
 void RequirementSystem::clear() {
     RequirementFunctionSystem::clear();
+    _boundClearGeneration = clearGeneration();
     _requirements.clear();
+    _requirementFunctionCount = 0;
+    _boundTopologyRevision.reset();
     _pointRepresentative.clear();
     _coincidentPointGroups.clear();
 }
@@ -885,7 +912,7 @@ std::vector<Utils::ID> RequirementSystem::getCoincidentPoints(Utils::ID pointId)
 }
 
 void RequirementSystem::applyDirectAssignments() const {
-    for (const auto& function : getFunctions()) {
+    for (const auto& function : assignmentFunctions()) {
         VAR var = nullptr;
         double value = 0.0;
         if (function->tryGetAssignment(var, value)) {

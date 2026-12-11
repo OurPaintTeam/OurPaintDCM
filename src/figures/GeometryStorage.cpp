@@ -141,6 +141,7 @@ ID GeometryStorage::createPoint(double x, double y, std::optional<ID> requestedI
     const std::size_t slot = allocPoint(x, y);
     m_index.emplace(id, FigureEntry{FigureType::ET_POINT2D, static_cast<std::uint32_t>(slot)});
     registerPointCache(id, m_pointSlots[slot].get());
+    ++m_topologyRevision;
     return id;
 }
 
@@ -162,6 +163,7 @@ std::optional<ID> GeometryStorage::createLine(ID p1, ID p2, std::optional<ID> re
     m_index.emplace(id, FigureEntry{FigureType::ET_LINE, static_cast<std::uint32_t>(slot)});
     m_deps.linkLine(id, p1, p2);
     registerLineCache(id, m_lineSlots[slot].get());
+    ++m_topologyRevision;
     return id;
 }
 
@@ -180,6 +182,7 @@ std::optional<ID> GeometryStorage::createCircle(ID center,
     m_index.emplace(id, FigureEntry{FigureType::ET_CIRCLE, static_cast<std::uint32_t>(slot)});
     m_deps.linkCircle(id, center);
     registerCircleCache(id, m_circleSlots[slot].get());
+    ++m_topologyRevision;
     return id;
 }
 
@@ -209,6 +212,7 @@ std::optional<ID> GeometryStorage::createArc(ID p1,
     m_index.emplace(id, FigureEntry{FigureType::ET_ARC, static_cast<std::uint32_t>(slot)});
     m_deps.linkArc(id, p1, p2, center);
     registerArcCache(id, m_arcSlots[slot].get());
+    ++m_topologyRevision;
     return id;
 }
 
@@ -234,6 +238,7 @@ std::optional<ID> GeometryStorage::createCurve(unsigned degree, const std::vecto
     m_deps.linkCurve(id, pointIds);
     m_curveWithIdPos.emplace(id, m_curvesWithIds.size());
     m_curvesWithIds.push_back({id, m_curveSlots[slot].get()});
+    ++m_topologyRevision;
     return id;
 }
 
@@ -384,6 +389,7 @@ RemoveResult GeometryStorage::removeFigureOnly(ID id) noexcept {
             return RemoveResult::NotFound;
     }
     m_index.erase(it);
+    ++m_topologyRevision;
     return RemoveResult::Ok;
 }
 
@@ -411,6 +417,7 @@ RemoveResult GeometryStorage::remove(ID id, bool forceCascade) noexcept {
         erasePointCache(id);
         freePoint(slot);
         m_index.erase(itPt);
+        ++m_topologyRevision;
         return RemoveResult::Ok;
     }
 
@@ -418,6 +425,7 @@ RemoveResult GeometryStorage::remove(ID id, bool forceCascade) noexcept {
 }
 
 void GeometryStorage::clear() noexcept {
+    ++m_topologyRevision;
     m_pointSlots.clear();
     m_lineSlots.clear();
     m_circleSlots.clear();

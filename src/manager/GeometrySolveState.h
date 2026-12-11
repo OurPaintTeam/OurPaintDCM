@@ -1,0 +1,59 @@
+#ifndef OURPAINTDCM_INTERNAL_GEOMETRYSOLVESTATE_H
+#define OURPAINTDCM_INTERNAL_GEOMETRYSOLVESTATE_H
+
+#include <cmath>
+#include <vector>
+#include "GeometryStorage.h"
+
+namespace OurPaintDCM::Internal {
+
+class GeometrySolveState {
+    struct Value {
+        double* variable;
+        double  original;
+        bool    radius;
+    };
+    std::vector<Value> _values;
+    bool               _accepted = false;
+
+   public:
+    void savePoint(OurPaintDCM::Figures::Point2D& point) {
+        _values.push_back({point.ptrX(), point.x(), false});
+        _values.push_back({point.ptrY(), point.y(), false});
+    }
+    void saveCircle(OurPaintDCM::Figures::Circle2D& circle) {
+        _values.push_back({circle.ptrRadius(), circle.radius, true});
+    }
+    bool valid() const noexcept {
+        for (const auto& value : _values) {
+            if (!std::isfinite(*value.variable) || (value.radius && *value.variable <= 0.0)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    void accept() noexcept { _accepted = true; }
+
+    void restore() const noexcept {
+        for (const auto& value : _values) {
+            *value.variable = value.original;
+        }
+    }
+
+    ~GeometrySolveState() {
+        if (!_accepted) {
+            restore();
+        }
+    }
+};
+
+inline void saveGeometry(GeometrySolveState& state, OurPaintDCM::Figures::GeometryStorage& storage) {
+    for (const auto& ref : storage.pointsWithIds())
+        state.savePoint(*storage.get<OurPaintDCM::Figures::Point2D>(ref.id));
+    for (const auto& ref : storage.circlesWithIds())
+        state.saveCircle(*storage.get<OurPaintDCM::Figures::Circle2D>(ref.id));
+}
+
+}  // namespace OurPaintDCM::Internal
+
+#endif
