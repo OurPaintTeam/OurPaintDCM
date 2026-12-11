@@ -4,13 +4,37 @@
 
 using namespace OurPaintDCM::System;
 
-void RequirementFunctionSystem::addFunction(std::shared_ptr<OurPaintDCM::Function::RequirementFunction> function) {
-    if (!function) throw std::invalid_argument("Null requirement binding");
-    _task.reset();
-    _variables.clear();
+void RequirementFunctionSystem::indexFunction(
+    const std::shared_ptr<OurPaintDCM::Function::RequirementFunction>& function) {
     for (auto* variable : function->getVars())
         if (_allVarSet.insert(variable).second) _allVars.push_back(variable);
-    _functions.push_back(std::move(function));
+    VAR variable = nullptr;
+    double target = 0;
+    if (function->mathematical()->assignment(variable, target)) _assignmentFunctions.push_back(function);
+}
+
+void RequirementFunctionSystem::addFunction(std::shared_ptr<OurPaintDCM::Function::RequirementFunction> function) {
+    insertFunctions(_functions.size(), {std::move(function)});
+}
+
+void RequirementFunctionSystem::insertFunctions(std::size_t position,
+    std::vector<std::shared_ptr<OurPaintDCM::Function::RequirementFunction>> functions) {
+    for (const auto& function : functions)
+        if (!function) throw std::invalid_argument("Null requirement binding");
+    if (functions.empty()) return;
+    _task.reset();
+    _variables.clear();
+    const bool append = position == _functions.size();
+    _functions.insert(_functions.begin() + position, functions.begin(), functions.end());
+    if (append) {
+        for (const auto& function : functions) indexFunction(function);
+    } else {
+        // Inserting before implicit arc equations must retain the original coordinate order.
+        _allVars.clear();
+        _allVarSet.clear();
+        _assignmentFunctions.clear();
+        for (const auto& function : _functions) indexFunction(function);
+    }
 }
 
 const SparseLSMTask& RequirementFunctionSystem::task() const {
