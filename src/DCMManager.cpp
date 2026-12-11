@@ -14,87 +14,87 @@ void DCMManager::restoreSnapshot(const Snapshot& state) {
 }
 
 Utils::ID DCMManager::addFigure(const Utils::FigureDescriptor& descriptor) {
-    return _impl->addFigure(descriptor);
+    return _impl->geometry.addFigure(descriptor);
 }
 
 void DCMManager::removeFigure(Utils::ID figureId, bool forceCascade) {
-    _impl->removeFigure(figureId, forceCascade);
+    _impl->geometry.removeFigure(figureId, forceCascade);
 }
 
 void DCMManager::removeFigures(const std::vector<Utils::ID>& figureIds, bool forceCascade) {
-    _impl->removeFigures(figureIds, forceCascade);
+    _impl->geometry.removeFigures(figureIds, forceCascade);
 }
 
 bool DCMManager::updatePoint(const Utils::PointUpdateDescriptor& descriptor) {
-    return _impl->updatePoint(descriptor);
+    return _impl->geometry.updatePoint(descriptor);
 }
 
 bool DCMManager::updatePoints(const std::vector<Utils::PointUpdateDescriptor>& descriptors) {
-    return _impl->updatePoints(descriptors);
+    return _impl->geometry.updatePoints(descriptors);
 }
 
 bool DCMManager::updateLine(const Utils::LineUpdateDescriptor& descriptor) {
-    return _impl->updateLine(descriptor);
+    return _impl->geometry.updateLine(descriptor);
 }
 
 bool DCMManager::updateLines(const std::vector<Utils::LineUpdateDescriptor>& descriptors) {
-    return _impl->updateLines(descriptors);
+    return _impl->geometry.updateLines(descriptors);
 }
 
 bool DCMManager::updateCircle(const Utils::CircleUpdateDescriptor& descriptor) {
-    return _impl->updateCircle(descriptor);
+    return _impl->geometry.updateCircle(descriptor);
 }
 
 bool DCMManager::updateCircles(const std::vector<Utils::CircleUpdateDescriptor>& descriptors) {
-    return _impl->updateCircles(descriptors);
+    return _impl->geometry.updateCircles(descriptors);
 }
 
 bool DCMManager::updateArc(const Utils::ArcUpdateDescriptor& descriptor) {
-    return _impl->updateArc(descriptor);
+    return _impl->geometry.updateArc(descriptor);
 }
 
 bool DCMManager::updateArcs(const std::vector<Utils::ArcUpdateDescriptor>& descriptors) {
-    return _impl->updateArcs(descriptors);
+    return _impl->geometry.updateArcs(descriptors);
 }
 
 bool DCMManager::updateFigure(const Utils::FigureUpdateDescriptor& descriptor) {
-    return _impl->updateFigure(descriptor);
+    return _impl->geometry.updateFigure(descriptor);
 }
 
 bool DCMManager::updateFigures(const std::vector<Utils::FigureUpdateDescriptor>& descriptors) {
-    return _impl->updateFigures(descriptors);
+    return _impl->geometry.updateFigures(descriptors);
 }
 
 std::optional<Utils::FigureDescriptor> DCMManager::getFigure(Utils::ID figureId) const {
-    return _impl->getFigure(figureId);
+    return _impl->geometry.getFigure(figureId);
 }
 
 bool DCMManager::hasFigure(Utils::ID figureId) const noexcept {
-    return _impl->hasFigure(figureId);
+    return _impl->geometry.hasFigure(figureId);
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllFigures() const {
-    return _impl->getAllFigures();
+    return _impl->geometry.getAllFigures();
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllPoints() const {
-    return _impl->getAllPoints();
+    return _impl->geometry.getAllPoints();
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllLines() const {
-    return _impl->getAllLines();
+    return _impl->geometry.getAllLines();
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllCircles() const {
-    return _impl->getAllCircles();
+    return _impl->geometry.getAllCircles();
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllArcs() const {
-    return _impl->getAllArcs();
+    return _impl->geometry.getAllArcs();
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllCurves() const {
-    return _impl->getAllCurves();
+    return _impl->geometry.getAllCurves();
 }
 
 Utils::ID DCMManager::addRequirement(const Utils::RequirementDescriptor& descriptor) {
@@ -179,7 +179,7 @@ RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(Utils
 }
 
 const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
-    return _impl->getStorage();
+    return _impl->geometry.getStorage();
 }
 
 const System::RequirementSystem& DCMManager::getRequirementSystem() const {
@@ -187,7 +187,7 @@ const System::RequirementSystem& DCMManager::getRequirementSystem() const {
 }
 
 Figures::GeometryStorage& DCMManager::storage() noexcept {
-    return _impl->storage();
+    return _impl->geometry.storage();
 }
 
 System::RequirementSystem& DCMManager::requirementSystem() {
@@ -195,7 +195,7 @@ System::RequirementSystem& DCMManager::requirementSystem() {
 }
 
 std::size_t DCMManager::figureCount() const noexcept {
-    return _impl->figureCount();
+    return _impl->geometry.figureCount();
 }
 
 std::size_t DCMManager::requirementCount() const noexcept {

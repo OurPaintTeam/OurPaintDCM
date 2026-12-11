@@ -68,14 +68,14 @@ void DCMManager::Impl::Components::clear() {
 void DCMManager::Impl::Components::rebuildComponents() {
     clear();
 
-    for (const auto& entry : doc._figureRecords) {
+    for (const auto& entry : doc.geometry._figureRecords) {
         const ComponentID compId = createNewComponent();
         addFigureToComponent(entry.first, compId);
     }
 
     // Geometry links remain even when no requirement connects the objects
-    for (const auto& entry : doc._figureRecords) {
-        auto relatedFigures = doc._storage.getDependencies(entry.first);
+    for (const auto& entry : doc.geometry._figureRecords) {
+        auto relatedFigures = doc.geometry._storage.getDependencies(entry.first);
         if (!relatedFigures.empty()) {
             relatedFigures.push_back(entry.first);
             mergeComponents(relatedFigures);

@@ -6,6 +6,78 @@
 #include <initializer_list>
 namespace OurPaintDCM {
 struct DCMManager::Impl {
+    struct Geometry {
+        Impl& doc;
+        Figures::GeometryStorage _storage;
+        std::unordered_map<Utils::ID, Utils::FigureDescriptor> _figureRecords;
+        explicit Geometry(Impl& document) : doc(document) {}
+        struct FixedGeometry {
+            std::unordered_set<Utils::ID> pointIds;
+            std::unordered_set<Utils::ID> circleIds;
+        };
+        struct BatchUpdateContext {
+            std::unordered_map<ComponentID, std::unordered_set<double*>> lockedVarsByComponent;
+            std::unordered_map<ComponentID, std::unordered_set<Utils::ID>> editedFiguresByComponent;
+            Internal::GeometrySolveState geometryState;
+            bool needsCoincidentSync = false;
+        };
+        Utils::ID addFigure(const Utils::FigureDescriptor& descriptor);
+        void removeFigure(Utils::ID figureId, bool forceCascade = false);
+        void removeFigures(const std::vector<Utils::ID>& figureIds, bool forceCascade = false);
+        FixedGeometry collectFixedGeometry() const;
+        bool pointGroupHasFixConstraint(
+            Utils::ID pointId,
+            const std::unordered_set<Utils::ID>& fixedPointIds) const;
+        void addDragLocks(Utils::ID figureId,
+                          std::initializer_list<double*> vars,
+                          BatchUpdateContext& context,
+                          bool edited = false);
+        bool solveDragUpdates(BatchUpdateContext& context);
+        void validatePointUpdate(const Utils::PointUpdateDescriptor& descriptor) const;
+        void validateLineUpdate(const Utils::LineUpdateDescriptor& descriptor) const;
+        void validateCircleUpdate(const Utils::CircleUpdateDescriptor& descriptor) const;
+        void validateArcUpdate(const Utils::ArcUpdateDescriptor& descriptor) const;
+        void validateFigureUpdate(const Utils::FigureUpdateDescriptor& descriptor) const;
+        void applyPointUpdateNoSolve(const Utils::PointUpdateDescriptor& descriptor,
+                                     const FixedGeometry& fixedGeometry,
+                                     BatchUpdateContext& context);
+        void applyLineUpdateNoSolve(const Utils::LineUpdateDescriptor& descriptor,
+                                    const FixedGeometry& fixedGeometry,
+                                    BatchUpdateContext& context);
+        void applyCircleUpdateNoSolve(const Utils::CircleUpdateDescriptor& descriptor,
+                                      const FixedGeometry& fixedGeometry,
+                                      BatchUpdateContext& context);
+        void applyArcUpdateNoSolve(const Utils::ArcUpdateDescriptor& descriptor,
+                                   const FixedGeometry& fixedGeometry,
+                                   BatchUpdateContext& context);
+        void applyFigureUpdateNoSolve(const Utils::FigureUpdateDescriptor& descriptor,
+                                      const FixedGeometry& fixedGeometry,
+                                      BatchUpdateContext& context);
+        bool updatePoint(const Utils::PointUpdateDescriptor& descriptor);
+        bool updatePoints(const std::vector<Utils::PointUpdateDescriptor>& descriptors);
+        bool updateLine(const Utils::LineUpdateDescriptor& descriptor);
+        bool updateLines(const std::vector<Utils::LineUpdateDescriptor>& descriptors);
+        bool updateCircle(const Utils::CircleUpdateDescriptor& descriptor);
+        bool updateCircles(const std::vector<Utils::CircleUpdateDescriptor>& descriptors);
+        bool updateArc(const Utils::ArcUpdateDescriptor& descriptor);
+        bool updateArcs(const std::vector<Utils::ArcUpdateDescriptor>& descriptors);
+        bool updateFigure(const Utils::FigureUpdateDescriptor& descriptor);
+        bool updateFigures(const std::vector<Utils::FigureUpdateDescriptor>& descriptors);
+        std::optional<Utils::FigureDescriptor> getFigure(Utils::ID figureId) const;
+        bool hasFigure(Utils::ID figureId) const noexcept;
+        std::vector<Utils::FigureDescriptor> getAllFigures() const;
+        std::vector<Utils::FigureDescriptor> getAllPoints() const;
+        std::vector<Utils::FigureDescriptor> getAllLines() const;
+        std::vector<Utils::FigureDescriptor> getAllCircles() const;
+        std::vector<Utils::FigureDescriptor> getAllArcs() const;
+        std::vector<Utils::FigureDescriptor> getAllCurves() const;
+        std::vector<Utils::ID> collectFiguresForRemoval(
+            const std::vector<Utils::ID>& figureIds, bool forceCascade) const;
+        const Figures::GeometryStorage& getStorage() const noexcept;
+        Figures::GeometryStorage& storage() noexcept;
+        std::size_t figureCount() const noexcept;
+    };
+
     struct Requirements {
         Impl& doc;
         System::RequirementSystem _reqSystem;
@@ -56,11 +128,8 @@ struct DCMManager::Impl {
         void removeFigureFromComponent(Utils::ID figureId);
     };
 
-    struct FixedGeometry;
-    struct BatchUpdateContext;
     struct SolveCache;
-    Figures::GeometryStorage _storage;
-    std::unordered_map<Utils::ID, Utils::FigureDescriptor> _figureRecords;
+    Geometry geometry{*this};
     Requirements requirements{*this};
     Components components{*this};
     Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
@@ -73,56 +142,6 @@ struct DCMManager::Impl {
     void restoreSnapshot(const Snapshot& state);
     void invalidateSolveCache() noexcept;
     void invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged = false);
-    Utils::ID addFigure(const Utils::FigureDescriptor& descriptor);
-    void removeFigure(Utils::ID figureId, bool forceCascade = false);
-    void removeFigures(const std::vector<Utils::ID>& figureIds, bool forceCascade = false);
-    FixedGeometry collectFixedGeometry() const;
-    bool pointGroupHasFixConstraint(
-        Utils::ID pointId,
-        const std::unordered_set<Utils::ID>& fixedPointIds) const;
-    void addDragLocks(Utils::ID figureId,
-                      std::initializer_list<double*> vars,
-                      BatchUpdateContext& context,
-                      bool edited = false);
-    bool solveDragUpdates(BatchUpdateContext& context);
-    void validatePointUpdate(const Utils::PointUpdateDescriptor& descriptor) const;
-    void validateLineUpdate(const Utils::LineUpdateDescriptor& descriptor) const;
-    void validateCircleUpdate(const Utils::CircleUpdateDescriptor& descriptor) const;
-    void validateArcUpdate(const Utils::ArcUpdateDescriptor& descriptor) const;
-    void validateFigureUpdate(const Utils::FigureUpdateDescriptor& descriptor) const;
-    void applyPointUpdateNoSolve(const Utils::PointUpdateDescriptor& descriptor,
-                                 const FixedGeometry& fixedGeometry,
-                                 BatchUpdateContext& context);
-    void applyLineUpdateNoSolve(const Utils::LineUpdateDescriptor& descriptor,
-                                const FixedGeometry& fixedGeometry,
-                                BatchUpdateContext& context);
-    void applyCircleUpdateNoSolve(const Utils::CircleUpdateDescriptor& descriptor,
-                                  const FixedGeometry& fixedGeometry,
-                                  BatchUpdateContext& context);
-    void applyArcUpdateNoSolve(const Utils::ArcUpdateDescriptor& descriptor,
-                               const FixedGeometry& fixedGeometry,
-                               BatchUpdateContext& context);
-    void applyFigureUpdateNoSolve(const Utils::FigureUpdateDescriptor& descriptor,
-                                  const FixedGeometry& fixedGeometry,
-                                  BatchUpdateContext& context);
-    bool updatePoint(const Utils::PointUpdateDescriptor& descriptor);
-    bool updatePoints(const std::vector<Utils::PointUpdateDescriptor>& descriptors);
-    bool updateLine(const Utils::LineUpdateDescriptor& descriptor);
-    bool updateLines(const std::vector<Utils::LineUpdateDescriptor>& descriptors);
-    bool updateCircle(const Utils::CircleUpdateDescriptor& descriptor);
-    bool updateCircles(const std::vector<Utils::CircleUpdateDescriptor>& descriptors);
-    bool updateArc(const Utils::ArcUpdateDescriptor& descriptor);
-    bool updateArcs(const std::vector<Utils::ArcUpdateDescriptor>& descriptors);
-    bool updateFigure(const Utils::FigureUpdateDescriptor& descriptor);
-    bool updateFigures(const std::vector<Utils::FigureUpdateDescriptor>& descriptors);
-    std::optional<Utils::FigureDescriptor> getFigure(Utils::ID figureId) const;
-    bool hasFigure(Utils::ID figureId) const noexcept;
-    std::vector<Utils::FigureDescriptor> getAllFigures() const;
-    std::vector<Utils::FigureDescriptor> getAllPoints() const;
-    std::vector<Utils::FigureDescriptor> getAllLines() const;
-    std::vector<Utils::FigureDescriptor> getAllCircles() const;
-    std::vector<Utils::FigureDescriptor> getAllArcs() const;
-    std::vector<Utils::FigureDescriptor> getAllCurves() const;
     [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
         std::optional<ComponentID> componentId = std::nullopt,
         const System::ConstraintDiagnosticOptions& options = {}) const;
@@ -145,9 +164,6 @@ struct DCMManager::Impl {
     [[nodiscard]] RequirementChangeDiagnosis updateRequirementParamWithDiagnosis(
         Utils::ID requirementId, double newParam,
         const System::ConstraintDiagnosticOptions& options = {});
-    const Figures::GeometryStorage& getStorage() const noexcept;
-    Figures::GeometryStorage& storage() noexcept;
-    std::size_t figureCount() const noexcept;
     void clear();
     void setSolveMode(Utils::SolveMode mode) noexcept;
     Utils::SolveMode getSolveMode() const noexcept;
@@ -170,8 +186,6 @@ struct DCMManager::Impl {
     void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
     std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
         System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
-    std::vector<Utils::ID> collectFiguresForRemoval(
-        const std::vector<Utils::ID>& figureIds, bool forceCascade) const;
 };
 } // namespace OurPaintDCM
 #endif

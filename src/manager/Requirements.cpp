@@ -3,7 +3,7 @@
 #include <stdexcept>
 
 namespace OurPaintDCM {
-DCMManager::Impl::Requirements::Requirements(Impl& document) : doc(document), _reqSystem(&document._storage) {}
+DCMManager::Impl::Requirements::Requirements(Impl& document) : doc(document), _reqSystem(&document.geometry._storage) {}
 Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::RequirementDescriptor& descriptor) {
     descriptor.validate();
 
@@ -25,7 +25,7 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
     _requirementRecords[reqId] = storedDesc;
     switch (storedDesc.type) {
         case Utils::RequirementType::ET_FIXPOINT: {
-            auto* point = doc._storage.get<Figures::Point2D>(storedDesc.objectIds[0]);
+            auto* point = doc.geometry._storage.get<Figures::Point2D>(storedDesc.objectIds[0]);
             if (point == nullptr) {
                 throw std::runtime_error("Point not found");
             }
@@ -33,12 +33,12 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
             break;
         }
         case Utils::RequirementType::ET_FIXLINE: {
-            const auto dependencies = doc._storage.getDependencies(storedDesc.objectIds[0]);
+            const auto dependencies = doc.geometry._storage.getDependencies(storedDesc.objectIds[0]);
             if (dependencies.size() != 2) {
                 throw std::runtime_error("Line dependencies are inconsistent");
             }
-            auto* p1 = doc._storage.get<Figures::Point2D>(dependencies[0]);
-            auto* p2 = doc._storage.get<Figures::Point2D>(dependencies[1]);
+            auto* p1 = doc.geometry._storage.get<Figures::Point2D>(dependencies[0]);
+            auto* p2 = doc.geometry._storage.get<Figures::Point2D>(dependencies[1]);
             if (p1 == nullptr || p2 == nullptr) {
                 throw std::runtime_error("Line point not found");
             }
@@ -46,20 +46,20 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
             break;
         }
         case Utils::RequirementType::ET_FIXARC: {
-            for (const auto id : doc._storage.getDependencies(storedDesc.objectIds[0])) {
-                auto* point = doc._storage.get<Figures::Point2D>(id);
+            for (const auto id : doc.geometry._storage.getDependencies(storedDesc.objectIds[0])) {
+                auto* point = doc.geometry._storage.get<Figures::Point2D>(id);
                 _fixedRequirementTargets[reqId].push_back(point->x());
                 _fixedRequirementTargets[reqId].push_back(point->y());
             }
             break;
         }
         case Utils::RequirementType::ET_FIXCIRCLE: {
-            auto* circle = doc._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
-            const auto dependencies = doc._storage.getDependencies(storedDesc.objectIds[0]);
+            auto* circle = doc.geometry._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
+            const auto dependencies = doc.geometry._storage.getDependencies(storedDesc.objectIds[0]);
             if (circle == nullptr || dependencies.size() != 1) {
                 throw std::runtime_error("Circle dependencies are inconsistent");
             }
-            auto* center = doc._storage.get<Figures::Point2D>(dependencies[0]);
+            auto* center = doc.geometry._storage.get<Figures::Point2D>(dependencies[0]);
             if (center == nullptr) {
                 throw std::runtime_error("Circle center not found");
             }
@@ -200,7 +200,7 @@ void DCMManager::Impl::Requirements::pruneRequirementsWithMissingObjects() {
     const auto removed = std::erase_if(_requirementRecords, [this](const auto& entry) {
         const auto& objectIds = entry.second.objectIds;
         const bool stale = std::any_of(objectIds.begin(), objectIds.end(), [this](Utils::ID id) {
-            return !doc._storage.contains(id);
+            return !doc.geometry._storage.contains(id);
         });
         if (stale) {
             _fixedRequirementTargets.erase(entry.first);
