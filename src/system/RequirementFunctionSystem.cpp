@@ -9,7 +9,7 @@ void RequirementFunctionSystem::addFunction(std::shared_ptr<OurPaintDCM::Functio
     _task.reset();
     _variables.clear();
     for (auto* variable : function->getVars())
-        if (std::find(_allVars.begin(),_allVars.end(),variable) == _allVars.end()) _allVars.push_back(variable);
+        if (_allVarSet.insert(variable).second) _allVars.push_back(variable);
     _functions.push_back(std::move(function));
 }
 

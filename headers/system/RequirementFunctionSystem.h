@@ -6,11 +6,13 @@
 #include "ConstraintCompatibilityDiagnosis.h"
 #include "tasks/matrix/SparseLSMTask.h"
 #include <vector>
+#include <unordered_set>
 
 namespace OurPaintDCM::System {
 class RequirementFunctionSystem {
     std::vector<std::shared_ptr<Function::RequirementFunction>> _functions;
     std::vector<VAR> _allVars;
+    std::unordered_set<VAR> _allVarSet;
     mutable std::vector<std::unique_ptr<Variable>> _variables;
     mutable std::unique_ptr<SparseLSMTask> _task;
     const SparseLSMTask& task() const;
@@ -40,7 +42,7 @@ public:
     Utils::SystemStatus diagnose() const { return diagnoseDetailed().status; }
     virtual Diagnosis diagnoseDetailed() const;
     const auto& getFunctions() const { return _functions; }
-    void clear() { _task.reset(); _variables.clear(); _allVars.clear(); _functions.clear(); }
+    void clear() { _task.reset(); _variables.clear(); _allVars.clear(); _allVarSet.clear(); _functions.clear(); }
 protected:
     Diagnosis diagnoseWithVariables(const std::vector<VAR>& coordinates) const;
 };
