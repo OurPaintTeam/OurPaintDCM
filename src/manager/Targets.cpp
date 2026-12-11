@@ -1,13 +1,15 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 using Internal::GeometrySolveState;
 using Internal::saveGeometry;
+
 TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const PointTarget> targets,
-                                             TargetPolicy policy,
-                                             double residualTolerance) {
+                                                             TargetPolicy                 policy,
+                                                             double                       residualTolerance) {
     if (policy != TargetPolicy::Require && policy != TargetPolicy::Prefer) {
         throw std::invalid_argument("Unknown target policy");
     }
@@ -22,7 +24,7 @@ TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const Poi
     saveGeometry(originalGeometry, doc.geometry._storage);
     struct RestoreMode {
         Utils::SolveMode& mode;
-        Utils::SolveMode previous;
+        Utils::SolveMode  previous;
         ~RestoreMode() { mode = previous; }
     } restoreMode{_solveMode, _solveMode};
     _solveMode = Utils::SolveMode::GLOBAL;
@@ -49,14 +51,15 @@ TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const Poi
         });
     };
 
-    const auto fixedGeometry = doc.geometry.collectFixedGeometry();
-    bool relaxed = false;
+    const auto                  fixedGeometry = doc.geometry.collectFixedGeometry();
+    bool                        relaxed       = false;
     std::unordered_set<double*> lockedVars;
     for (const auto& [representative, target] : groupTargets) {
         auto* point = doc.geometry._storage.get<Figures::Point2D>(representative);
         if (doc.geometry.pointGroupHasFixConstraint(representative, fixedGeometry.pointIds)) {
             if (!matches(*point, target)) {
-                if (policy == TargetPolicy::Require) return {};
+                if (policy == TargetPolicy::Require)
+                    return {};
                 relaxed = true;
             }
             continue;
@@ -96,4 +99,4 @@ TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const Poi
     return {true, satisfied, true};
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

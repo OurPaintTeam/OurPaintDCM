@@ -1,8 +1,9 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 DCMManager::Snapshot DCMManager::Impl::snapshot() const {
     Snapshot state;
     state._figures = geometry.getAllFigures();
@@ -21,11 +22,11 @@ DCMManager::Snapshot DCMManager::Impl::snapshot() const {
         }
     }
 
-    state._requirements = requirements.getAllRequirements();
+    state._requirements            = requirements.getAllRequirements();
     state._fixedRequirementTargets = requirements._fixedRequirementTargets;
-    state._nextFigureId = geometry._storage.currentID();
-    state._nextRequirementId = requirements._reqSystem._reqIdGen.current();
-    state._solveMode = solver._solveMode;
+    state._nextFigureId            = geometry._storage.currentID();
+    state._nextRequirementId       = requirements._reqSystem._reqIdGen.current();
+    state._solveMode               = solver._solveMode;
     return state;
 }
 
@@ -75,4 +76,4 @@ void DCMManager::Impl::clear() {
     solver.invalidateSolveCache();
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

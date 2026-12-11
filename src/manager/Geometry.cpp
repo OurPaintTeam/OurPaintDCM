@@ -1,8 +1,9 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& descriptor) {
     descriptor.validate();
 
@@ -14,24 +15,23 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
             throw std::invalid_argument("Figure ID already exists");
         }
         if (descriptor.type != Utils::FigureType::ET_POINT2D && !descriptor.coords.empty()) {
-            throw std::invalid_argument(
-                "Figure with an explicit ID must reference existing points");
+            throw std::invalid_argument("Figure with an explicit ID must reference existing points");
         }
     }
 
-    Utils::ID figureId;
-    std::vector<Utils::ID> relatedFigures;
+    Utils::ID               figureId;
+    std::vector<Utils::ID>  relatedFigures;
     Utils::FigureDescriptor storedDesc = descriptor;
 
     auto registerPoint = [&](Utils::ID pid, double px, double py) {
         Utils::FigureDescriptor pd;
-        pd.type = Utils::FigureType::ET_POINT2D;
-        pd.id = pid;
-        pd.coords = {px, py};
-        pd.x = px;
-        pd.y = py;
+        pd.type             = Utils::FigureType::ET_POINT2D;
+        pd.id               = pid;
+        pd.coords           = {px, py};
+        pd.x                = px;
+        pd.y                = py;
         _figureRecords[pid] = pd;
-        ComponentID c = doc.components.createNewComponent();
+        ComponentID c       = doc.components.createNewComponent();
         doc.components.addFigureToComponent(pid, c);
     };
 
@@ -39,7 +39,7 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
         case Utils::FigureType::ET_POINT2D: {
             const double px = descriptor.coords.size() == 2 ? descriptor.coords[0] : descriptor.x.value();
             const double py = descriptor.coords.size() == 2 ? descriptor.coords[1] : descriptor.y.value();
-            figureId = _storage.createPoint(px, py, descriptor.id);
+            figureId        = _storage.createPoint(px, py, descriptor.id);
             break;
         }
         case Utils::FigureType::ET_LINE: {
@@ -52,16 +52,15 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
                 if (!lineOpt) {
                     throw std::runtime_error("Line creation failed");
                 }
-                figureId = *lineOpt;
-                relatedFigures = {p1Id, p2Id};
+                figureId            = *lineOpt;
+                relatedFigures      = {p1Id, p2Id};
                 storedDesc.pointIds = relatedFigures;
             } else {
-                auto lineOpt = _storage.createLine(
-                    descriptor.pointIds[0], descriptor.pointIds[1], descriptor.id);
+                auto lineOpt = _storage.createLine(descriptor.pointIds[0], descriptor.pointIds[1], descriptor.id);
                 if (!lineOpt) {
                     throw std::runtime_error("Line creation failed");
                 }
-                figureId = *lineOpt;
+                figureId       = *lineOpt;
                 relatedFigures = descriptor.pointIds;
             }
             break;
@@ -74,24 +73,23 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
                 if (!circOpt) {
                     throw std::runtime_error("Circle creation failed");
                 }
-                figureId = *circOpt;
-                relatedFigures = {centerId};
+                figureId            = *circOpt;
+                relatedFigures      = {centerId};
                 storedDesc.pointIds = relatedFigures;
             } else {
-                auto circOpt = _storage.createCircle(
-                    descriptor.pointIds[0], descriptor.radius.value(), descriptor.id);
+                auto circOpt = _storage.createCircle(descriptor.pointIds[0], descriptor.radius.value(), descriptor.id);
                 if (!circOpt) {
                     throw std::runtime_error("Circle creation failed");
                 }
-                figureId = *circOpt;
+                figureId       = *circOpt;
                 relatedFigures = descriptor.pointIds;
             }
             break;
         }
         case Utils::FigureType::ET_ARC: {
             if (descriptor.coords.size() == 6) {
-                const Utils::ID p1Id = _storage.createPoint(descriptor.coords[0], descriptor.coords[1]);
-                const Utils::ID p2Id = _storage.createPoint(descriptor.coords[2], descriptor.coords[3]);
+                const Utils::ID p1Id     = _storage.createPoint(descriptor.coords[0], descriptor.coords[1]);
+                const Utils::ID p2Id     = _storage.createPoint(descriptor.coords[2], descriptor.coords[3]);
                 const Utils::ID centerId = _storage.createPoint(descriptor.coords[4], descriptor.coords[5]);
                 registerPoint(p1Id, descriptor.coords[0], descriptor.coords[1]);
                 registerPoint(p2Id, descriptor.coords[2], descriptor.coords[3]);
@@ -100,8 +98,8 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
                 if (!arcOpt) {
                     throw std::runtime_error("Arc creation failed");
                 }
-                figureId = *arcOpt;
-                relatedFigures = {p1Id, p2Id, centerId};
+                figureId            = *arcOpt;
+                relatedFigures      = {p1Id, p2Id, centerId};
                 storedDesc.pointIds = relatedFigures;
             } else {
                 auto arcOpt = _storage.createArc(
@@ -109,7 +107,7 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
                 if (!arcOpt) {
                     throw std::runtime_error("Arc creation failed");
                 }
-                figureId = *arcOpt;
+                figureId       = *arcOpt;
                 relatedFigures = descriptor.pointIds;
             }
             break;
@@ -124,10 +122,15 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
                     relatedFigures.push_back(pointId);
                 }
             }
-            const auto curveId = _storage.createCurve(descriptor.degree, relatedFigures,
-                descriptor.weights, descriptor.knots, descriptor.periodic, descriptor.id);
-            if (!curveId) throw std::runtime_error("Curve creation failed: invalid control point ID");
-            figureId = *curveId;
+            const auto curveId = _storage.createCurve(descriptor.degree,
+                                                      relatedFigures,
+                                                      descriptor.weights,
+                                                      descriptor.knots,
+                                                      descriptor.periodic,
+                                                      descriptor.id);
+            if (!curveId)
+                throw std::runtime_error("Curve creation failed: invalid control point ID");
+            figureId            = *curveId;
             storedDesc.pointIds = relatedFigures;
             break;
         }
@@ -135,7 +138,7 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
             throw std::invalid_argument("Unsupported figure type for addFigure");
     }
 
-    storedDesc.id = figureId;
+    storedDesc.id            = figureId;
     _figureRecords[figureId] = storedDesc;
 
     ComponentID compId = doc.components.createNewComponent();
@@ -175,8 +178,8 @@ void DCMManager::Impl::Geometry::removeFigures(const std::vector<Utils::ID>& fig
     doc.components.splitComponentsAfterRemoval();
 }
 
-std::vector<Utils::ID> DCMManager::Impl::Geometry::collectFiguresForRemoval(
-    const std::vector<Utils::ID>& figureIds, bool forceCascade) const {
+std::vector<Utils::ID> DCMManager::Impl::Geometry::collectFiguresForRemoval(const std::vector<Utils::ID>& figureIds,
+                                                                            bool forceCascade) const {
     std::unordered_set<Utils::ID> idsToRemove(figureIds.begin(), figureIds.end());
     for (const auto id : figureIds) {
         if (!_storage.contains(id)) {
@@ -208,4 +211,4 @@ std::vector<Utils::ID> DCMManager::Impl::Geometry::collectFiguresForRemoval(
     return result;
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

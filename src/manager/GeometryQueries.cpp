@@ -1,8 +1,9 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 std::optional<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getFigure(Utils::ID figureId) const {
     auto it = _figureRecords.find(figureId);
     if (it == _figureRecords.end() || !_storage.contains(figureId)) {
@@ -18,8 +19,8 @@ std::optional<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getFigure(Uti
                 return std::nullopt;
             }
             desc.coords = {point->x(), point->y()};
-            desc.x = point->x();
-            desc.y = point->y();
+            desc.x      = point->x();
+            desc.y      = point->y();
             break;
         }
         case Utils::FigureType::ET_LINE: {
@@ -54,22 +55,23 @@ std::optional<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getFigure(Uti
                 return std::nullopt;
             }
             desc.coords = {
-                arc->p1->x(), arc->p1->y(), arc->p2->x(), arc->p2->y(),
-                arc->p_center->x(), arc->p_center->y()};
+                arc->p1->x(), arc->p1->y(), arc->p2->x(), arc->p2->y(), arc->p_center->x(), arc->p_center->y()};
             break;
         }
         case Utils::FigureType::ET_CURVE2D: {
             const auto* curve = _storage.get<Figures::Curve2D>(figureId);
-            if (!curve) return std::nullopt;
+            if (!curve)
+                return std::nullopt;
             desc.pointIds = curve->pointIds;
-            desc.degree = curve->degree;
-            desc.weights = curve->weights;
-            desc.knots = curve->knots;
+            desc.degree   = curve->degree;
+            desc.weights  = curve->weights;
+            desc.knots    = curve->knots;
             desc.periodic = curve->periodic;
             desc.coords.clear();
             for (const auto pointId : curve->pointIds) {
                 const auto* point = _storage.get<Figures::Point2D>(pointId);
-                if (!point) return std::nullopt;
+                if (!point)
+                    return std::nullopt;
                 desc.coords.push_back(point->x());
                 desc.coords.push_back(point->y());
             }
@@ -99,7 +101,7 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllFigures()
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllPoints() const {
-    const auto& points = _storage.pointsWithIds();
+    const auto&                          points = _storage.pointsWithIds();
     std::vector<Utils::FigureDescriptor> result;
     result.reserve(points.size());
     for (const auto& ref : points) {
@@ -107,18 +109,18 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllPoints() 
             continue;
         }
         Utils::FigureDescriptor desc;
-        desc.id = ref.id;
-        desc.type = Utils::FigureType::ET_POINT2D;
+        desc.id     = ref.id;
+        desc.type   = Utils::FigureType::ET_POINT2D;
         desc.coords = {ref.ptr->x(), ref.ptr->y()};
-        desc.x = ref.ptr->x();
-        desc.y = ref.ptr->y();
+        desc.x      = ref.ptr->x();
+        desc.y      = ref.ptr->y();
         result.push_back(std::move(desc));
     }
     return result;
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllLines() const {
-    const auto& lines = _storage.linesWithIds();
+    const auto&                          lines = _storage.linesWithIds();
     std::vector<Utils::FigureDescriptor> result;
     result.reserve(lines.size());
     for (const auto& ref : lines) {
@@ -132,17 +134,17 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllLines() c
             continue;
         }
         Utils::FigureDescriptor desc;
-        desc.id = ref.id;
-        desc.type = Utils::FigureType::ET_LINE;
+        desc.id       = ref.id;
+        desc.type     = Utils::FigureType::ET_LINE;
         desc.pointIds = rec->second.pointIds;
-        desc.coords = {p1->x(), p1->y(), p2->x(), p2->y()};
+        desc.coords   = {p1->x(), p1->y(), p2->x(), p2->y()};
         result.push_back(std::move(desc));
     }
     return result;
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllCircles() const {
-    const auto& circles = _storage.circlesWithIds();
+    const auto&                          circles = _storage.circlesWithIds();
     std::vector<Utils::FigureDescriptor> result;
     result.reserve(circles.size());
     for (const auto& ref : circles) {
@@ -155,18 +157,18 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllCircles()
             continue;
         }
         Utils::FigureDescriptor desc;
-        desc.id = ref.id;
-        desc.type = Utils::FigureType::ET_CIRCLE;
+        desc.id       = ref.id;
+        desc.type     = Utils::FigureType::ET_CIRCLE;
         desc.pointIds = rec->second.pointIds;
-        desc.coords = {center->x(), center->y()};
-        desc.radius = ref.ptr->radius;
+        desc.coords   = {center->x(), center->y()};
+        desc.radius   = ref.ptr->radius;
         result.push_back(std::move(desc));
     }
     return result;
 }
 
 std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllArcs() const {
-    const auto& arcs = _storage.arcsWithIds();
+    const auto&                          arcs = _storage.arcsWithIds();
     std::vector<Utils::FigureDescriptor> result;
     result.reserve(arcs.size());
     for (const auto& ref : arcs) {
@@ -174,17 +176,17 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllArcs() co
         if (rec == _figureRecords.end() || rec->second.pointIds.size() < 3 || ref.ptr == nullptr) {
             continue;
         }
-        const Figures::Point2D* p1 = ref.ptr->p1;
-        const Figures::Point2D* p2 = ref.ptr->p2;
+        const Figures::Point2D* p1     = ref.ptr->p1;
+        const Figures::Point2D* p2     = ref.ptr->p2;
         const Figures::Point2D* center = ref.ptr->p_center;
         if (p1 == nullptr || p2 == nullptr || center == nullptr) {
             continue;
         }
         Utils::FigureDescriptor desc;
-        desc.id = ref.id;
-        desc.type = Utils::FigureType::ET_ARC;
+        desc.id       = ref.id;
+        desc.type     = Utils::FigureType::ET_ARC;
         desc.pointIds = rec->second.pointIds;
-        desc.coords = {p1->x(), p1->y(), p2->x(), p2->y(), center->x(), center->y()};
+        desc.coords   = {p1->x(), p1->y(), p2->x(), p2->y(), center->x(), center->y()};
         result.push_back(std::move(desc));
     }
     return result;
@@ -194,21 +196,16 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllCurves() 
     std::vector<Utils::FigureDescriptor> result;
     result.reserve(_storage.curveCount());
     for (const auto& ref : _storage.curvesWithIds()) {
-        if (auto desc = getFigure(ref.id)) result.push_back(std::move(*desc));
+        if (auto desc = getFigure(ref.id))
+            result.push_back(std::move(*desc));
     }
     return result;
 }
 
-const Figures::GeometryStorage& DCMManager::Impl::Geometry::getStorage() const noexcept {
-    return _storage;
-}
+const Figures::GeometryStorage& DCMManager::Impl::Geometry::getStorage() const noexcept { return _storage; }
 
-Figures::GeometryStorage& DCMManager::Impl::Geometry::storage() noexcept {
-    return _storage;
-}
+Figures::GeometryStorage& DCMManager::Impl::Geometry::storage() noexcept { return _storage; }
 
-std::size_t DCMManager::Impl::Geometry::figureCount() const noexcept {
-    return _storage.size();
-}
+std::size_t DCMManager::Impl::Geometry::figureCount() const noexcept { return _storage.size(); }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

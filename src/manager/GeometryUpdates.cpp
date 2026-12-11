@@ -1,8 +1,9 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 DCMManager::Impl::Geometry::FixedGeometry DCMManager::Impl::Geometry::collectFixedGeometry() const {
     FixedGeometry fixed;
 
@@ -13,7 +14,8 @@ DCMManager::Impl::Geometry::FixedGeometry DCMManager::Impl::Geometry::collectFix
         }
 
         const auto& req = it->second;
-        if (req.weight == 0) continue;
+        if (req.weight == 0)
+            continue;
         switch (req.type) {
             case Utils::RequirementType::ET_FIXPOINT:
                 fixed.pointIds.insert(req.objectIds[0]);
@@ -40,9 +42,8 @@ DCMManager::Impl::Geometry::FixedGeometry DCMManager::Impl::Geometry::collectFix
     return fixed;
 }
 
-bool DCMManager::Impl::Geometry::pointGroupHasFixConstraint(
-    Utils::ID pointId,
-    const std::unordered_set<Utils::ID>& fixedPointIds) const {
+bool DCMManager::Impl::Geometry::pointGroupHasFixConstraint(Utils::ID                            pointId,
+                                                            const std::unordered_set<Utils::ID>& fixedPointIds) const {
     const auto coincidentPoints = doc.requirements._reqSystem.getCoincidentPoints(pointId);
     for (const auto& coincidentPointId : coincidentPoints) {
         if (fixedPointIds.contains(coincidentPointId)) {
@@ -52,12 +53,13 @@ bool DCMManager::Impl::Geometry::pointGroupHasFixConstraint(
     return false;
 }
 
-void DCMManager::Impl::Geometry::addDragLocks(Utils::ID figureId,
-                              std::initializer_list<double*> vars,
-                              BatchUpdateContext& context,
-                              bool edited) {
+void DCMManager::Impl::Geometry::addDragLocks(Utils::ID                      figureId,
+                                              std::initializer_list<double*> vars,
+                                              BatchUpdateContext&            context,
+                                              bool                           edited) {
     if (doc.solver._solveMode != Utils::SolveMode::DRAG) {
-        if (edited) doc.solver._pendingEditedFigures.insert(figureId);
+        if (edited)
+            doc.solver._pendingEditedFigures.insert(figureId);
         return;
     }
 
@@ -69,12 +71,15 @@ void DCMManager::Impl::Geometry::addDragLocks(Utils::ID figureId,
     auto [it, inserted] = context.lockedVarsByComponent.try_emplace(comp.value());
     if (inserted) {
         for (const auto id : doc.components.getFiguresInComponent(comp.value())) {
-            if (auto* point = _storage.get<Figures::Point2D>(id)) context.geometryState.savePoint(*point);
-            if (auto* circle = _storage.get<Figures::Circle2D>(id)) context.geometryState.saveCircle(*circle);
+            if (auto* point = _storage.get<Figures::Point2D>(id))
+                context.geometryState.savePoint(*point);
+            if (auto* circle = _storage.get<Figures::Circle2D>(id))
+                context.geometryState.saveCircle(*circle);
         }
     }
     auto& lockedVars = it->second;
-    if (edited) context.editedFiguresByComponent[*comp].insert(figureId);
+    if (edited)
+        context.editedFiguresByComponent[*comp].insert(figureId);
     for (double* var : vars) {
         if (var != nullptr) {
             lockedVars.insert(var);
@@ -123,7 +128,8 @@ void DCMManager::Impl::Geometry::validateCircleUpdate(const Utils::CircleUpdateD
     Utils::requireFinite(descriptor.newCenterX);
     Utils::requireFinite(descriptor.newCenterY);
     Utils::requireNonNegative(descriptor.newRadius);
-    if (descriptor.hasRadiusUpdate()) Utils::requirePositiveRadius(descriptor.newRadius);
+    if (descriptor.hasRadiusUpdate())
+        Utils::requirePositiveRadius(descriptor.newRadius);
     if (_storage.get<Figures::Circle2D>(descriptor.circleId) == nullptr) {
         throw std::runtime_error("Circle not found");
     }
@@ -133,8 +139,12 @@ void DCMManager::Impl::Geometry::validateCircleUpdate(const Utils::CircleUpdateD
 }
 
 void DCMManager::Impl::Geometry::validateArcUpdate(const Utils::ArcUpdateDescriptor& descriptor) const {
-    for (const auto& value : {descriptor.newX1, descriptor.newY1, descriptor.newX2, descriptor.newY2,
-                              descriptor.newCenterX, descriptor.newCenterY}) {
+    for (const auto& value : {descriptor.newX1,
+                              descriptor.newY1,
+                              descriptor.newX2,
+                              descriptor.newY2,
+                              descriptor.newCenterX,
+                              descriptor.newCenterY}) {
         Utils::requireFinite(value);
     }
     if (_storage.get<Figures::Arc2D>(descriptor.arcId) == nullptr) {
@@ -149,7 +159,8 @@ void DCMManager::Impl::Geometry::validateFigureUpdate(const Utils::FigureUpdateD
     Utils::requireFiniteValues(descriptor.coords);
     Utils::requireFinite(descriptor.x);
     Utils::requireFinite(descriptor.y);
-    if (descriptor.radius) Utils::requirePositiveRadius(*descriptor.radius);
+    if (descriptor.radius)
+        Utils::requirePositiveRadius(*descriptor.radius);
     const auto storedType = _storage.getType(descriptor.figureId);
     if (!storedType.has_value()) {
         throw std::runtime_error("Figure not found");
@@ -175,11 +186,11 @@ void DCMManager::Impl::Geometry::validateFigureUpdate(const Utils::FigureUpdateD
             if (!descriptor.coords.empty() && descriptor.coords.size() != 2) {
                 throw std::invalid_argument("Circle update requires 2 center coordinates");
             }
-            validateCircleUpdate({
-                descriptor.figureId,
-                descriptor.coords.size() == 2 ? std::optional<double>{descriptor.coords[0]} : std::nullopt,
-                descriptor.coords.size() == 2 ? std::optional<double>{descriptor.coords[1]} : std::nullopt,
-                descriptor.radius});
+            validateCircleUpdate(
+                {descriptor.figureId,
+                 descriptor.coords.size() == 2 ? std::optional<double>{descriptor.coords[0]} : std::nullopt,
+                 descriptor.coords.size() == 2 ? std::optional<double>{descriptor.coords[1]} : std::nullopt,
+                 descriptor.radius});
             break;
         case Utils::FigureType::ET_ARC:
             if (!descriptor.coords.empty() && descriptor.coords.size() != 6) {
@@ -199,12 +210,12 @@ void DCMManager::Impl::Geometry::validateFigureUpdate(const Utils::FigureUpdateD
 }
 
 void DCMManager::Impl::Geometry::applyPointUpdateNoSolve(const Utils::PointUpdateDescriptor& descriptor,
-                                         const FixedGeometry& fixedGeometry,
-                                         BatchUpdateContext& context) {
+                                                         const FixedGeometry&                fixedGeometry,
+                                                         BatchUpdateContext&                 context) {
     validatePointUpdate(descriptor);
 
     const Utils::ID solvePointId = doc.requirements._reqSystem.resolvePointRepresentative(descriptor.pointId);
-    auto* solvePoint = _storage.get<Figures::Point2D>(solvePointId);
+    auto*           solvePoint   = _storage.get<Figures::Point2D>(solvePointId);
     if (solvePoint == nullptr) {
         throw std::runtime_error("Point not found");
     }
@@ -215,7 +226,9 @@ void DCMManager::Impl::Geometry::applyPointUpdateNoSolve(const Utils::PointUpdat
         return;
     }
 
-    addDragLocks(descriptor.pointId, {solvePoint->ptrX(), solvePoint->ptrY()}, context,
+    addDragLocks(descriptor.pointId,
+                 {solvePoint->ptrX(), solvePoint->ptrY()},
+                 context,
                  descriptor.newX.has_value() || descriptor.newY.has_value());
     if (descriptor.newX.has_value()) {
         solvePoint->x() = descriptor.newX.value();
@@ -228,24 +241,18 @@ void DCMManager::Impl::Geometry::applyPointUpdateNoSolve(const Utils::PointUpdat
 }
 
 void DCMManager::Impl::Geometry::applyLineUpdateNoSolve(const Utils::LineUpdateDescriptor& descriptor,
-                                        const FixedGeometry& fixedGeometry,
-                                        BatchUpdateContext& context) {
+                                                        const FixedGeometry&               fixedGeometry,
+                                                        BatchUpdateContext&                context) {
     validateLineUpdate(descriptor);
 
     const auto dependencies = _storage.getDependencies(descriptor.lineId);
-    applyPointUpdateNoSolve(
-        {dependencies[0], descriptor.newX1, descriptor.newY1},
-        fixedGeometry,
-        context);
-    applyPointUpdateNoSolve(
-        {dependencies[1], descriptor.newX2, descriptor.newY2},
-        fixedGeometry,
-        context);
+    applyPointUpdateNoSolve({dependencies[0], descriptor.newX1, descriptor.newY1}, fixedGeometry, context);
+    applyPointUpdateNoSolve({dependencies[1], descriptor.newX2, descriptor.newY2}, fixedGeometry, context);
 }
 
 void DCMManager::Impl::Geometry::applyCircleUpdateNoSolve(const Utils::CircleUpdateDescriptor& descriptor,
-                                          const FixedGeometry& fixedGeometry,
-                                          BatchUpdateContext& context) {
+                                                          const FixedGeometry&                 fixedGeometry,
+                                                          BatchUpdateContext&                  context) {
     validateCircleUpdate(descriptor);
 
     auto* circle = _storage.get<Figures::Circle2D>(descriptor.circleId);
@@ -256,9 +263,7 @@ void DCMManager::Impl::Geometry::applyCircleUpdateNoSolve(const Utils::CircleUpd
     if (descriptor.hasCenterUpdate()) {
         const auto dependencies = _storage.getDependencies(descriptor.circleId);
         applyPointUpdateNoSolve(
-            {dependencies[0], descriptor.newCenterX, descriptor.newCenterY},
-            fixedGeometry,
-            context);
+            {dependencies[0], descriptor.newCenterX, descriptor.newCenterY}, fixedGeometry, context);
     }
 
     if (!descriptor.hasRadiusUpdate()) {
@@ -274,51 +279,39 @@ void DCMManager::Impl::Geometry::applyCircleUpdateNoSolve(const Utils::CircleUpd
 }
 
 void DCMManager::Impl::Geometry::applyArcUpdateNoSolve(const Utils::ArcUpdateDescriptor& descriptor,
-                                       const FixedGeometry& fixedGeometry,
-                                       BatchUpdateContext& context) {
+                                                       const FixedGeometry&              fixedGeometry,
+                                                       BatchUpdateContext&               context) {
     validateArcUpdate(descriptor);
 
     const auto dependencies = _storage.getDependencies(descriptor.arcId);
-    applyPointUpdateNoSolve(
-        {dependencies[0], descriptor.newX1, descriptor.newY1},
-        fixedGeometry,
-        context);
-    applyPointUpdateNoSolve(
-        {dependencies[1], descriptor.newX2, descriptor.newY2},
-        fixedGeometry,
-        context);
-    applyPointUpdateNoSolve(
-        {dependencies[2], descriptor.newCenterX, descriptor.newCenterY},
-        fixedGeometry,
-        context);
+    applyPointUpdateNoSolve({dependencies[0], descriptor.newX1, descriptor.newY1}, fixedGeometry, context);
+    applyPointUpdateNoSolve({dependencies[1], descriptor.newX2, descriptor.newY2}, fixedGeometry, context);
+    applyPointUpdateNoSolve({dependencies[2], descriptor.newCenterX, descriptor.newCenterY}, fixedGeometry, context);
 }
 
 void DCMManager::Impl::Geometry::applyFigureUpdateNoSolve(const Utils::FigureUpdateDescriptor& descriptor,
-                                          const FixedGeometry& fixedGeometry,
-                                          BatchUpdateContext& context) {
+                                                          const FixedGeometry&                 fixedGeometry,
+                                                          BatchUpdateContext&                  context) {
     validateFigureUpdate(descriptor);
 
     switch (descriptor.type) {
         case Utils::FigureType::ET_POINT2D:
             if (descriptor.coords.size() == 2) {
                 applyPointUpdateNoSolve(
-                    {descriptor.figureId, descriptor.coords[0], descriptor.coords[1]},
-                    fixedGeometry,
-                    context);
+                    {descriptor.figureId, descriptor.coords[0], descriptor.coords[1]}, fixedGeometry, context);
             } else {
                 applyPointUpdateNoSolve({descriptor.figureId, descriptor.x, descriptor.y}, fixedGeometry, context);
             }
             break;
         case Utils::FigureType::ET_LINE:
             if (descriptor.coords.size() == 4) {
-                applyLineUpdateNoSolve(
-                    {descriptor.figureId,
-                     descriptor.coords[0],
-                     descriptor.coords[1],
-                     descriptor.coords[2],
-                     descriptor.coords[3]},
-                    fixedGeometry,
-                    context);
+                applyLineUpdateNoSolve({descriptor.figureId,
+                                        descriptor.coords[0],
+                                        descriptor.coords[1],
+                                        descriptor.coords[2],
+                                        descriptor.coords[3]},
+                                       fixedGeometry,
+                                       context);
             } else {
                 applyLineUpdateNoSolve({descriptor.figureId}, fixedGeometry, context);
             }
@@ -334,16 +327,15 @@ void DCMManager::Impl::Geometry::applyFigureUpdateNoSolve(const Utils::FigureUpd
             break;
         case Utils::FigureType::ET_ARC:
             if (descriptor.coords.size() == 6) {
-                applyArcUpdateNoSolve(
-                    {descriptor.figureId,
-                     descriptor.coords[0],
-                     descriptor.coords[1],
-                     descriptor.coords[2],
-                     descriptor.coords[3],
-                     descriptor.coords[4],
-                     descriptor.coords[5]},
-                    fixedGeometry,
-                    context);
+                applyArcUpdateNoSolve({descriptor.figureId,
+                                       descriptor.coords[0],
+                                       descriptor.coords[1],
+                                       descriptor.coords[2],
+                                       descriptor.coords[3],
+                                       descriptor.coords[4],
+                                       descriptor.coords[5]},
+                                      fixedGeometry,
+                                      context);
             } else {
                 applyArcUpdateNoSolve({descriptor.figureId}, fixedGeometry, context);
             }
@@ -351,10 +343,12 @@ void DCMManager::Impl::Geometry::applyFigureUpdateNoSolve(const Utils::FigureUpd
         case Utils::FigureType::ET_CURVE2D: {
             const auto& points = _storage.get<Figures::Curve2D>(descriptor.figureId)->pointIds;
             for (std::size_t i = 0; i < points.size(); ++i) {
-                applyPointUpdateNoSolve({points[i],
-                    descriptor.coords.empty() ? std::nullopt : std::optional<double>{descriptor.coords[2 * i]},
-                    descriptor.coords.empty() ? std::nullopt : std::optional<double>{descriptor.coords[2 * i + 1]}},
-                    fixedGeometry, context);
+                applyPointUpdateNoSolve(
+                    {points[i],
+                     descriptor.coords.empty() ? std::nullopt : std::optional<double>{descriptor.coords[2 * i]},
+                     descriptor.coords.empty() ? std::nullopt : std::optional<double>{descriptor.coords[2 * i + 1]}},
+                    fixedGeometry,
+                    context);
             }
             break;
         }
@@ -371,7 +365,7 @@ bool DCMManager::Impl::Geometry::updatePoints(const std::vector<Utils::PointUpda
     }
 
     doc.requirements.syncRequirementSystemIfNeeded();
-    const auto fixedGeometry = collectFixedGeometry();
+    const auto         fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
         applyPointUpdateNoSolve(descriptor, fixedGeometry, context);
@@ -393,7 +387,7 @@ bool DCMManager::Impl::Geometry::updateLines(const std::vector<Utils::LineUpdate
     }
 
     doc.requirements.syncRequirementSystemIfNeeded();
-    const auto fixedGeometry = collectFixedGeometry();
+    const auto         fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
         applyLineUpdateNoSolve(descriptor, fixedGeometry, context);
@@ -420,7 +414,7 @@ bool DCMManager::Impl::Geometry::updateCircles(const std::vector<Utils::CircleUp
         doc.requirements.syncRequirementSystemIfNeeded();
     }
 
-    const auto fixedGeometry = collectFixedGeometry();
+    const auto         fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
         applyCircleUpdateNoSolve(descriptor, fixedGeometry, context);
@@ -442,7 +436,7 @@ bool DCMManager::Impl::Geometry::updateArcs(const std::vector<Utils::ArcUpdateDe
     }
 
     doc.requirements.syncRequirementSystemIfNeeded();
-    const auto fixedGeometry = collectFixedGeometry();
+    const auto         fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
         applyArcUpdateNoSolve(descriptor, fixedGeometry, context);
@@ -462,19 +456,18 @@ bool DCMManager::Impl::Geometry::updateFigures(const std::vector<Utils::FigureUp
     bool needsPointResolution = false;
     for (const auto& descriptor : descriptors) {
         validateFigureUpdate(descriptor);
-        needsPointResolution = needsPointResolution ||
-            descriptor.type == Utils::FigureType::ET_POINT2D ||
-            descriptor.type == Utils::FigureType::ET_LINE ||
-            descriptor.type == Utils::FigureType::ET_ARC ||
-            descriptor.type == Utils::FigureType::ET_CURVE2D ||
-            (descriptor.type == Utils::FigureType::ET_CIRCLE && !descriptor.coords.empty());
+        needsPointResolution = needsPointResolution || descriptor.type == Utils::FigureType::ET_POINT2D ||
+                               descriptor.type == Utils::FigureType::ET_LINE ||
+                               descriptor.type == Utils::FigureType::ET_ARC ||
+                               descriptor.type == Utils::FigureType::ET_CURVE2D ||
+                               (descriptor.type == Utils::FigureType::ET_CIRCLE && !descriptor.coords.empty());
     }
 
     if (needsPointResolution || doc.solver._solveMode == Utils::SolveMode::DRAG) {
         doc.requirements.syncRequirementSystemIfNeeded();
     }
 
-    const auto fixedGeometry = collectFixedGeometry();
+    const auto         fixedGeometry = collectFixedGeometry();
     BatchUpdateContext context;
     for (const auto& descriptor : descriptors) {
         applyFigureUpdateNoSolve(descriptor, fixedGeometry, context);
@@ -486,4 +479,4 @@ bool DCMManager::Impl::Geometry::updateFigures(const std::vector<Utils::FigureUp
     return solveDragUpdates(context);
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

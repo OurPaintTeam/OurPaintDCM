@@ -1,9 +1,11 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
+
 DCMManager::Impl::Requirements::Requirements(Impl& document) : doc(document), _reqSystem(&document.geometry._storage) {}
+
 Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::RequirementDescriptor& descriptor) {
     descriptor.validate();
 
@@ -21,8 +23,8 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
     Utils::ID reqId = _reqSystem.addRequirement(descriptor);
 
     Utils::RequirementDescriptor storedDesc = descriptor;
-    storedDesc.id = reqId;
-    _requirementRecords[reqId] = storedDesc;
+    storedDesc.id                           = reqId;
+    _requirementRecords[reqId]              = storedDesc;
     switch (storedDesc.type) {
         case Utils::RequirementType::ET_FIXPOINT: {
             auto* point = doc.geometry._storage.get<Figures::Point2D>(storedDesc.objectIds[0]);
@@ -54,7 +56,7 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
             break;
         }
         case Utils::RequirementType::ET_FIXCIRCLE: {
-            auto* circle = doc.geometry._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
+            auto*      circle       = doc.geometry._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
             const auto dependencies = doc.geometry._storage.getDependencies(storedDesc.objectIds[0]);
             if (circle == nullptr || dependencies.size() != 1) {
                 throw std::runtime_error("Circle dependencies are inconsistent");
@@ -78,9 +80,7 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
     return reqId;
 }
 
-void DCMManager::Impl::Requirements::removeRequirement(Utils::ID reqId) {
-    removeRequirements({reqId});
-}
+void DCMManager::Impl::Requirements::removeRequirement(Utils::ID reqId) { removeRequirements({reqId}); }
 
 void DCMManager::Impl::Requirements::removeRequirements(const std::vector<Utils::ID>& reqIds) {
     if (reqIds.empty()) {
@@ -96,9 +96,7 @@ void DCMManager::Impl::Requirements::removeRequirements(const std::vector<Utils:
         _requirementRecords.erase(reqId);
         _fixedRequirementTargets.erase(reqId);
     }
-    std::erase_if(_requirementOrder, [this](Utils::ID id) {
-        return !_requirementRecords.contains(id);
-    });
+    std::erase_if(_requirementOrder, [this](Utils::ID id) { return !_requirementRecords.contains(id); });
 
     _reqSystemSyncedWithRecords = false;
     doc.components.rebuildComponents();
@@ -115,28 +113,28 @@ void DCMManager::Impl::Requirements::updateRequirementParam(Utils::ID reqId, dou
         throw std::runtime_error("Requirement has no parameter");
     }
 
-    auto updated = it->second;
+    auto updated  = it->second;
     updated.param = newParam;
     updated.validate();
-    it->second.param = newParam;
+    it->second.param            = newParam;
     _reqSystemSyncedWithRecords = false;
     doc.solver.invalidateRequirementSolveCache(reqId);
 }
 
 void DCMManager::Impl::Requirements::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
-    const auto descriptor=getRequirement(reqId);
+    const auto descriptor = getRequirement(reqId);
     if (!descriptor || (descriptor->type != Utils::RequirementType::ET_LINECIRCLETANGENT &&
                         descriptor->type != Utils::RequirementType::ET_ARCLINETANGENT))
         throw std::invalid_argument("Requirement is not a line/circle tangency");
-    updateRequirementParam(reqId,static_cast<double>(side));
+    updateRequirementParam(reqId, static_cast<double>(side));
 }
 
 void DCMManager::Impl::Requirements::updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind) {
-    const auto descriptor=getRequirement(reqId);
+    const auto descriptor = getRequirement(reqId);
     if (!descriptor || (descriptor->type != Utils::RequirementType::ET_CIRCLECIRCLETANGENT &&
                         descriptor->type != Utils::RequirementType::ET_ARCARCTANGENT))
         throw std::invalid_argument("Requirement is not a circle/circle tangency");
-    updateRequirementParam(reqId,static_cast<double>(kind));
+    updateRequirementParam(reqId, static_cast<double>(kind));
 }
 
 void DCMManager::Impl::Requirements::updateRequirementWeight(Utils::ID reqId, double newWeight) {
@@ -144,15 +142,16 @@ void DCMManager::Impl::Requirements::updateRequirementWeight(Utils::ID reqId, do
     if (it == _requirementRecords.end()) {
         throw std::runtime_error("Requirement not found");
     }
-    auto updated = it->second;
+    auto updated   = it->second;
     updated.weight = newWeight;
     updated.validate();
-    it->second.weight = newWeight;
+    it->second.weight           = newWeight;
     _reqSystemSyncedWithRecords = false;
     doc.solver.invalidateRequirementSolveCache(reqId);
 }
 
-std::optional<Utils::RequirementDescriptor> DCMManager::Impl::Requirements::getRequirement(Utils::ID reqId) const noexcept {
+std::optional<Utils::RequirementDescriptor> DCMManager::Impl::Requirements::getRequirement(
+    Utils::ID reqId) const noexcept {
     auto it = _requirementRecords.find(reqId);
     if (it != _requirementRecords.end()) {
         return it->second;
@@ -199,9 +198,8 @@ void DCMManager::Impl::Requirements::syncRequirementSystemIfNeeded() {
 void DCMManager::Impl::Requirements::pruneRequirementsWithMissingObjects() {
     const auto removed = std::erase_if(_requirementRecords, [this](const auto& entry) {
         const auto& objectIds = entry.second.objectIds;
-        const bool stale = std::any_of(objectIds.begin(), objectIds.end(), [this](Utils::ID id) {
-            return !doc.geometry._storage.contains(id);
-        });
+        const bool  stale     = std::any_of(
+            objectIds.begin(), objectIds.end(), [this](Utils::ID id) { return !doc.geometry._storage.contains(id); });
         if (stale) {
             _fixedRequirementTargets.erase(entry.first);
         }
@@ -211,9 +209,7 @@ void DCMManager::Impl::Requirements::pruneRequirementsWithMissingObjects() {
         return;
     }
 
-    std::erase_if(_requirementOrder, [this](Utils::ID id) {
-        return !_requirementRecords.contains(id);
-    });
+    std::erase_if(_requirementOrder, [this](Utils::ID id) { return !_requirementRecords.contains(id); });
     _reqSystemSyncedWithRecords = false;
 }
 
@@ -227,8 +223,6 @@ System::RequirementSystem& DCMManager::Impl::Requirements::requirementSystem() {
     return _reqSystem;
 }
 
-std::size_t DCMManager::Impl::Requirements::requirementCount() const noexcept {
-    return _requirementRecords.size();
-}
+std::size_t DCMManager::Impl::Requirements::requirementCount() const noexcept { return _requirementRecords.size(); }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

@@ -1,11 +1,10 @@
-#include "ManagerImpl.h"
 #include <algorithm>
 #include <stdexcept>
+#include "ManagerImpl.h"
 
 namespace OurPaintDCM {
-std::size_t DCMManager::Impl::Components::getComponentCount() const noexcept {
-    return _activeComponentCount;
-}
+
+std::size_t DCMManager::Impl::Components::getComponentCount() const noexcept { return _activeComponentCount; }
 
 std::optional<ComponentID> DCMManager::Impl::Components::getComponentForFigure(Utils::ID figureId) const noexcept {
     auto it = _figureToComponent.find(figureId);
@@ -28,7 +27,7 @@ std::vector<Utils::ID> DCMManager::Impl::Components::getRequirementsInComponent(
     }
 
     std::vector<Utils::ID> result;
-    const auto& compFigures = _components[componentId];
+    const auto&            compFigures = _components[componentId];
 
     for (const auto& reqId : doc.requirements._requirementOrder) {
         const auto it = doc.requirements._requirementRecords.find(reqId);
@@ -62,9 +61,10 @@ std::vector<std::vector<Utils::ID>> DCMManager::Impl::Components::getAllComponen
 void DCMManager::Impl::Components::clear() {
     _figureToComponent.clear();
     _components.clear();
-    _nextComponentId = 0;
+    _nextComponentId      = 0;
     _activeComponentCount = 0;
 }
+
 void DCMManager::Impl::Components::rebuildComponents() {
     clear();
 
@@ -104,9 +104,10 @@ void DCMManager::Impl::Components::mergeComponents(const std::vector<Utils::ID>&
         return;
     }
 
-    const ComponentID targetCompId = *std::max_element(
-        componentsToMerge.begin(), componentsToMerge.end(),
-        [&](ComponentID lhs, ComponentID rhs) { return _components[lhs].size() < _components[rhs].size(); });
+    const ComponentID targetCompId =
+        *std::max_element(componentsToMerge.begin(), componentsToMerge.end(), [&](ComponentID lhs, ComponentID rhs) {
+            return _components[lhs].size() < _components[rhs].size();
+        });
     auto targetIt = componentsToMerge.begin();
     while (targetIt != componentsToMerge.end()) {
         ComponentID srcCompId = *targetIt;
@@ -126,9 +127,7 @@ void DCMManager::Impl::Components::mergeComponents(const std::vector<Utils::ID>&
     }
 }
 
-void DCMManager::Impl::Components::splitComponentsAfterRemoval() {
-    rebuildComponents();
-}
+void DCMManager::Impl::Components::splitComponentsAfterRemoval() { rebuildComponents(); }
 
 ComponentID DCMManager::Impl::Components::createNewComponent() {
     ComponentID id = _nextComponentId++;
@@ -159,4 +158,4 @@ void DCMManager::Impl::Components::removeFigureFromComponent(Utils::ID figureId)
     }
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM

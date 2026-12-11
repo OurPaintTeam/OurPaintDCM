@@ -1,17 +1,16 @@
 #include "DCMManager.h"
 #include "manager/ManagerImpl.h"
-namespace OurPaintDCM {
-DCMManager::DCMManager() : _impl(std::make_unique<Impl>()) {}
-DCMManager::~DCMManager() = default;
-DCMManager::DCMManager(DCMManager&&) noexcept = default;
-DCMManager& DCMManager::operator=(DCMManager&&) noexcept = default;
-DCMManager::Snapshot DCMManager::snapshot() const {
-    return _impl->snapshot();
-}
 
-void DCMManager::restoreSnapshot(const Snapshot& state) {
-    _impl->restoreSnapshot(state);
-}
+namespace OurPaintDCM {
+
+DCMManager::DCMManager() : _impl(std::make_unique<Impl>()) {}
+DCMManager::~DCMManager()                                = default;
+DCMManager::DCMManager(DCMManager&&) noexcept            = default;
+DCMManager& DCMManager::operator=(DCMManager&&) noexcept = default;
+
+DCMManager::Snapshot DCMManager::snapshot() const { return _impl->snapshot(); }
+
+void DCMManager::restoreSnapshot(const Snapshot& state) { _impl->restoreSnapshot(state); }
 
 Utils::ID DCMManager::addFigure(const Utils::FigureDescriptor& descriptor) {
     return _impl->geometry.addFigure(descriptor);
@@ -69,41 +68,25 @@ std::optional<Utils::FigureDescriptor> DCMManager::getFigure(Utils::ID figureId)
     return _impl->geometry.getFigure(figureId);
 }
 
-bool DCMManager::hasFigure(Utils::ID figureId) const noexcept {
-    return _impl->geometry.hasFigure(figureId);
-}
+bool DCMManager::hasFigure(Utils::ID figureId) const noexcept { return _impl->geometry.hasFigure(figureId); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllFigures() const {
-    return _impl->geometry.getAllFigures();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllFigures() const { return _impl->geometry.getAllFigures(); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllPoints() const {
-    return _impl->geometry.getAllPoints();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllPoints() const { return _impl->geometry.getAllPoints(); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllLines() const {
-    return _impl->geometry.getAllLines();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllLines() const { return _impl->geometry.getAllLines(); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllCircles() const {
-    return _impl->geometry.getAllCircles();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllCircles() const { return _impl->geometry.getAllCircles(); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllArcs() const {
-    return _impl->geometry.getAllArcs();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllArcs() const { return _impl->geometry.getAllArcs(); }
 
-std::vector<Utils::FigureDescriptor> DCMManager::getAllCurves() const {
-    return _impl->geometry.getAllCurves();
-}
+std::vector<Utils::FigureDescriptor> DCMManager::getAllCurves() const { return _impl->geometry.getAllCurves(); }
 
 Utils::ID DCMManager::addRequirement(const Utils::RequirementDescriptor& descriptor) {
     return _impl->requirements.addRequirement(descriptor);
 }
 
-void DCMManager::removeRequirement(Utils::ID reqId) {
-    _impl->requirements.removeRequirement(reqId);
-}
+void DCMManager::removeRequirement(Utils::ID reqId) { _impl->requirements.removeRequirement(reqId); }
 
 void DCMManager::removeRequirements(const std::vector<Utils::ID>& reqIds) {
     _impl->requirements.removeRequirements(reqIds);
@@ -129,17 +112,13 @@ std::optional<Utils::RequirementDescriptor> DCMManager::getRequirement(Utils::ID
     return _impl->requirements.getRequirement(reqId);
 }
 
-bool DCMManager::hasRequirement(Utils::ID reqId) const noexcept {
-    return _impl->requirements.hasRequirement(reqId);
-}
+bool DCMManager::hasRequirement(Utils::ID reqId) const noexcept { return _impl->requirements.hasRequirement(reqId); }
 
 std::vector<Utils::RequirementDescriptor> DCMManager::getAllRequirements() const {
     return _impl->requirements.getAllRequirements();
 }
 
-std::size_t DCMManager::getComponentCount() const noexcept {
-    return _impl->components.getComponentCount();
-}
+std::size_t DCMManager::getComponentCount() const noexcept { return _impl->components.getComponentCount(); }
 
 std::optional<ComponentID> DCMManager::getComponentForFigure(Utils::ID figureId) const noexcept {
     return _impl->components.getComponentForFigure(figureId);
@@ -158,83 +137,68 @@ std::vector<std::vector<Utils::ID>> DCMManager::getAllComponents() const {
 }
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraints(
-    std::optional<ComponentID> componentId, const System::ConstraintDiagnosticOptions& options) const {
+    std::optional<ComponentID>                 componentId,
+    const System::ConstraintDiagnosticOptions& options) const {
     return _impl->diagnostics.diagnoseConstraints(componentId, options);
 }
 
 std::vector<ComponentConstraintDiagnosis> DCMManager::diagnoseConstraintsWithLimits(
-    const System::ConstraintDiagnosticLimits& limits, std::optional<ComponentID> componentId,
+    const System::ConstraintDiagnosticLimits&  limits,
+    std::optional<ComponentID>                 componentId,
     const System::ConstraintDiagnosticOptions& options) const {
     return _impl->diagnostics.diagnoseConstraintsWithLimits(limits, componentId, options);
 }
 
-RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(
-    const Utils::RequirementDescriptor& descriptor, const System::ConstraintDiagnosticOptions& options) {
+RequirementChangeDiagnosis DCMManager::addRequirementWithDiagnosis(const Utils::RequirementDescriptor& descriptor,
+                                                                   const System::ConstraintDiagnosticOptions& options) {
     return _impl->diagnostics.addRequirementWithDiagnosis(descriptor, options);
 }
 
-RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(Utils::ID requirementId,
-    double newParam, const System::ConstraintDiagnosticOptions& options) {
+RequirementChangeDiagnosis DCMManager::updateRequirementParamWithDiagnosis(
+    Utils::ID                                  requirementId,
+    double                                     newParam,
+    const System::ConstraintDiagnosticOptions& options) {
     return _impl->diagnostics.updateRequirementParamWithDiagnosis(requirementId, newParam, options);
 }
 
-const Figures::GeometryStorage& DCMManager::getStorage() const noexcept {
-    return _impl->geometry.getStorage();
-}
+const Figures::GeometryStorage& DCMManager::getStorage() const noexcept { return _impl->geometry.getStorage(); }
 
 const System::RequirementSystem& DCMManager::getRequirementSystem() const {
     return _impl->requirements.getRequirementSystem();
 }
 
-Figures::GeometryStorage& DCMManager::storage() noexcept {
-    return _impl->geometry.storage();
-}
+Figures::GeometryStorage& DCMManager::storage() noexcept { return _impl->geometry.storage(); }
 
-System::RequirementSystem& DCMManager::requirementSystem() {
-    return _impl->requirements.requirementSystem();
-}
+System::RequirementSystem& DCMManager::requirementSystem() { return _impl->requirements.requirementSystem(); }
 
-std::size_t DCMManager::figureCount() const noexcept {
-    return _impl->geometry.figureCount();
-}
+std::size_t DCMManager::figureCount() const noexcept { return _impl->geometry.figureCount(); }
 
-std::size_t DCMManager::requirementCount() const noexcept {
-    return _impl->requirements.requirementCount();
-}
+std::size_t DCMManager::requirementCount() const noexcept { return _impl->requirements.requirementCount(); }
 
-void DCMManager::clear() {
-    _impl->clear();
-}
+void DCMManager::clear() { _impl->clear(); }
 
-void DCMManager::setSolveMode(Utils::SolveMode mode) noexcept {
-    _impl->solver.setSolveMode(mode);
-}
+void DCMManager::setSolveMode(Utils::SolveMode mode) noexcept { _impl->solver.setSolveMode(mode); }
 
-Utils::SolveMode DCMManager::getSolveMode() const noexcept {
-    return _impl->solver.getSolveMode();
-}
+Utils::SolveMode DCMManager::getSolveMode() const noexcept { return _impl->solver.getSolveMode(); }
 
-void DCMManager::setSolver(Utils::SolverType solver) noexcept {
-    _impl->solver.setSolver(solver);
-}
+void DCMManager::setSolver(Utils::SolverType solver) noexcept { _impl->solver.setSolver(solver); }
 
-Utils::SolverType DCMManager::getSolver() const noexcept {
-    return _impl->solver.getSolver();
-}
+Utils::SolverType DCMManager::getSolver() const noexcept { return _impl->solver.getSolver(); }
 
 bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTolerance) {
     return _impl->solver.solve(componentId, residualTolerance);
 }
 
-ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID> componentId,
-    double residualTolerance, const System::ConstraintDiagnosticOptions& options) {
+ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID>                 componentId,
+                                                        double                                     residualTolerance,
+                                                        const System::ConstraintDiagnosticOptions& options) {
     return _impl->diagnostics.solveWithDiagnosis(componentId, residualTolerance, options);
 }
 
 TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targets,
-                                             TargetPolicy policy,
-                                             double residualTolerance) {
+                                               TargetPolicy                 policy,
+                                               double                       residualTolerance) {
     return _impl->solver.solveWithTargets(targets, policy, residualTolerance);
 }
 
-} // namespace OurPaintDCM
+}  // namespace OurPaintDCM
