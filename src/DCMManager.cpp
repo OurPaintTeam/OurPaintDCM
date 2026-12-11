@@ -232,7 +232,7 @@ void DCMManager::invalidateSolveCache() noexcept {
     _solveCache->components.clear();
 }
 
-void DCMManager::invalidateRequirementSolveCache(Utils::ID requirementId) {
+void DCMManager::invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged) {
     const auto& objects = _requirementRecords.at(requirementId).objectIds;
     const auto componentId = objects.empty() ? std::nullopt : getComponentForFigure(objects.front());
     if (!componentId) {
@@ -240,11 +240,18 @@ void DCMManager::invalidateRequirementSolveCache(Utils::ID requirementId) {
         return;
     }
     if (!_solveCache) return;
+    const auto affected = [&](ComponentID id) {
+        return id == *componentId ||
+            (topologyChanged && (id >= _components.size() || _components[id].empty()));
+    };
     std::erase_if(_solveCache->entries, [&](const auto& entry) {
-        return !entry.first.componentId || entry.first.componentId == componentId;
+        return !entry.first.componentId || affected(*entry.first.componentId);
     });
-    if (const auto found = _solveCache->components.find(*componentId); found != _solveCache->components.end())
+    if (topologyChanged) {
+        std::erase_if(_solveCache->components, [&](const auto& entry) { return affected(entry.first); });
+    } else if (const auto found = _solveCache->components.find(*componentId); found != _solveCache->components.end()) {
         found->second.needsRebuild = true;
+    }
 }
 
 Utils::ID DCMManager::addFigure(const Utils::FigureDescriptor& descriptor) {
@@ -1167,7 +1174,7 @@ Utils::ID DCMManager::addRequirement(const Utils::RequirementDescriptor& descrip
     _requirementOrder.push_back(reqId);
 
     mergeComponents(descriptor.objectIds);
-    invalidateSolveCache();
+    invalidateRequirementSolveCache(reqId, true);
 
     return reqId;
 }

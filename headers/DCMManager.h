@@ -468,7 +468,7 @@ private:
                              double residualTolerance = 1e-6,
                              std::span<const Utils::ID> editedFigures = {});
     void invalidateSolveCache() noexcept;
-    void invalidateRequirementSolveCache(Utils::ID requirementId);
+    void invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged = false);
     void forgetEditedFigures(std::optional<ComponentID> componentId);
 
     Figures::GeometryStorage _storage;
