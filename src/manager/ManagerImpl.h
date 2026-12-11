@@ -128,20 +128,49 @@ struct DCMManager::Impl {
         void removeFigureFromComponent(Utils::ID figureId);
     };
 
-    struct SolveCache;
+    struct Solver {
+    private:
+        struct Cache;
+        mutable std::unique_ptr<Cache> _solveCache;
+    public:
+        Impl& doc;
+        Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
+        Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
+        std::unordered_set<Utils::ID> _pendingEditedFigures;
+        explicit Solver(Impl& document);
+        ~Solver();
+        struct ComponentBindings {
+            const System::RequirementSystem& system;
+            const std::optional<System::ConstraintDecomposition>& decomposition;
+        };
+        ComponentBindings componentBindings(ComponentID id, System::GeometryPolicy policy) const;
+        void invalidateSolveCache() noexcept;
+        void invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged = false);
+        void setSolveMode(Utils::SolveMode mode) noexcept;
+        Utils::SolveMode getSolveMode() const noexcept;
+        void setSolver(Utils::SolverType solver) noexcept;
+        Utils::SolverType getSolver() const noexcept;
+        bool solve(std::optional<ComponentID> componentId = std::nullopt,
+                   double residualTolerance = 1e-6);
+        void forgetEditedFigures(std::optional<ComponentID> componentId);
+        TargetSolveResult solveWithTargets(std::span<const PointTarget> targets,
+                                          TargetPolicy policy = TargetPolicy::Require,
+                                          double residualTolerance = 1e-6);
+        bool solveWithLockedVars(std::optional<ComponentID> componentId,
+                                 const std::unordered_set<double*>& lockedVars,
+                                 double residualTolerance = 1e-6,
+                                 std::span<const Utils::ID> editedFigures = {});
+        void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
+        std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
+            System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
+    };
+
     Geometry geometry{*this};
     Requirements requirements{*this};
     Components components{*this};
-    Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
-    Utils::SolverType _solverType = Utils::SolverType::LEVENBERG_MARQUARDT;
-    mutable std::unique_ptr<SolveCache> _solveCache;
-    std::unordered_set<Utils::ID> _pendingEditedFigures;
-    Impl();
-    ~Impl();
+    Solver solver{*this};
     [[nodiscard]] Snapshot snapshot() const;
     void restoreSnapshot(const Snapshot& state);
-    void invalidateSolveCache() noexcept;
-    void invalidateRequirementSolveCache(Utils::ID requirementId, bool topologyChanged = false);
     [[nodiscard]] std::vector<ComponentConstraintDiagnosis> diagnoseConstraints(
         std::optional<ComponentID> componentId = std::nullopt,
         const System::ConstraintDiagnosticOptions& options = {}) const;
@@ -165,27 +194,10 @@ struct DCMManager::Impl {
         Utils::ID requirementId, double newParam,
         const System::ConstraintDiagnosticOptions& options = {});
     void clear();
-    void setSolveMode(Utils::SolveMode mode) noexcept;
-    Utils::SolveMode getSolveMode() const noexcept;
-    void setSolver(Utils::SolverType solver) noexcept;
-    Utils::SolverType getSolver() const noexcept;
-    bool solve(std::optional<ComponentID> componentId = std::nullopt,
-               double residualTolerance = 1e-6);
     [[nodiscard]] ConstraintSolveDiagnosis solveWithDiagnosis(
         std::optional<ComponentID> componentId = std::nullopt,
         double residualTolerance = 1e-6,
         const System::ConstraintDiagnosticOptions& options = {});
-    void forgetEditedFigures(std::optional<ComponentID> componentId);
-    TargetSolveResult solveWithTargets(std::span<const PointTarget> targets,
-                                      TargetPolicy policy = TargetPolicy::Require,
-                                      double residualTolerance = 1e-6);
-    bool solveWithLockedVars(std::optional<ComponentID> componentId,
-                             const std::unordered_set<double*>& lockedVars,
-                             double residualTolerance = 1e-6,
-                             std::span<const Utils::ID> editedFigures = {});
-    void prepareComponentBindings(ComponentID componentId, System::GeometryPolicy geometryPolicy) const;
-    std::unique_ptr<System::RequirementSystem> buildSubsystem(ComponentID componentId,
-        System::GeometryPolicy geometryPolicy = System::GeometryPolicy::APPLY_ASSIGNMENTS) const;
 };
 } // namespace OurPaintDCM
 #endif

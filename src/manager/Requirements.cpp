@@ -73,7 +73,7 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
     _requirementOrder.push_back(reqId);
 
     doc.components.mergeComponents(descriptor.objectIds);
-    doc.invalidateRequirementSolveCache(reqId, true);
+    doc.solver.invalidateRequirementSolveCache(reqId, true);
 
     return reqId;
 }
@@ -102,7 +102,7 @@ void DCMManager::Impl::Requirements::removeRequirements(const std::vector<Utils:
 
     _reqSystemSyncedWithRecords = false;
     doc.components.rebuildComponents();
-    doc.invalidateSolveCache();
+    doc.solver.invalidateSolveCache();
 }
 
 void DCMManager::Impl::Requirements::updateRequirementParam(Utils::ID reqId, double newParam) {
@@ -120,7 +120,7 @@ void DCMManager::Impl::Requirements::updateRequirementParam(Utils::ID reqId, dou
     updated.validate();
     it->second.param = newParam;
     _reqSystemSyncedWithRecords = false;
-    doc.invalidateRequirementSolveCache(reqId);
+    doc.solver.invalidateRequirementSolveCache(reqId);
 }
 
 void DCMManager::Impl::Requirements::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
@@ -149,7 +149,7 @@ void DCMManager::Impl::Requirements::updateRequirementWeight(Utils::ID reqId, do
     updated.validate();
     it->second.weight = newWeight;
     _reqSystemSyncedWithRecords = false;
-    doc.invalidateRequirementSolveCache(reqId);
+    doc.solver.invalidateRequirementSolveCache(reqId);
 }
 
 std::optional<Utils::RequirementDescriptor> DCMManager::Impl::Requirements::getRequirement(Utils::ID reqId) const noexcept {

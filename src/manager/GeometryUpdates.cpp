@@ -56,8 +56,8 @@ void DCMManager::Impl::Geometry::addDragLocks(Utils::ID figureId,
                               std::initializer_list<double*> vars,
                               BatchUpdateContext& context,
                               bool edited) {
-    if (doc._solveMode != Utils::SolveMode::DRAG) {
-        if (edited) doc._pendingEditedFigures.insert(figureId);
+    if (doc.solver._solveMode != Utils::SolveMode::DRAG) {
+        if (edited) doc.solver._pendingEditedFigures.insert(figureId);
         return;
     }
 
@@ -88,13 +88,13 @@ bool DCMManager::Impl::Geometry::solveDragUpdates(BatchUpdateContext& context) {
         if (const auto found = context.editedFiguresByComponent.find(componentId);
             found != context.editedFiguresByComponent.end())
             edited.assign(found->second.begin(), found->second.end());
-        if (!doc.solveWithLockedVars(componentId, lockedVars, 1e-6, edited) &&
-            (lockedVars.empty() || !doc.solveWithLockedVars(componentId, {}, 1e-6, edited))) {
+        if (!doc.solver.solveWithLockedVars(componentId, lockedVars, 1e-6, edited) &&
+            (lockedVars.empty() || !doc.solver.solveWithLockedVars(componentId, {}, 1e-6, edited))) {
             return false;
         }
     }
     for (const auto& [componentId, lockedVars] : context.lockedVarsByComponent)
-        doc.forgetEditedFigures(componentId);
+        doc.solver.forgetEditedFigures(componentId);
     context.geometryState.accept();
     return true;
 }
@@ -416,7 +416,7 @@ bool DCMManager::Impl::Geometry::updateCircles(const std::vector<Utils::CircleUp
         needsPointResolution = needsPointResolution || descriptor.hasCenterUpdate();
     }
 
-    if (needsPointResolution || doc._solveMode == Utils::SolveMode::DRAG) {
+    if (needsPointResolution || doc.solver._solveMode == Utils::SolveMode::DRAG) {
         doc.requirements.syncRequirementSystemIfNeeded();
     }
 
@@ -470,7 +470,7 @@ bool DCMManager::Impl::Geometry::updateFigures(const std::vector<Utils::FigureUp
             (descriptor.type == Utils::FigureType::ET_CIRCLE && !descriptor.coords.empty());
     }
 
-    if (needsPointResolution || doc._solveMode == Utils::SolveMode::DRAG) {
+    if (needsPointResolution || doc.solver._solveMode == Utils::SolveMode::DRAG) {
         doc.requirements.syncRequirementSystemIfNeeded();
     }
 

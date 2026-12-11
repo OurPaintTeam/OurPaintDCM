@@ -147,7 +147,7 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
     }
 
     doc.requirements._reqSystemSyncedWithRecords = false;
-    doc.invalidateSolveCache();
+    doc.solver.invalidateSolveCache();
     return figureId;
 }
 
@@ -161,13 +161,13 @@ void DCMManager::Impl::Geometry::removeFigures(const std::vector<Utils::ID>& fig
     }
     const auto idsToRemove = collectFiguresForRemoval(figureIds, forceCascade);
 
-    doc.invalidateSolveCache();
+    doc.solver.invalidateSolveCache();
     static_cast<System::RequirementFunctionSystem&>(doc.requirements._reqSystem).clear();
     doc.requirements._reqSystemSyncedWithRecords = false;
     for (const auto id : idsToRemove) {
         (void)_storage.remove(id);
         _figureRecords.erase(id);
-        doc._pendingEditedFigures.erase(id);
+        doc.solver._pendingEditedFigures.erase(id);
         doc.components.removeFigureFromComponent(id);
     }
 

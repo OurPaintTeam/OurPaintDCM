@@ -207,23 +207,23 @@ void DCMManager::clear() {
 }
 
 void DCMManager::setSolveMode(Utils::SolveMode mode) noexcept {
-    _impl->setSolveMode(mode);
+    _impl->solver.setSolveMode(mode);
 }
 
 Utils::SolveMode DCMManager::getSolveMode() const noexcept {
-    return _impl->getSolveMode();
+    return _impl->solver.getSolveMode();
 }
 
 void DCMManager::setSolver(Utils::SolverType solver) noexcept {
-    _impl->setSolver(solver);
+    _impl->solver.setSolver(solver);
 }
 
 Utils::SolverType DCMManager::getSolver() const noexcept {
-    return _impl->getSolver();
+    return _impl->solver.getSolver();
 }
 
 bool DCMManager::solve(std::optional<ComponentID> componentId, double residualTolerance) {
-    return _impl->solve(componentId, residualTolerance);
+    return _impl->solver.solve(componentId, residualTolerance);
 }
 
 ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentID> componentId,
@@ -234,7 +234,7 @@ ConstraintSolveDiagnosis DCMManager::solveWithDiagnosis(std::optional<ComponentI
 TargetSolveResult DCMManager::solveWithTargets(std::span<const PointTarget> targets,
                                              TargetPolicy policy,
                                              double residualTolerance) {
-    return _impl->solveWithTargets(targets, policy, residualTolerance);
+    return _impl->solver.solveWithTargets(targets, policy, residualTolerance);
 }
 
 } // namespace OurPaintDCM
