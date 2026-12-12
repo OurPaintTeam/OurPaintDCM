@@ -38,6 +38,9 @@ public:
     static std::shared_ptr<RequirementFunction> createEllipseRadiusY(EllipseVariables ellipse, double radius);
     static std::shared_ptr<RequirementFunction> createEllipseDiameterX(EllipseVariables ellipse, double diameter);
     static std::shared_ptr<RequirementFunction> createEllipseDiameterY(EllipseVariables ellipse, double diameter);
+    static std::shared_ptr<RequirementFunction> createEqualEllipseRadiusX(EllipseVariables a, EllipseVariables b);
+    static std::shared_ptr<RequirementFunction> createEqualEllipseRadiusY(EllipseVariables a, EllipseVariables b);
+    static std::vector<std::shared_ptr<RequirementFunction>> createEqualEllipseRadii(EllipseVariables a, EllipseVariables b);
     static std::shared_ptr<RequirementFunction> createEllipseAngle(EllipseVariables ellipse, double radians);
 
     struct CurveEndpoint {

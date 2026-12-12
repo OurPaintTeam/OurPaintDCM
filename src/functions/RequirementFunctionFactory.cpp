@@ -471,6 +471,17 @@ Binding RequirementFunctionFactory::createEllipseDiameterX(EllipseVariables e, d
 Binding RequirementFunctionFactory::createEllipseDiameterY(EllipseVariables e, double diameter) {
     return bind<CircleRadiusError>(ET_ELLIPSEDIAMETERY, {e.radiusY}, diameter / 2);
 }
+Binding RequirementFunctionFactory::createEqualEllipseRadiusX(EllipseVariables a, EllipseVariables b) {
+    return bind<EqualRadiusError>(ET_EQUALELLIPSERADIUSX, {a.radiusX, b.radiusX});
+}
+Binding RequirementFunctionFactory::createEqualEllipseRadiusY(EllipseVariables a, EllipseVariables b) {
+    return bind<EqualRadiusError>(ET_EQUALELLIPSERADIUSY, {a.radiusY, b.radiusY});
+}
+std::vector<Binding> RequirementFunctionFactory::createEqualEllipseRadii(EllipseVariables a, EllipseVariables b) {
+    return {bind<EqualRadiusError>(ET_EQUALELLIPSERADII, {a.radiusX, b.radiusX}),
+            bind<EqualRadiusError>(ET_EQUALELLIPSERADII, {a.radiusY, b.radiusY})};
+}
+
 Binding RequirementFunctionFactory::createEllipseAngle(EllipseVariables e, double radians) {
     return std::make_shared<RequirementFunction>(ET_ELLIPSEANGLE, Math::ellipseAngleError(e.angle, radians));
 }

@@ -277,6 +277,15 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
         case Utils::RequirementType::ET_ELLIPSEDIAMETERY:
             functions.push_back(Factory::createEllipseDiameterY(resolveEllipse(ids[0]), *entry.param));
             break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADIUSX:
+            functions.push_back(Factory::createEqualEllipseRadiusX(resolveEllipse(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADIUSY:
+            functions.push_back(Factory::createEqualEllipseRadiusY(resolveEllipse(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADII:
+            functions = Factory::createEqualEllipseRadii(resolveEllipse(ids[0]), resolveEllipse(ids[1]));
+            break;
         case Utils::RequirementType::ET_ELLIPSEANGLE:
             functions.push_back(Factory::createEllipseAngle(resolveEllipse(ids[0]), *entry.param));
             break;
@@ -955,6 +964,18 @@ void RequirementSystem::addEllipseDiameterY(Utils::ID ellipse, double diameter) 
 
 void RequirementSystem::addEllipseAngle(Utils::ID ellipse, double radians) {
     addRequirement(Utils::RequirementDescriptor::ellipseAngle(ellipse, radians));
+}
+
+void RequirementSystem::addEqualEllipseRadiusX(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadiusX(first, second));
+}
+
+void RequirementSystem::addEqualEllipseRadiusY(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadiusY(first, second));
+}
+
+void RequirementSystem::addEqualEllipseRadii(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadii(first, second));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

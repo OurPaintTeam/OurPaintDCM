@@ -222,6 +222,9 @@ public:
     void addEllipseDiameterX(Utils::ID ellipse, double diameter);
     void addEllipseDiameterY(Utils::ID ellipse, double diameter);
     void addEllipseAngle(Utils::ID ellipse, double radians);
+    void addEqualEllipseRadiusX(Utils::ID first, Utils::ID second);
+    void addEqualEllipseRadiusY(Utils::ID first, Utils::ID second);
+    void addEqualEllipseRadii(Utils::ID first, Utils::ID second);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

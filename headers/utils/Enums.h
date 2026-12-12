@@ -133,7 +133,13 @@ enum class RequirementType: uint8_t {
     /// Set the full length of the local Y axis. The residual uses half that length.
     ET_ELLIPSEDIAMETERY,
     /// Set the counterclockwise orientation of the local X axis in radians, modulo pi.
-    ET_ELLIPSEANGLE
+    ET_ELLIPSEANGLE,
+    /// Match the local X semiaxis lengths of two ellipses.
+    ET_EQUALELLIPSERADIUSX,
+    /// Match the local Y semiaxis lengths of two ellipses.
+    ET_EQUALELLIPSERADIUSY,
+    /// Match both corresponding semiaxes, leaving centers and orientations free.
+    ET_EQUALELLIPSERADII
 };
 
 enum class CurveEnd : uint8_t { START, END };

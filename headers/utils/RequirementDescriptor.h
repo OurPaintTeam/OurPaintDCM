@@ -359,6 +359,18 @@ struct RequirementDescriptor {
         return {RequirementType::ET_ELLIPSEANGLE, {ellipse}, radians};
     }
 
+    static RequirementDescriptor equalEllipseRadiusX(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADIUSX, {first, second}};
+    }
+
+    static RequirementDescriptor equalEllipseRadiusY(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADIUSY, {first, second}};
+    }
+
+    static RequirementDescriptor equalEllipseRadii(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADII, {first, second}};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -392,6 +404,9 @@ struct RequirementDescriptor {
             case RequirementType::ET_EQUALCIRCLEARCRADIUS:
             case RequirementType::ET_NORMALTOARC:
             case RequirementType::ET_LINEONARC:
+            case RequirementType::ET_EQUALELLIPSERADIUSX:
+            case RequirementType::ET_EQUALELLIPSERADIUSY:
+            case RequirementType::ET_EQUALELLIPSERADII:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_CURVEG1:
