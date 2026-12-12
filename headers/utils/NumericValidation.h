@@ -59,10 +59,12 @@ inline void validateRequirementParameter(RequirementType type, const std::option
             break;
         case RequirementType::ET_CIRCLERADIUS:
         case RequirementType::ET_ARCRADIUS:
+        case RequirementType::ET_ARCDIAMETER:
         case RequirementType::ET_CIRCLEDIAMETER:
             if (!param) throw std::invalid_argument("Size requirement needs a parameter");
             requirePositiveRadius(*param);
-            if (type == RequirementType::ET_CIRCLEDIAMETER) requirePositiveRadius(*param / 2.0);
+            if (type == RequirementType::ET_CIRCLEDIAMETER || type == RequirementType::ET_ARCDIAMETER)
+                requirePositiveRadius(*param / 2.0);
             break;
         case RequirementType::ET_POINTCIRCLEDIST:
         case RequirementType::ET_POINTARCDIST:

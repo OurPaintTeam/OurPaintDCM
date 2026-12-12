@@ -202,6 +202,7 @@ public:
     void addPointCircleDist(Utils::ID pointId, Utils::ID circleId, double distance);
     void addCircleRadius(Utils::ID circleId, double radius);
     void addArcRadius(Utils::ID arcId, double radius);
+    void addArcDiameter(Utils::ID arc, double diameter);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

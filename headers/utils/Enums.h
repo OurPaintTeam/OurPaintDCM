@@ -105,7 +105,9 @@ enum class RequirementType: uint8_t {
     /// A line passes through the center of a circle.
     ET_NORMALTOCIRCLE,
     /// Point lies on a NURBS and may slide along its parameter domain.
-    ET_POINTONCURVE
+    ET_POINTONCURVE,
+    /// Set the positive diameter of the supporting circle. The residual uses radius units.
+    ET_ARCDIAMETER
 };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.

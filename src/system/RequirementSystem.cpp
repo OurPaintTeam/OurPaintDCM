@@ -233,6 +233,11 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             resolvePoint(dependencies[2])};
     };
 
+    const auto resolvedArc = [&](Utils::ID id) {
+        const auto [a, b, center] = resolveArcPoints(id);
+        return Figures::Arc2D(a, b, center);
+    };
+
     const auto& ids = entry.objectIds;
     std::vector<std::shared_ptr<Function::RequirementFunction>> functions;
 
@@ -417,10 +422,12 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
                 {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()}, entry.param.value()));
             break;
         }
+        case Utils::RequirementType::ET_ARCDIAMETER:
         case Utils::RequirementType::ET_ARCRADIUS: {
-            const auto [a, b, center] = resolveArcPoints(ids[0]);
-            functions.push_back(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(entry.type,
-                makeTwoPointVars(a, center), entry.param.value()));
+            auto arc = resolvedArc(ids[0]);
+            functions.push_back(entry.type == Utils::RequirementType::ET_ARCDIAMETER
+                ? Function::RequirementFunctionFactory::createArcDiameter(&arc, *entry.param)
+                : Function::RequirementFunctionFactory::createArcRadius(&arc, *entry.param));
             break;
         }
         case Utils::RequirementType::ET_CIRCLERADIUS:
@@ -814,6 +821,10 @@ void RequirementSystem::addCircleRadius(Utils::ID circleId, double radius) {
 
 void RequirementSystem::addArcRadius(Utils::ID arcId, double radius) {
     addRequirement(Utils::RequirementDescriptor::arcRadius(arcId, radius));
+}
+
+void RequirementSystem::addArcDiameter(Utils::ID arc, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::arcDiameter(arc, diameter));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

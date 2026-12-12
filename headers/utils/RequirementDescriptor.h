@@ -285,6 +285,10 @@ struct RequirementDescriptor {
         return {RequirementType::ET_ARCARCTANGENT,{first,second},static_cast<double>(kind)};
     }
 
+    static RequirementDescriptor arcDiameter(ID arc, double diameter) {
+        return {RequirementType::ET_ARCDIAMETER, {arc}, diameter};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -348,6 +352,7 @@ struct RequirementDescriptor {
                     throw std::invalid_argument("Requirement type requires exactly 2 object IDs");
                 }
                 break;
+            case RequirementType::ET_ARCDIAMETER:
             case RequirementType::ET_VERTICAL:
             case RequirementType::ET_HORIZONTAL:
             case RequirementType::ET_ARCCENTERONPERPENDICULAR:

@@ -245,6 +245,13 @@ std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcRadius
         {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}, radius);
 }
 
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcDiameter(
+    Figures::Arc<Figures::Point2D>* arc, double diameter) {
+    Utils::requirePositiveRadius(diameter / 2);
+    return bind<PointPointDistanceError>(Utils::RequirementType::ET_ARCDIAMETER,
+        {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}, diameter / 2);
+}
+
 std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcAngle(
     Figures::Arc<Figures::Point2D>* arc, double angle) {
     return bind<ArcAngleError>(Utils::RequirementType::ET_ARCANGLE,
