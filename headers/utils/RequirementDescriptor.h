@@ -334,6 +334,10 @@ struct RequirementDescriptor {
         return d;
     }
 
+    static RequirementDescriptor fixEllipse(ID ellipse) {
+        return {RequirementType::ET_FIXELLIPSE, {ellipse}};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -350,6 +354,7 @@ struct RequirementDescriptor {
              type == RequirementType::ET_FIXPOINT ||
              type == RequirementType::ET_FIXLINE ||
              type == RequirementType::ET_FIXARC ||
+             type == RequirementType::ET_FIXELLIPSE ||
              type == RequirementType::ET_FIXCIRCLE)) {
             throw std::invalid_argument("Eliminated and fixed requirements must use weight 0 or 1");
         }
@@ -408,6 +413,7 @@ struct RequirementDescriptor {
                 }
                 break;
             case RequirementType::ET_ARCDIAMETER:
+            case RequirementType::ET_FIXELLIPSE:
             case RequirementType::ET_VERTICAL:
             case RequirementType::ET_HORIZONTAL:
             case RequirementType::ET_ARCCENTERONPERPENDICULAR:

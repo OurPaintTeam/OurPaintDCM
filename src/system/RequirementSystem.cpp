@@ -241,6 +241,12 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             resolvePoint(dependencies[2])};
     };
 
+    using Factory = Function::RequirementFunctionFactory;
+    const auto resolveEllipse = [&](Utils::ID id) {
+        auto* ellipse = requireGeometry(_storage->get<Figures::Ellipse2D>(id));
+        return Factory::EllipseVariables(ellipse, resolvePoint(_storage->getDependencies(id).at(0)));
+    };
+
     const auto resolvedArc = [&](Utils::ID id) {
         const auto [a, b, center] = resolveArcPoints(id);
         return Figures::Arc2D(a, b, center);
@@ -250,6 +256,15 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
     std::vector<std::shared_ptr<Function::RequirementFunction>> functions;
 
     switch (entry.type) {
+        case Utils::RequirementType::ET_FIXELLIPSE: {
+            auto e = resolveEllipse(ids[0]);
+            if (entry.fixedTargets.empty()) {
+                auto* center = _storage->get<Figures::Ellipse2D>(ids[0])->center;
+                entry.fixedTargets = {center->x(), center->y(), *e.radiusX, *e.radiusY, *e.angle};
+            }
+            functions = Factory::createFixEllipse(e, entry.fixedTargets);
+            break;
+        }
         case Utils::RequirementType::ET_CURVEG1:
         case Utils::RequirementType::ET_CURVEG2:
         case Utils::RequirementType::ET_CURVEG3: {
@@ -901,6 +916,10 @@ void RequirementSystem::addCurveG2(Utils::ID first, Utils::ID second, Utils::Cur
 
 void RequirementSystem::addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
     addRequirement(Utils::RequirementDescriptor::curveG3(first, second, from, to));
+}
+
+void RequirementSystem::addFixEllipse(Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::fixEllipse(ellipse));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

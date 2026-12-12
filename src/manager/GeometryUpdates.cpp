@@ -26,6 +26,7 @@ DCMManager::Impl::Geometry::FixedGeometry DCMManager::Impl::Geometry::collectFix
                 fixed.pointIds.insert(dependencies.begin(), dependencies.end());
                 break;
             }
+            case Utils::RequirementType::ET_FIXELLIPSE:
             case Utils::RequirementType::ET_FIXCIRCLE: {
                 fixed.fixedShapes.insert(req.objectIds[0]);
                 const auto dependencies = _storage.getDependencies(req.objectIds[0]);

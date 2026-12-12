@@ -55,6 +55,9 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
             }
             break;
         }
+        case Utils::RequirementType::ET_FIXELLIPSE:
+            _fixedRequirementTargets[reqId] = _reqSystem.getRequirements().back().fixedTargets;
+            break;
         case Utils::RequirementType::ET_FIXCIRCLE: {
             auto*      circle       = doc.geometry._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
             const auto dependencies = doc.geometry._storage.getDependencies(storedDesc.objectIds[0]);

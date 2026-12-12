@@ -216,6 +216,7 @@ public:
                     Utils::CurveEnd to = Utils::CurveEnd::START);
     void addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
                     Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addFixEllipse(Utils::ID ellipse);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

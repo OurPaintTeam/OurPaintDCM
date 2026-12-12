@@ -121,7 +121,9 @@ enum class RequirementType: uint8_t {
     /// Enforce G1 continuity and equal signed curvature at the selected open NURBS endpoints.
     ET_CURVEG2,
     /// Enforce G2 continuity and equal curvature derivatives with respect to arc length.
-    ET_CURVEG3
+    ET_CURVEG3,
+    /// Fix the center, both semiaxes and orientation of the ellipse.
+    ET_FIXELLIPSE
 };
 
 enum class CurveEnd : uint8_t { START, END };

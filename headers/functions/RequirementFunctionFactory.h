@@ -5,6 +5,7 @@
 #include "Point2D.h"
 #include "Line.h"
 #include "Circle.h"
+#include "Ellipse2D.h"
 #include "Curve2D.h"
 #include "Arc.h"
 #include <memory>
@@ -21,6 +22,19 @@ namespace OurPaintDCM::Function {
  */
 class RequirementFunctionFactory {
 public:
+    // A coincident center may be represented by another live point.
+    struct EllipseVariables {
+        Figures::Point2D* center;
+        double *radiusX, *radiusY, *angle;
+
+        EllipseVariables(Figures::Ellipse2D* ellipse, Figures::Point2D* representative = nullptr)
+            : center(representative ? representative : ellipse->center),
+              radiusX(&ellipse->radiusX), radiusY(&ellipse->radiusY), angle(&ellipse->angle) {}
+        std::vector<VAR> variables() const { return {center->ptrX(), center->ptrY(), radiusX, radiusY, angle}; }
+    };
+    static std::vector<std::shared_ptr<RequirementFunction>> createFixEllipse(
+        EllipseVariables ellipse, std::span<const double> targets = {});
+
     struct CurveEndpoint {
         const Figures::Curve2D& curve;
         std::vector<Figures::Point2D*> controls;

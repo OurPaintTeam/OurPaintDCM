@@ -443,4 +443,19 @@ std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::cr
     return rows;
 }
 
+namespace {
+using Binding = std::shared_ptr<RequirementFunction>;
+} // namespace
+
+using enum Utils::RequirementType;
+
+std::vector<Binding> RequirementFunctionFactory::createFixEllipse(EllipseVariables e, std::span<const double> targets) {
+    const auto vars = e.variables();
+    if (!targets.empty() && targets.size() != vars.size()) throw std::invalid_argument("Invalid ellipse targets");
+    std::vector<Binding> rows;
+    for (auto v : vars)
+        rows.push_back(bind<FixCoordinateError>(ET_FIXELLIPSE, {v}, targets.empty() ? *v : targets[rows.size()]));
+    return rows;
+}
+
 } // namespace OurPaintDCM::Function
