@@ -107,7 +107,11 @@ enum class RequirementType: uint8_t {
     /// Point lies on a NURBS and may slide along its parameter domain.
     ET_POINTONCURVE,
     /// Set the positive diameter of the supporting circle. The residual uses radius units.
-    ET_ARCDIAMETER
+    ET_ARCDIAMETER,
+    /// Constrain two arcs to have equal radii.
+    ET_EQUALARCRADIUS,
+    /// Match the radius of an arc to the radius of a circle.
+    ET_EQUALCIRCLEARCRADIUS
 };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.

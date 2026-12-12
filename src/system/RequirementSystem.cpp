@@ -446,6 +446,18 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
                 makeLineLineVars(a, b, c, d)));
             break;
         }
+        case Utils::RequirementType::ET_EQUALARCRADIUS: {
+            auto first = resolvedArc(ids[0]);
+            auto second = resolvedArc(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createEqualArcRadius(&first, &second));
+            break;
+        }
+        case Utils::RequirementType::ET_EQUALCIRCLEARCRADIUS: {
+            auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
+            auto arc = resolvedArc(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createEqualCircleArcRadius(circle, &arc));
+            break;
+        }
         case Utils::RequirementType::ET_EQUALRADIUS: {
             auto* first = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
             auto* second = requireGeometry(_storage->get<Figures::Circle2D>(ids[1]));
@@ -825,6 +837,14 @@ void RequirementSystem::addArcRadius(Utils::ID arcId, double radius) {
 
 void RequirementSystem::addArcDiameter(Utils::ID arc, double diameter) {
     addRequirement(Utils::RequirementDescriptor::arcDiameter(arc, diameter));
+}
+
+void RequirementSystem::addEqualArcRadius(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalArcRadius(first, second));
+}
+
+void RequirementSystem::addEqualCircleArcRadius(Utils::ID circle, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::equalCircleArcRadius(circle, arc));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

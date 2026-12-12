@@ -252,6 +252,19 @@ std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcDiamet
         {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}, diameter / 2);
 }
 
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createEqualArcRadius(
+    Figures::Arc<Figures::Point2D>* first, Figures::Arc<Figures::Point2D>* second) {
+    return bind<EqualLengthError>(Utils::RequirementType::ET_EQUALARCRADIUS,
+        {first->p1->ptrX(), first->p1->ptrY(), first->p_center->ptrX(), first->p_center->ptrY(),
+         second->p1->ptrX(), second->p1->ptrY(), second->p_center->ptrX(), second->p_center->ptrY()});
+}
+
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createEqualCircleArcRadius(
+    Figures::Circle<Figures::Point2D>* circle, Figures::Arc<Figures::Point2D>* arc) {
+    return bind<PointOnCircleError>(Utils::RequirementType::ET_EQUALCIRCLEARCRADIUS,
+        {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY(), circle->ptrRadius()});
+}
+
 std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcAngle(
     Figures::Arc<Figures::Point2D>* arc, double angle) {
     return bind<ArcAngleError>(Utils::RequirementType::ET_ARCANGLE,

@@ -289,6 +289,14 @@ struct RequirementDescriptor {
         return {RequirementType::ET_ARCDIAMETER, {arc}, diameter};
     }
 
+    static RequirementDescriptor equalArcRadius(ID first, ID second) {
+        return {RequirementType::ET_EQUALARCRADIUS, {first, second}};
+    }
+
+    static RequirementDescriptor equalCircleArcRadius(ID circle, ID arc) {
+        return {RequirementType::ET_EQUALCIRCLEARCRADIUS, {circle, arc}};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -314,6 +322,8 @@ struct RequirementDescriptor {
                 if (objectIds.size() != 3)
                     throw std::invalid_argument("Symmetry requires exactly 3 object IDs");
                 break;
+            case RequirementType::ET_EQUALARCRADIUS:
+            case RequirementType::ET_EQUALCIRCLEARCRADIUS:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_POINTONCURVE:
