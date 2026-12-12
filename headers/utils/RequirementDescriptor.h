@@ -338,6 +338,27 @@ struct RequirementDescriptor {
         return {RequirementType::ET_FIXELLIPSE, {ellipse}};
     }
 
+    static RequirementDescriptor ellipseRadiusX(ID ellipse, double radius) {
+        return {RequirementType::ET_ELLIPSERADIUSX, {ellipse}, radius};
+    }
+
+    static RequirementDescriptor ellipseRadiusY(ID ellipse, double radius) {
+        return {RequirementType::ET_ELLIPSERADIUSY, {ellipse}, radius};
+    }
+
+    static RequirementDescriptor ellipseDiameterX(ID ellipse, double diameter) {
+        return {RequirementType::ET_ELLIPSEDIAMETERX, {ellipse}, diameter};
+    }
+
+    static RequirementDescriptor ellipseDiameterY(ID ellipse, double diameter) {
+        return {RequirementType::ET_ELLIPSEDIAMETERY, {ellipse}, diameter};
+    }
+
+    /// Orientation modulo pi, measured counterclockwise in radians.
+    static RequirementDescriptor ellipseAngle(ID ellipse, double radians) {
+        return {RequirementType::ET_ELLIPSEANGLE, {ellipse}, radians};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -414,6 +435,11 @@ struct RequirementDescriptor {
                 break;
             case RequirementType::ET_ARCDIAMETER:
             case RequirementType::ET_FIXELLIPSE:
+            case RequirementType::ET_ELLIPSERADIUSX:
+            case RequirementType::ET_ELLIPSERADIUSY:
+            case RequirementType::ET_ELLIPSEDIAMETERX:
+            case RequirementType::ET_ELLIPSEDIAMETERY:
+            case RequirementType::ET_ELLIPSEANGLE:
             case RequirementType::ET_VERTICAL:
             case RequirementType::ET_HORIZONTAL:
             case RequirementType::ET_ARCCENTERONPERPENDICULAR:

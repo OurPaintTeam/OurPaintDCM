@@ -265,6 +265,21 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             functions = Factory::createFixEllipse(e, entry.fixedTargets);
             break;
         }
+        case Utils::RequirementType::ET_ELLIPSERADIUSX:
+            functions.push_back(Factory::createEllipseRadiusX(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSERADIUSY:
+            functions.push_back(Factory::createEllipseRadiusY(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEDIAMETERX:
+            functions.push_back(Factory::createEllipseDiameterX(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEDIAMETERY:
+            functions.push_back(Factory::createEllipseDiameterY(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEANGLE:
+            functions.push_back(Factory::createEllipseAngle(resolveEllipse(ids[0]), *entry.param));
+            break;
         case Utils::RequirementType::ET_CURVEG1:
         case Utils::RequirementType::ET_CURVEG2:
         case Utils::RequirementType::ET_CURVEG3: {
@@ -920,6 +935,26 @@ void RequirementSystem::addCurveG3(Utils::ID first, Utils::ID second, Utils::Cur
 
 void RequirementSystem::addFixEllipse(Utils::ID ellipse) {
     addRequirement(Utils::RequirementDescriptor::fixEllipse(ellipse));
+}
+
+void RequirementSystem::addEllipseRadiusX(Utils::ID ellipse, double radius) {
+    addRequirement(Utils::RequirementDescriptor::ellipseRadiusX(ellipse, radius));
+}
+
+void RequirementSystem::addEllipseRadiusY(Utils::ID ellipse, double radius) {
+    addRequirement(Utils::RequirementDescriptor::ellipseRadiusY(ellipse, radius));
+}
+
+void RequirementSystem::addEllipseDiameterX(Utils::ID ellipse, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::ellipseDiameterX(ellipse, diameter));
+}
+
+void RequirementSystem::addEllipseDiameterY(Utils::ID ellipse, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::ellipseDiameterY(ellipse, diameter));
+}
+
+void RequirementSystem::addEllipseAngle(Utils::ID ellipse, double radians) {
+    addRequirement(Utils::RequirementDescriptor::ellipseAngle(ellipse, radians));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

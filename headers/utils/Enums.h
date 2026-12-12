@@ -123,7 +123,17 @@ enum class RequirementType: uint8_t {
     /// Enforce G2 continuity and equal curvature derivatives with respect to arc length.
     ET_CURVEG3,
     /// Fix the center, both semiaxes and orientation of the ellipse.
-    ET_FIXELLIPSE
+    ET_FIXELLIPSE,
+    /// Set the positive length of the local X semiaxis.
+    ET_ELLIPSERADIUSX,
+    /// Set the positive length of the local Y semiaxis.
+    ET_ELLIPSERADIUSY,
+    /// Set the full length of the local X axis. The residual uses half that length.
+    ET_ELLIPSEDIAMETERX,
+    /// Set the full length of the local Y axis. The residual uses half that length.
+    ET_ELLIPSEDIAMETERY,
+    /// Set the counterclockwise orientation of the local X axis in radians, modulo pi.
+    ET_ELLIPSEANGLE
 };
 
 enum class CurveEnd : uint8_t { START, END };

@@ -217,6 +217,11 @@ public:
     void addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
                     Utils::CurveEnd to = Utils::CurveEnd::START);
     void addFixEllipse(Utils::ID ellipse);
+    void addEllipseRadiusX(Utils::ID ellipse, double radius);
+    void addEllipseRadiusY(Utils::ID ellipse, double radius);
+    void addEllipseDiameterX(Utils::ID ellipse, double diameter);
+    void addEllipseDiameterY(Utils::ID ellipse, double diameter);
+    void addEllipseAngle(Utils::ID ellipse, double radians);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

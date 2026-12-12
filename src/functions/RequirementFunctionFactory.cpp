@@ -1,4 +1,5 @@
 #include "core/CurveContinuity.h"
+#include "core/EllipseErrors.h"
 #include "RequirementFunctionFactory.h"
 #include "NumericValidation.h"
 
@@ -456,6 +457,22 @@ std::vector<Binding> RequirementFunctionFactory::createFixEllipse(EllipseVariabl
     for (auto v : vars)
         rows.push_back(bind<FixCoordinateError>(ET_FIXELLIPSE, {v}, targets.empty() ? *v : targets[rows.size()]));
     return rows;
+}
+
+Binding RequirementFunctionFactory::createEllipseRadiusX(EllipseVariables e, double radius) {
+    return bind<CircleRadiusError>(ET_ELLIPSERADIUSX, {e.radiusX}, radius);
+}
+Binding RequirementFunctionFactory::createEllipseRadiusY(EllipseVariables e, double radius) {
+    return bind<CircleRadiusError>(ET_ELLIPSERADIUSY, {e.radiusY}, radius);
+}
+Binding RequirementFunctionFactory::createEllipseDiameterX(EllipseVariables e, double diameter) {
+    return bind<CircleRadiusError>(ET_ELLIPSEDIAMETERX, {e.radiusX}, diameter / 2);
+}
+Binding RequirementFunctionFactory::createEllipseDiameterY(EllipseVariables e, double diameter) {
+    return bind<CircleRadiusError>(ET_ELLIPSEDIAMETERY, {e.radiusY}, diameter / 2);
+}
+Binding RequirementFunctionFactory::createEllipseAngle(EllipseVariables e, double radians) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEANGLE, Math::ellipseAngleError(e.angle, radians));
 }
 
 } // namespace OurPaintDCM::Function
