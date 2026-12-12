@@ -141,7 +141,7 @@ void RequirementSystem::replaceRequirements(
     _requirements.reserve(descriptors.size());
     for (const auto& descriptor : descriptors) {
         _requirements.push_back({*descriptor.id, descriptor.type, descriptor.objectIds,
-                                 descriptor.param, {}, descriptor.weight});
+                                 descriptor.param, {}, descriptor.weight, descriptor.firstEnd, descriptor.secondEnd});
     }
 
     for (auto& entry : _requirements) {
@@ -169,7 +169,7 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
     }
 
     _requirements.push_back({reqId, descriptor.type, descriptor.objectIds,
-                             descriptor.param, {}, descriptor.weight});
+                             descriptor.param, {}, descriptor.weight, descriptor.firstEnd, descriptor.secondEnd});
 
     try {
         if (!_storage || _boundClearGeneration != clearGeneration() || _boundTopologyRevision != _storage->topologyRevision() ||
@@ -250,6 +250,19 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
     std::vector<std::shared_ptr<Function::RequirementFunction>> functions;
 
     switch (entry.type) {
+        case Utils::RequirementType::ET_CURVEG1:
+        case Utils::RequirementType::ET_CURVEG2:
+        case Utils::RequirementType::ET_CURVEG3: {
+            const auto endpoint = [&](Utils::ID id, Utils::CurveEnd end) {
+                const auto* curve = requireGeometry(_storage->get<Figures::Curve2D>(id));
+                Function::RequirementFunctionFactory::CurveEndpoint result{*curve, {}, end};
+                for (auto control : curve->pointIds) result.controls.push_back(resolvePoint(control));
+                return result;
+            };
+            functions = Function::RequirementFunctionFactory::createCurveContinuity(
+                entry.type, endpoint(ids[0], entry.firstEnd), endpoint(ids[1], entry.secondEnd));
+            break;
+        }
         case Utils::RequirementType::ET_POINTONCURVE: {
             auto* point = resolvePoint(ids[0]);
             const auto* curve = requireGeometry(_storage->get<Figures::Curve2D>(ids[1]));
@@ -876,6 +889,18 @@ void RequirementSystem::addLineOnArc(Utils::ID line, Utils::ID arc) {
 
 void RequirementSystem::addPointOnCurve(Utils::ID point, Utils::ID curve) {
     addRequirement(Utils::RequirementDescriptor::pointOnCurve(point, curve));
+}
+
+void RequirementSystem::addCurveG1(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG1(first, second, from, to));
+}
+
+void RequirementSystem::addCurveG2(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG2(first, second, from, to));
+}
+
+void RequirementSystem::addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG3(first, second, from, to));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

@@ -1,3 +1,4 @@
+#include "core/CurveContinuity.h"
 #include "RequirementFunctionFactory.h"
 #include "NumericValidation.h"
 
@@ -414,6 +415,32 @@ std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::cr
         bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE, std::vector<VAR>{circle->center->ptrY()}, circle->center->y()),
         bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE, std::vector<VAR>{circle->ptrRadius()}, circle->radius)
     };
+}
+
+std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::createCurveContinuity(
+    Utils::RequirementType type, const CurveEndpoint& first, const CurveEndpoint& second) {
+    using enum Utils::RequirementType;
+    if (type != ET_CURVEG1 && type != ET_CURVEG2 && type != ET_CURVEG3)
+        throw std::invalid_argument("Expected curve continuity G1, G2 or G3");
+    const auto endpoint = [](const CurveEndpoint& input, bool incoming) {
+        const auto& curve = input.curve;
+        if (curve.periodic) throw std::invalid_argument("Joining endpoints requires open curves");
+        if (input.controls.size() != curve.pointIds.size())
+            throw std::invalid_argument("Curve control count mismatch");
+        const bool atEnd = input.end == Utils::CurveEnd::END;
+        Math::CurveEndpoint result{{}, curve.basis(atEnd ? curve.lastParameter() : curve.firstParameter()),
+                                   atEnd != incoming};
+        for (auto* p : input.controls) {
+            if (!p) throw std::invalid_argument("Null curve control");
+            result.controls.push_back({p->ptrX(), p->ptrY()});
+        }
+        return result;
+    };
+    const unsigned order = type == ET_CURVEG1 ? 1 : type == ET_CURVEG2 ? 2 : 3;
+    std::vector<std::shared_ptr<RequirementFunction>> rows;
+    for (auto& error : Math::curveContinuityErrors(order, endpoint(first, true), endpoint(second, false)))
+        rows.push_back(std::make_shared<RequirementFunction>(type, std::move(error)));
+    return rows;
 }
 
 } // namespace OurPaintDCM::Function

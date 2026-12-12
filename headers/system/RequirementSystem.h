@@ -46,6 +46,8 @@ class RequirementSystem : public RequirementFunctionSystem {
         std::optional<double> param;             ///< Optional parameter (distance, angle)
         std::vector<double> fixedTargets;
         double weight = 1.0;                     ///< Residual multiplier
+        Utils::CurveEnd firstEnd = Utils::CurveEnd::END;
+        Utils::CurveEnd secondEnd = Utils::CurveEnd::START;
     };
 
     std::optional<std::vector<Utils::ID>> _figureScope;
@@ -208,6 +210,12 @@ public:
     void addNormalToArc(Utils::ID line, Utils::ID arc);
     void addLineOnArc(Utils::ID line, Utils::ID arc);
     void addPointOnCurve(Utils::ID point, Utils::ID curve);
+    void addCurveG1(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addCurveG2(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

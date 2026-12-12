@@ -5,6 +5,7 @@
 #include "Point2D.h"
 #include "Line.h"
 #include "Circle.h"
+#include "Curve2D.h"
 #include "Arc.h"
 #include <memory>
 #include <vector>
@@ -20,6 +21,14 @@ namespace OurPaintDCM::Function {
  */
 class RequirementFunctionFactory {
 public:
+    struct CurveEndpoint {
+        const Figures::Curve2D& curve;
+        std::vector<Figures::Point2D*> controls;
+        Utils::CurveEnd end;
+    };
+    static std::vector<std::shared_ptr<RequirementFunction>> createCurveContinuity(
+        Utils::RequirementType type, const CurveEndpoint& first, const CurveEndpoint& second);
+
     static std::shared_ptr<RequirementFunction> createPointPointHorizontal(
         Figures::Point2D* first, Figures::Point2D* second);
     static std::shared_ptr<RequirementFunction> createPointPointVertical(

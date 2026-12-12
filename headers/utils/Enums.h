@@ -115,8 +115,16 @@ enum class RequirementType: uint8_t {
     /// Require the supporting line to pass through the arc center.
     ET_NORMALTOARC,
     /// Place both endpoints on the supporting circle, regardless of the arc sweep.
-    ET_LINEONARC
+    ET_LINEONARC,
+    /// Join open NURBS endpoints with coincident positions and matching tangent directions.
+    ET_CURVEG1,
+    /// Enforce G1 continuity and equal signed curvature at the selected open NURBS endpoints.
+    ET_CURVEG2,
+    /// Enforce G2 continuity and equal curvature derivatives with respect to arc length.
+    ET_CURVEG3
 };
+
+enum class CurveEnd : uint8_t { START, END };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.
 enum class TangencySide : int8_t { NEGATIVE = -1, POSITIVE = 1 };

@@ -41,6 +41,9 @@ struct RequirementDescriptor {
     double weight = 1.0;               ///< Finite non-negative residual multiplier; objective uses (weight * residual)^2.
                                        ///< Fixed and point-coincidence requirements use 1 (active) or 0 (disabled).
 
+    CurveEnd firstEnd = CurveEnd::END;
+    CurveEnd secondEnd = CurveEnd::START;
+
     /// @brief Default constructor
     RequirementDescriptor() = default;
 
@@ -305,6 +308,32 @@ struct RequirementDescriptor {
         return {RequirementType::ET_LINEONARC, {line, arc}};
     }
 
+    /// Join two endpoints, oriented into the first endpoint and out of the second.
+    /// Each order includes position and all lower orders of geometric continuity.
+    static RequirementDescriptor curveG1(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG1, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
+    static RequirementDescriptor curveG2(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG2, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
+    static RequirementDescriptor curveG3(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG3, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -324,6 +353,9 @@ struct RequirementDescriptor {
              type == RequirementType::ET_FIXCIRCLE)) {
             throw std::invalid_argument("Eliminated and fixed requirements must use weight 0 or 1");
         }
+        for (auto end : {firstEnd, secondEnd})
+            if (end != CurveEnd::START && end != CurveEnd::END)
+                throw std::invalid_argument("Invalid curve endpoint");
         switch (type) {
             case RequirementType::ET_SYMMETRICABOUTLINE:
             case RequirementType::ET_SYMMETRICABOUTPOINT:
@@ -336,6 +368,9 @@ struct RequirementDescriptor {
             case RequirementType::ET_LINEONARC:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
+            case RequirementType::ET_CURVEG1:
+            case RequirementType::ET_CURVEG2:
+            case RequirementType::ET_CURVEG3:
             case RequirementType::ET_POINTONCURVE:
             case RequirementType::ET_POINTPOINTDIST:
             case RequirementType::ET_POINTPOINTHORIZONTALDIST:
