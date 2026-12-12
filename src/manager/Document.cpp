@@ -24,6 +24,8 @@ DCMManager::Snapshot DCMManager::Impl::snapshot() const {
 
     state._requirements            = requirements.getAllRequirements();
     state._fixedRequirementTargets = requirements._fixedRequirementTargets;
+    for (const auto& [id, parameter] : *requirements._reqSystem._curveContactParameters)
+        if (parameter && requirements._requirementRecords.contains(id)) state._curveContactParameters[id] = *parameter;
     state._nextFigureId            = geometry._storage.currentID();
     state._nextRequirementId       = requirements._reqSystem._reqIdGen.current();
     state._solveMode               = solver._solveMode;
@@ -36,6 +38,7 @@ void DCMManager::Impl::restoreSnapshot(const Snapshot& state) {
     for (const auto& [id, targets] : state._fixedRequirementTargets) {
         Utils::requireFiniteValues(targets);
     }
+    for (const auto& [id, parameter] : state._curveContactParameters) Utils::requireFinite(parameter);
     clear();
 
     for (const auto& figure : state._figures) {
@@ -54,6 +57,8 @@ void DCMManager::Impl::restoreSnapshot(const Snapshot& state) {
     }
 
     requirements._fixedRequirementTargets = state._fixedRequirementTargets;
+    for (const auto& [id, parameter] : state._curveContactParameters)
+        (*requirements._reqSystem._curveContactParameters)[id] = std::make_shared<double>(parameter);
     geometry._storage.restoreNextID(state._nextFigureId);
     requirements._reqSystem._reqIdGen.set(state._nextRequirementId);
     solver._solveMode = state._solveMode;

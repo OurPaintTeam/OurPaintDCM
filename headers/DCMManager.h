@@ -63,6 +63,7 @@ public:
         std::vector<Utils::FigureDescriptor> _figures;
         std::vector<Utils::RequirementDescriptor> _requirements;
         std::unordered_map<Utils::ID, std::vector<double>> _fixedRequirementTargets;
+        std::unordered_map<Utils::ID, double> _curveContactParameters;
         Utils::ID _nextFigureId;
         Utils::ID _nextRequirementId;
         Utils::SolveMode _solveMode = Utils::SolveMode::GLOBAL;
@@ -148,6 +149,20 @@ public:
     bool updateLines(const std::vector<Utils::LineUpdateDescriptor>& descriptors);
 
     /**
+     * @brief Update any subset of the center, semiaxes and rotation of an ellipse.
+     * @param descriptor Ellipse ID and optional replacement values.
+     * @return False if the drag solve fails and the edit is rolled back.
+     * @throws std::runtime_error If the ID does not identify an ellipse.
+     */
+    bool updateEllipse(const Utils::EllipseUpdateDescriptor& descriptor);
+    /**
+     * @brief Apply a batch of ellipse edits.
+     * @param descriptors Updates validated before the first edit.
+     * @return False if the drag solve fails and the batch is rolled back.
+     */
+    bool updateEllipses(const std::vector<Utils::EllipseUpdateDescriptor>& descriptors);
+
+    /**
      * @brief Update circle center and/or radius.
      * @param descriptor CircleUpdateDescriptor with new values.
      * @throws std::runtime_error if circle not found.
@@ -222,6 +237,12 @@ public:
     std::vector<Utils::FigureDescriptor> getAllLines() const;
 
     /**
+     * @brief Get all ellipse descriptors.
+     * @return Current center IDs, coordinates, semiaxis lengths and rotations.
+     */
+    std::vector<Utils::FigureDescriptor> getAllEllipses() const;
+
+    /**
      * @brief Get all circle descriptors.
      * @return Vector of FigureDescriptors for all circles.
      */
@@ -264,9 +285,9 @@ public:
      * @throws std::runtime_error if requirement not found or has no parameter.
      */
     void updateRequirementParam(Utils::ID reqId, double newParam);
-    /// Explicitly switch the saved side of a line/circle or arc/line tangency.
+    /// Explicitly switch the saved side of a line tangency with a circle, arc or ellipse.
     void updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side);
-    /// Switch containment/external contact for any circle/arc pair.
+    /// Switch containment/external contact for a pair of circles, arcs or ellipses.
     void updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind);
 
     /// Update a requirement's residual weight and invalidate cached solve state.

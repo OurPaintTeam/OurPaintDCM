@@ -1,8 +1,10 @@
 #include "RequirementSystem.h"
 #include "GeometryGraphBuilder.h"
+#include "core/RationalBSplineError.h"
 
 #include <algorithm>
 #include <functional>
+#include <limits>
 #include <stdexcept>
 #include <tuple>
 #include <unordered_map>
@@ -52,6 +54,28 @@ std::vector<VAR> makeLineCircleVars(OurPaintDCM::Figures::Point2D* l1,
         center->ptrX(), center->ptrY(), radius};
 }
 
+double initialCurveContactParameter(const OurPaintDCM::Figures::Curve2D& curve,
+                                   const std::vector<VAR>& x, const std::vector<VAR>& y) {
+    double best = curve.firstParameter();
+    long double bestDistance = std::numeric_limits<long double>::infinity();
+    const std::size_t end = curve.pointIds.size() + (curve.periodic ? curve.degree : 0);
+    for (std::size_t span = curve.degree; span < end; ++span) {
+        if (curve.knots[span] == curve.knots[span + 1]) continue;
+        for (unsigned sample = 0; sample <= 8; ++sample) {
+            const double u = std::lerp(curve.knots[span], curve.knots[span + 1], sample / 8.0);
+            long double cx = 0, cy = 0;
+            for (const auto& term : curve.basis(u)) {
+                cx += term.coefficient * *x[term.index + 1];
+                cy += term.coefficient * *y[term.index + 1];
+            }
+            const auto distance = std::hypot(cx - *x[0], cy - *y[0]);
+            if (distance < bestDistance) { bestDistance = distance; best = u; }
+        }
+    }
+    return static_cast<double>((static_cast<long double>(best) - curve.firstParameter()) /
+        (static_cast<long double>(curve.lastParameter()) - curve.firstParameter()));
+}
+
 } // namespace
 
 namespace OurPaintDCM::System {
@@ -73,6 +97,12 @@ RequirementFunctionSystem::Diagnosis RequirementSystem::diagnoseDetailed() const
         addCoordinate(point->ptrX());
         addCoordinate(point->ptrY());
     };
+    const auto addEllipse = [&](Utils::ID id) {
+        auto* ellipse = _storage->get<Figures::Ellipse2D>(id);
+        addCoordinate(&ellipse->radiusX);
+        addCoordinate(&ellipse->radiusY);
+        addCoordinate(&ellipse->angle);
+    };
     if (_storage) {
         if (_figureScope) {
             for (auto id : *_figureScope) {
@@ -80,15 +110,20 @@ RequirementFunctionSystem::Diagnosis RequirementSystem::diagnoseDetailed() const
                 if (!type) continue;
                 if (*type == Utils::FigureType::ET_POINT2D) addPoint(id);
                 else for (auto pointId : _storage->getDependencies(id)) addPoint(pointId);
+                if (*type == Utils::FigureType::ET_ELLIPSE) addEllipse(id);
                 if (*type == Utils::FigureType::ET_CIRCLE)
                     addCoordinate(_storage->get<Figures::Circle2D>(id)->ptrRadius());
             }
         } else {
             for (const auto& point : _storage->pointsWithIds()) addPoint(point.id);
+            for (const auto& ellipse : _storage->ellipsesWithIds()) addEllipse(ellipse.id);
             for (const auto& circle : _storage->circlesWithIds())
                 addCoordinate(_storage->get<Figures::Circle2D>(circle.id)->ptrRadius());
         }
     }
+    for (const auto& entry : _requirements)
+        if (entry.type == Utils::RequirementType::ET_POINTONCURVE && entry.weight != 0)
+            addCoordinate(_curveContactParameters->at(entry.id).get());
     return diagnoseWithVariables(coordinates);
 }
 
@@ -106,7 +141,7 @@ void RequirementSystem::replaceRequirements(
     _requirements.reserve(descriptors.size());
     for (const auto& descriptor : descriptors) {
         _requirements.push_back({*descriptor.id, descriptor.type, descriptor.objectIds,
-                                 descriptor.param, {}, descriptor.weight});
+                                 descriptor.param, {}, descriptor.weight, descriptor.firstEnd, descriptor.secondEnd});
     }
 
     for (auto& entry : _requirements) {
@@ -134,7 +169,7 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
     }
 
     _requirements.push_back({reqId, descriptor.type, descriptor.objectIds,
-                             descriptor.param, {}, descriptor.weight});
+                             descriptor.param, {}, descriptor.weight, descriptor.firstEnd, descriptor.secondEnd});
 
     try {
         if (!_storage || _boundClearGeneration != clearGeneration() || _boundTopologyRevision != _storage->topologyRevision() ||
@@ -153,6 +188,7 @@ Utils::ID RequirementSystem::addRequirement(const Utils::RequirementDescriptor& 
         }
     } catch (...) {
         _requirements.pop_back();
+        _curveContactParameters->erase(reqId);
         _reqIdGen.set(previousGeneratorState);
         rebuildFunctionsAndAliases();
         throw;
@@ -205,10 +241,141 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             resolvePoint(dependencies[2])};
     };
 
+    using Factory = Function::RequirementFunctionFactory;
+    const auto resolveEllipse = [&](Utils::ID id) {
+        auto* ellipse = requireGeometry(_storage->get<Figures::Ellipse2D>(id));
+        return Factory::EllipseVariables(ellipse, resolvePoint(_storage->getDependencies(id).at(0)));
+    };
+
+    const auto resolvedArc = [&](Utils::ID id) {
+        const auto [a, b, center] = resolveArcPoints(id);
+        return Figures::Arc2D(a, b, center);
+    };
+
     const auto& ids = entry.objectIds;
     std::vector<std::shared_ptr<Function::RequirementFunction>> functions;
 
     switch (entry.type) {
+        case Utils::RequirementType::ET_FIXELLIPSE: {
+            auto e = resolveEllipse(ids[0]);
+            if (entry.fixedTargets.empty()) {
+                auto* center = _storage->get<Figures::Ellipse2D>(ids[0])->center;
+                entry.fixedTargets = {center->x(), center->y(), *e.radiusX, *e.radiusY, *e.angle};
+            }
+            functions = Factory::createFixEllipse(e, entry.fixedTargets);
+            break;
+        }
+        case Utils::RequirementType::ET_ELLIPSERADIUSX:
+            functions.push_back(Factory::createEllipseRadiusX(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSERADIUSY:
+            functions.push_back(Factory::createEllipseRadiusY(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEDIAMETERX:
+            functions.push_back(Factory::createEllipseDiameterX(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEDIAMETERY:
+            functions.push_back(Factory::createEllipseDiameterY(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADIUSX:
+            functions.push_back(Factory::createEqualEllipseRadiusX(resolveEllipse(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADIUSY:
+            functions.push_back(Factory::createEqualEllipseRadiusY(resolveEllipse(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_EQUALELLIPSERADII:
+            functions = Factory::createEqualEllipseRadii(resolveEllipse(ids[0]), resolveEllipse(ids[1]));
+            break;
+        case Utils::RequirementType::ET_ELLIPSEANGLE:
+            functions.push_back(Factory::createEllipseAngle(resolveEllipse(ids[0]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_POINTONELLIPSE:
+            functions.push_back(Factory::createPointOnEllipse(resolvePoint(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_POINTELLIPSEDIST:
+            functions.push_back(Factory::createPointEllipseDist(resolvePoint(ids[0]), resolveEllipse(ids[1]), *entry.param));
+            break;
+        case Utils::RequirementType::ET_LINEONELLIPSE:
+        case Utils::RequirementType::ET_LINEINELLIPSE:
+        case Utils::RequirementType::ET_LINEELLIPSEDIST:
+        case Utils::RequirementType::ET_NORMALTOELLIPSE:
+        case Utils::RequirementType::ET_LINEELLIPSETANGENT: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            Figures::Line2D line(a, b);
+            const auto e = resolveEllipse(ids[1]);
+            if (entry.type == Utils::RequirementType::ET_LINEONELLIPSE)
+                functions = Factory::createLineOnEllipse(&line, e);
+            else if (entry.type == Utils::RequirementType::ET_LINEINELLIPSE)
+                functions = Factory::createLineInEllipse(&line, e);
+            else if (entry.type == Utils::RequirementType::ET_NORMALTOELLIPSE)
+                functions.push_back(Factory::createNormalToEllipse(&line, e));
+            else if (entry.type == Utils::RequirementType::ET_LINEELLIPSEDIST)
+                functions.push_back(Factory::createLineEllipseDist(&line, e, *entry.param));
+            else
+                functions.push_back(Factory::createLineEllipseTangent(&line, e, static_cast<Utils::TangencySide>(*entry.param)));
+            break;
+        }
+        case Utils::RequirementType::ET_ELLIPSECIRCLETANGENT:
+        case Utils::RequirementType::ET_ELLIPSEARCTANGENT:
+        case Utils::RequirementType::ET_ELLIPSEELLIPSETANGENT: {
+            const auto e = resolveEllipse(ids[0]);
+            const auto kind = static_cast<Utils::CircleTangencyKind>(*entry.param);
+            if (entry.type == Utils::RequirementType::ET_ELLIPSECIRCLETANGENT) {
+                const auto [center, radius] = resolveCircleData(ids[1]);
+                functions.push_back(Factory::createEllipseCircleTangent(e, center, radius, kind));
+            } else if (entry.type == Utils::RequirementType::ET_ELLIPSEARCTANGENT) {
+                auto arc = resolvedArc(ids[1]);
+                functions.push_back(Factory::createEllipseArcTangent(e, &arc, kind));
+            } else {
+                functions.push_back(Factory::createEllipseEllipseTangent(e, resolveEllipse(ids[1]), kind));
+            }
+            break;
+        }
+        case Utils::RequirementType::ET_CURVEG1:
+        case Utils::RequirementType::ET_CURVEG2:
+        case Utils::RequirementType::ET_CURVEG3: {
+            const auto endpoint = [&](Utils::ID id, Utils::CurveEnd end) {
+                const auto* curve = requireGeometry(_storage->get<Figures::Curve2D>(id));
+                Function::RequirementFunctionFactory::CurveEndpoint result{*curve, {}, end};
+                for (auto control : curve->pointIds) result.controls.push_back(resolvePoint(control));
+                return result;
+            };
+            functions = Function::RequirementFunctionFactory::createCurveContinuity(
+                entry.type, endpoint(ids[0], entry.firstEnd), endpoint(ids[1], entry.secondEnd));
+            break;
+        }
+        case Utils::RequirementType::ET_POINTONCURVE: {
+            auto* point = resolvePoint(ids[0]);
+            const auto* curve = requireGeometry(_storage->get<Figures::Curve2D>(ids[1]));
+            std::vector<VAR> x{point->ptrX()}, y{point->ptrY()};
+            for (auto id : curve->pointIds) {
+                auto* control = resolvePoint(id);
+                x.push_back(control->ptrX());
+                y.push_back(control->ptrY());
+            }
+            auto& parameter = (*_curveContactParameters)[entry.id];
+            if (!parameter) parameter = std::make_shared<double>(initialCurveContactParameter(*curve, x, y));
+            if (curve->periodic) {
+                for (unsigned i = 0; i < curve->degree; ++i) {
+                    x.push_back(x[i + 1]);
+                    y.push_back(y[i + 1]);
+                }
+            }
+            x.push_back(parameter.get());
+            y.push_back(parameter.get());
+            for (const auto& coordinates : {x, y})
+                functions.push_back(std::make_shared<Function::RequirementFunction>(entry.type,
+                    std::make_shared<RationalBSplineError>(coordinates, curve->degree,
+                        curve->knots, curve->numericalWeights(), curve->periodic ? 1.0 : 0.0)));
+            break;
+        }
+        case Utils::RequirementType::ET_NORMALTOCIRCLE: {
+            const auto [lineP1, lineP2] = resolveLinePoints(ids[0]);
+            const auto [center, _] = resolveCircleData(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::bind<PointOnSectionError>(Utils::RequirementType::ET_POINTONLINE,
+                makePointLineVars(center, lineP1, lineP2)));
+            break;
+        }
         case Utils::RequirementType::ET_POINTLINEDIST: {
             auto* point = resolvePoint(ids[0]);
             const auto [lineP1, lineP2] = resolveLinePoints(ids[1]);
@@ -357,10 +524,12 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
                 {a->ptrX(), a->ptrY(), b->ptrX(), b->ptrY(), center->ptrX(), center->ptrY()}, entry.param.value()));
             break;
         }
+        case Utils::RequirementType::ET_ARCDIAMETER:
         case Utils::RequirementType::ET_ARCRADIUS: {
-            const auto [a, b, center] = resolveArcPoints(ids[0]);
-            functions.push_back(Function::RequirementFunctionFactory::bind<PointPointDistanceError>(entry.type,
-                makeTwoPointVars(a, center), entry.param.value()));
+            auto arc = resolvedArc(ids[0]);
+            functions.push_back(entry.type == Utils::RequirementType::ET_ARCDIAMETER
+                ? Function::RequirementFunctionFactory::createArcDiameter(&arc, *entry.param)
+                : Function::RequirementFunctionFactory::createArcRadius(&arc, *entry.param));
             break;
         }
         case Utils::RequirementType::ET_CIRCLERADIUS:
@@ -377,6 +546,29 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             const auto [c, d] = resolveLinePoints(ids[1]);
             functions.push_back(Function::RequirementFunctionFactory::bind<EqualLengthError>(entry.type,
                 makeLineLineVars(a, b, c, d)));
+            break;
+        }
+        case Utils::RequirementType::ET_EQUALARCRADIUS: {
+            auto first = resolvedArc(ids[0]);
+            auto second = resolvedArc(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createEqualArcRadius(&first, &second));
+            break;
+        }
+        case Utils::RequirementType::ET_EQUALCIRCLEARCRADIUS: {
+            auto* circle = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
+            auto arc = resolvedArc(ids[1]);
+            functions.push_back(Function::RequirementFunctionFactory::createEqualCircleArcRadius(circle, &arc));
+            break;
+        }
+        case Utils::RequirementType::ET_NORMALTOARC:
+        case Utils::RequirementType::ET_LINEONARC: {
+            const auto [p, q] = resolveLinePoints(ids[0]);
+            Figures::Line2D line(p, q);
+            auto arc = resolvedArc(ids[1]);
+            if (entry.type == Utils::RequirementType::ET_NORMALTOARC)
+                functions.push_back(Function::RequirementFunctionFactory::createNormalToArc(&line, &arc));
+            else
+                functions = Function::RequirementFunctionFactory::createLineOnArc(&line, &arc);
             break;
         }
         case Utils::RequirementType::ET_EQUALRADIUS: {
@@ -720,6 +912,10 @@ void RequirementSystem::addPointOnLine(Utils::ID pointId, Utils::ID lineId) {
     addRequirement(Utils::RequirementDescriptor::pointOnLine(pointId, lineId));
 }
 
+void RequirementSystem::addNormalToCircle(Utils::ID lineId, Utils::ID circleId) {
+    addRequirement(Utils::RequirementDescriptor::normalToCircle(lineId, circleId));
+}
+
 void RequirementSystem::addPointPointDist(Utils::ID p1Id, Utils::ID p2Id, double dist) {
     addRequirement(Utils::RequirementDescriptor::pointPointDist(p1Id, p2Id, dist));
 }
@@ -750,6 +946,118 @@ void RequirementSystem::addCircleRadius(Utils::ID circleId, double radius) {
 
 void RequirementSystem::addArcRadius(Utils::ID arcId, double radius) {
     addRequirement(Utils::RequirementDescriptor::arcRadius(arcId, radius));
+}
+
+void RequirementSystem::addArcDiameter(Utils::ID arc, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::arcDiameter(arc, diameter));
+}
+
+void RequirementSystem::addEqualArcRadius(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalArcRadius(first, second));
+}
+
+void RequirementSystem::addEqualCircleArcRadius(Utils::ID circle, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::equalCircleArcRadius(circle, arc));
+}
+
+void RequirementSystem::addNormalToArc(Utils::ID line, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::normalToArc(line, arc));
+}
+
+void RequirementSystem::addLineOnArc(Utils::ID line, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::lineOnArc(line, arc));
+}
+
+void RequirementSystem::addPointOnCurve(Utils::ID point, Utils::ID curve) {
+    addRequirement(Utils::RequirementDescriptor::pointOnCurve(point, curve));
+}
+
+void RequirementSystem::addCurveG1(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG1(first, second, from, to));
+}
+
+void RequirementSystem::addCurveG2(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG2(first, second, from, to));
+}
+
+void RequirementSystem::addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from, Utils::CurveEnd to) {
+    addRequirement(Utils::RequirementDescriptor::curveG3(first, second, from, to));
+}
+
+void RequirementSystem::addFixEllipse(Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::fixEllipse(ellipse));
+}
+
+void RequirementSystem::addEllipseRadiusX(Utils::ID ellipse, double radius) {
+    addRequirement(Utils::RequirementDescriptor::ellipseRadiusX(ellipse, radius));
+}
+
+void RequirementSystem::addEllipseRadiusY(Utils::ID ellipse, double radius) {
+    addRequirement(Utils::RequirementDescriptor::ellipseRadiusY(ellipse, radius));
+}
+
+void RequirementSystem::addEllipseDiameterX(Utils::ID ellipse, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::ellipseDiameterX(ellipse, diameter));
+}
+
+void RequirementSystem::addEllipseDiameterY(Utils::ID ellipse, double diameter) {
+    addRequirement(Utils::RequirementDescriptor::ellipseDiameterY(ellipse, diameter));
+}
+
+void RequirementSystem::addEllipseAngle(Utils::ID ellipse, double radians) {
+    addRequirement(Utils::RequirementDescriptor::ellipseAngle(ellipse, radians));
+}
+
+void RequirementSystem::addEqualEllipseRadiusX(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadiusX(first, second));
+}
+
+void RequirementSystem::addEqualEllipseRadiusY(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadiusY(first, second));
+}
+
+void RequirementSystem::addEqualEllipseRadii(Utils::ID first, Utils::ID second) {
+    addRequirement(Utils::RequirementDescriptor::equalEllipseRadii(first, second));
+}
+
+void RequirementSystem::addPointOnEllipse(Utils::ID point, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::pointOnEllipse(point, ellipse));
+}
+
+void RequirementSystem::addPointEllipseDist(Utils::ID point, Utils::ID ellipse, double distance) {
+    addRequirement(Utils::RequirementDescriptor::pointEllipseDist(point, ellipse, distance));
+}
+
+void RequirementSystem::addLineOnEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::lineOnEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineInEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::lineInEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineEllipseDist(Utils::ID line, Utils::ID ellipse, double distance) {
+    addRequirement(Utils::RequirementDescriptor::lineEllipseDist(line, ellipse, distance));
+}
+
+void RequirementSystem::addNormalToEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::normalToEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineEllipseTangent(Utils::ID line, Utils::ID ellipse, Utils::TangencySide side) {
+    addRequirement(Utils::RequirementDescriptor::lineEllipseTangent(line, ellipse, side));
+}
+
+void RequirementSystem::addEllipseCircleTangent(Utils::ID ellipse, Utils::ID circle, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseCircleTangent(ellipse, circle, kind));
+}
+
+void RequirementSystem::addEllipseArcTangent(Utils::ID ellipse, Utils::ID arc, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseArcTangent(ellipse, arc, kind));
+}
+
+void RequirementSystem::addEllipseEllipseTangent(Utils::ID first, Utils::ID second, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseEllipseTangent(first, second, kind));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {
@@ -882,6 +1190,7 @@ void RequirementSystem::addFixArc(Utils::ID arcId) {
 
 void RequirementSystem::clear() {
     RequirementFunctionSystem::clear();
+    _curveContactParameters = std::make_shared<CurveContactParameters>();
     _boundClearGeneration = clearGeneration();
     _requirements.clear();
     _requirementFunctionCount = 0;
@@ -980,6 +1289,8 @@ std::vector<VAR> RequirementSystem::getFigureVariables(Utils::ID figureId) const
         variables.push_back(point->ptrY());
     };
     for (const auto id : _storage->getDependencies(figureId)) addPoint(id);
+    if (auto* ellipse = _storage->get<Figures::Ellipse2D>(figureId))
+        variables.insert(variables.end(), {&ellipse->radiusX, &ellipse->radiusY, &ellipse->angle});
     if (*type == Utils::FigureType::ET_CIRCLE)
         variables.push_back(_storage->get<Figures::Circle2D>(figureId)->ptrRadius());
     return variables;

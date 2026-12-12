@@ -5,6 +5,8 @@
 #include "Point2D.h"
 #include "Line.h"
 #include "Circle.h"
+#include "Ellipse2D.h"
+#include "Curve2D.h"
 #include "Arc.h"
 #include <memory>
 #include <vector>
@@ -20,6 +22,54 @@ namespace OurPaintDCM::Function {
  */
 class RequirementFunctionFactory {
 public:
+    // A coincident center may be represented by another live point.
+    struct EllipseVariables {
+        Figures::Point2D* center;
+        double *radiusX, *radiusY, *angle;
+
+        EllipseVariables(Figures::Ellipse2D* ellipse, Figures::Point2D* representative = nullptr)
+            : center(representative ? representative : ellipse->center),
+              radiusX(&ellipse->radiusX), radiusY(&ellipse->radiusY), angle(&ellipse->angle) {}
+        std::vector<VAR> variables() const { return {center->ptrX(), center->ptrY(), radiusX, radiusY, angle}; }
+    };
+    static std::vector<std::shared_ptr<RequirementFunction>> createFixEllipse(
+        EllipseVariables ellipse, std::span<const double> targets = {});
+    static std::shared_ptr<RequirementFunction> createEllipseRadiusX(EllipseVariables ellipse, double radius);
+    static std::shared_ptr<RequirementFunction> createEllipseRadiusY(EllipseVariables ellipse, double radius);
+    static std::shared_ptr<RequirementFunction> createEllipseDiameterX(EllipseVariables ellipse, double diameter);
+    static std::shared_ptr<RequirementFunction> createEllipseDiameterY(EllipseVariables ellipse, double diameter);
+    static std::shared_ptr<RequirementFunction> createEqualEllipseRadiusX(EllipseVariables a, EllipseVariables b);
+    static std::shared_ptr<RequirementFunction> createEqualEllipseRadiusY(EllipseVariables a, EllipseVariables b);
+    static std::vector<std::shared_ptr<RequirementFunction>> createEqualEllipseRadii(EllipseVariables a, EllipseVariables b);
+    static std::shared_ptr<RequirementFunction> createEllipseAngle(EllipseVariables ellipse, double radians);
+    static std::shared_ptr<RequirementFunction> createPointOnEllipse(Figures::Point2D* point, EllipseVariables ellipse);
+    static std::shared_ptr<RequirementFunction> createPointEllipseDist(
+        Figures::Point2D* point, EllipseVariables ellipse, double distance);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineOnEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineInEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::shared_ptr<RequirementFunction> createLineEllipseDist(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse, double distance);
+    static std::shared_ptr<RequirementFunction> createNormalToEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::shared_ptr<RequirementFunction> createLineEllipseTangent(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse, Utils::TangencySide side);
+    static std::shared_ptr<RequirementFunction> createEllipseEllipseTangent(
+        EllipseVariables first, EllipseVariables second, Utils::CircleTangencyKind kind);
+    static std::shared_ptr<RequirementFunction> createEllipseCircleTangent(
+        EllipseVariables first, Figures::Point2D* center, double* radius, Utils::CircleTangencyKind kind);
+    static std::shared_ptr<RequirementFunction> createEllipseArcTangent(
+        EllipseVariables first, Figures::Arc<Figures::Point2D>* arc, Utils::CircleTangencyKind kind);
+
+    struct CurveEndpoint {
+        const Figures::Curve2D& curve;
+        std::vector<Figures::Point2D*> controls;
+        Utils::CurveEnd end;
+    };
+    static std::vector<std::shared_ptr<RequirementFunction>> createCurveContinuity(
+        Utils::RequirementType type, const CurveEndpoint& first, const CurveEndpoint& second);
+
     static std::shared_ptr<RequirementFunction> createPointPointHorizontal(
         Figures::Point2D* first, Figures::Point2D* second);
     static std::shared_ptr<RequirementFunction> createPointPointVertical(
@@ -106,6 +156,16 @@ public:
         Figures::Circle<Figures::Point2D>* circle, double radius);
     static std::shared_ptr<RequirementFunction> createArcRadius(
         Figures::Arc<Figures::Point2D>* arc, double radius);
+    static std::shared_ptr<RequirementFunction> createArcDiameter(
+        Figures::Arc<Figures::Point2D>* arc, double diameter);
+    static std::shared_ptr<RequirementFunction> createEqualArcRadius(
+        Figures::Arc<Figures::Point2D>* first, Figures::Arc<Figures::Point2D>* second);
+    static std::shared_ptr<RequirementFunction> createEqualCircleArcRadius(
+        Figures::Circle<Figures::Point2D>* circle, Figures::Arc<Figures::Point2D>* arc);
+    static std::shared_ptr<RequirementFunction> createNormalToArc(
+        Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineOnArc(
+        Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc);
     static std::shared_ptr<RequirementFunction> createArcAngle(
         Figures::Arc<Figures::Point2D>* arc, double angle);
     static std::shared_ptr<RequirementFunction> createCircleDiameter(

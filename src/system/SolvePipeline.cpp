@@ -8,7 +8,7 @@ bool isSolverFunction(const Function::RequirementFunction& binding) {
     const auto type = binding.getType();
     return binding.getWeight() != 0 && type != Utils::RequirementType::ET_FIXPOINT &&
         type != Utils::RequirementType::ET_FIXARC && type != Utils::RequirementType::ET_FIXLINE &&
-        type != Utils::RequirementType::ET_FIXCIRCLE;
+        type != Utils::RequirementType::ET_FIXCIRCLE && type != Utils::RequirementType::ET_FIXELLIPSE;
 }
 }
 

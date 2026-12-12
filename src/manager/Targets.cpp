@@ -22,6 +22,7 @@ TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const Poi
 
     GeometrySolveState originalGeometry;
     saveGeometry(originalGeometry, doc.geometry._storage);
+    originalGeometry.saveParameters(*doc.requirements._reqSystem._curveContactParameters);
     struct RestoreMode {
         Utils::SolveMode& mode;
         Utils::SolveMode  previous;
@@ -74,6 +75,7 @@ TargetSolveResult DCMManager::Impl::Solver::solveWithTargets(std::span<const Poi
     // The relaxed attempt starts with the same guesses, not a failed iterate.
     GeometrySolveState preparedGeometry;
     saveGeometry(preparedGeometry, doc.geometry._storage);
+    preparedGeometry.saveParameters(*doc.requirements._reqSystem._curveContactParameters);
     preparedGeometry.accept();
     std::vector<Utils::ID> edited;
     for (const auto& target : targets) edited.push_back(target.point);

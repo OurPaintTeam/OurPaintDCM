@@ -114,6 +114,16 @@ TEST_F(RequirementSystemTest, AddPointOnLine) {
     EXPECT_NEAR(residuals[0], 0.0, 1e-9);
 }
 
+TEST_F(RequirementSystemTest, AddNormalToCircleUsesCenterOnLineInternally) {
+    RequirementSystem system(&storage);
+    system.addNormalToCircle(line1Id, circleId);
+
+    ASSERT_EQ(system.getRequirements().size(), 1u);
+    EXPECT_EQ(system.getRequirements().front().type, RequirementType::ET_NORMALTOCIRCLE);
+    ASSERT_EQ(system.getFunctions().size(), 1u);
+    EXPECT_EQ(system.getFunctions().front()->getType(), RequirementType::ET_POINTONLINE);
+}
+
 TEST_F(RequirementSystemTest, AddLineCircleDist) {
     RequirementSystem system(&storage);
     system.addLineCircleDist(line1Id, circleId, 1.0);

@@ -55,6 +55,9 @@ Utils::ID DCMManager::Impl::Requirements::addRequirement(const Utils::Requiremen
             }
             break;
         }
+        case Utils::RequirementType::ET_FIXELLIPSE:
+            _fixedRequirementTargets[reqId] = _reqSystem.getRequirements().back().fixedTargets;
+            break;
         case Utils::RequirementType::ET_FIXCIRCLE: {
             auto*      circle       = doc.geometry._storage.get<Figures::Circle2D>(storedDesc.objectIds[0]);
             const auto dependencies = doc.geometry._storage.getDependencies(storedDesc.objectIds[0]);
@@ -95,6 +98,7 @@ void DCMManager::Impl::Requirements::removeRequirements(const std::vector<Utils:
     for (const auto reqId : reqIds) {
         _requirementRecords.erase(reqId);
         _fixedRequirementTargets.erase(reqId);
+        _reqSystem._curveContactParameters->erase(reqId);
     }
     std::erase_if(_requirementOrder, [this](Utils::ID id) { return !_requirementRecords.contains(id); });
 
@@ -124,6 +128,7 @@ void DCMManager::Impl::Requirements::updateRequirementParam(Utils::ID reqId, dou
 void DCMManager::Impl::Requirements::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
     const auto descriptor = getRequirement(reqId);
     if (!descriptor || (descriptor->type != Utils::RequirementType::ET_LINECIRCLETANGENT &&
+                        descriptor->type != Utils::RequirementType::ET_LINEELLIPSETANGENT &&
                         descriptor->type != Utils::RequirementType::ET_ARCLINETANGENT))
         throw std::invalid_argument("Requirement is not a line/circle tangency");
     updateRequirementParam(reqId, static_cast<double>(side));
@@ -132,6 +137,9 @@ void DCMManager::Impl::Requirements::updateLineCircleTangencySide(Utils::ID reqI
 void DCMManager::Impl::Requirements::updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind) {
     const auto descriptor = getRequirement(reqId);
     if (!descriptor || (descriptor->type != Utils::RequirementType::ET_CIRCLECIRCLETANGENT &&
+                        descriptor->type != Utils::RequirementType::ET_ELLIPSECIRCLETANGENT &&
+                        descriptor->type != Utils::RequirementType::ET_ELLIPSEARCTANGENT &&
+                        descriptor->type != Utils::RequirementType::ET_ELLIPSEELLIPSETANGENT &&
                         descriptor->type != Utils::RequirementType::ET_ARCARCTANGENT))
         throw std::invalid_argument("Requirement is not a circle/circle tangency");
     updateRequirementParam(reqId, static_cast<double>(kind));
@@ -202,6 +210,7 @@ void DCMManager::Impl::Requirements::pruneRequirementsWithMissingObjects() {
             objectIds.begin(), objectIds.end(), [this](Utils::ID id) { return !doc.geometry._storage.contains(id); });
         if (stale) {
             _fixedRequirementTargets.erase(entry.first);
+            _reqSystem._curveContactParameters->erase(entry.first);
         }
         return stale;
     });

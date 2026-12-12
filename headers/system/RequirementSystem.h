@@ -46,6 +46,8 @@ class RequirementSystem : public RequirementFunctionSystem {
         std::optional<double> param;             ///< Optional parameter (distance, angle)
         std::vector<double> fixedTargets;
         double weight = 1.0;                     ///< Residual multiplier
+        Utils::CurveEnd firstEnd = Utils::CurveEnd::END;
+        Utils::CurveEnd secondEnd = Utils::CurveEnd::START;
     };
 
     std::optional<std::vector<Utils::ID>> _figureScope;
@@ -53,6 +55,8 @@ class RequirementSystem : public RequirementFunctionSystem {
     std::vector<RequirementEntry> _requirements;
     std::unordered_map<Utils::ID, Utils::ID> _pointRepresentative;
     std::unordered_map<Utils::ID, std::vector<Utils::ID>> _coincidentPointGroups;
+    using CurveContactParameters = std::unordered_map<Utils::ID, std::shared_ptr<double>>;
+    std::shared_ptr<CurveContactParameters> _curveContactParameters = std::make_shared<CurveContactParameters>();
 
     std::size_t _requirementFunctionCount = 0;
     std::size_t _boundClearGeneration = 0;
@@ -181,6 +185,9 @@ public:
     /// @brief Add point-on-line constraint by IDs.
     void addPointOnLine(Utils::ID pointId, Utils::ID lineId);
 
+    /// @brief Add a line normal to a circle by requiring its center on the line.
+    void addNormalToCircle(Utils::ID lineId, Utils::ID circleId);
+
     /// @brief Add point-point distance constraint by IDs.
     void addPointPointDist(Utils::ID p1Id, Utils::ID p2Id, double dist);
 
@@ -197,6 +204,37 @@ public:
     void addPointCircleDist(Utils::ID pointId, Utils::ID circleId, double distance);
     void addCircleRadius(Utils::ID circleId, double radius);
     void addArcRadius(Utils::ID arcId, double radius);
+    void addArcDiameter(Utils::ID arc, double diameter);
+    void addEqualArcRadius(Utils::ID first, Utils::ID second);
+    void addEqualCircleArcRadius(Utils::ID circle, Utils::ID arc);
+    void addNormalToArc(Utils::ID line, Utils::ID arc);
+    void addLineOnArc(Utils::ID line, Utils::ID arc);
+    void addPointOnCurve(Utils::ID point, Utils::ID curve);
+    void addCurveG1(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addCurveG2(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addCurveG3(Utils::ID first, Utils::ID second, Utils::CurveEnd from = Utils::CurveEnd::END,
+                    Utils::CurveEnd to = Utils::CurveEnd::START);
+    void addFixEllipse(Utils::ID ellipse);
+    void addEllipseRadiusX(Utils::ID ellipse, double radius);
+    void addEllipseRadiusY(Utils::ID ellipse, double radius);
+    void addEllipseDiameterX(Utils::ID ellipse, double diameter);
+    void addEllipseDiameterY(Utils::ID ellipse, double diameter);
+    void addEllipseAngle(Utils::ID ellipse, double radians);
+    void addEqualEllipseRadiusX(Utils::ID first, Utils::ID second);
+    void addEqualEllipseRadiusY(Utils::ID first, Utils::ID second);
+    void addEqualEllipseRadii(Utils::ID first, Utils::ID second);
+    void addPointOnEllipse(Utils::ID point, Utils::ID ellipse);
+    void addPointEllipseDist(Utils::ID point, Utils::ID ellipse, double distance);
+    void addLineOnEllipse(Utils::ID line, Utils::ID ellipse);
+    void addLineInEllipse(Utils::ID line, Utils::ID ellipse);
+    void addLineEllipseDist(Utils::ID line, Utils::ID ellipse, double distance);
+    void addNormalToEllipse(Utils::ID line, Utils::ID ellipse);
+    void addLineEllipseTangent(Utils::ID line, Utils::ID ellipse, Utils::TangencySide side);
+    void addEllipseCircleTangent(Utils::ID ellipse, Utils::ID circle, Utils::CircleTangencyKind kind);
+    void addEllipseArcTangent(Utils::ID ellipse, Utils::ID arc, Utils::CircleTangencyKind kind);
+    void addEllipseEllipseTangent(Utils::ID first, Utils::ID second, Utils::CircleTangencyKind kind);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

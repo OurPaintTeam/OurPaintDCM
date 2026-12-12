@@ -36,17 +36,21 @@ constexpr void requireNonNegative(double value) {
 constexpr void requirePositiveRadius(double radius) {
     requireFinite(radius);
     if (radius <= 0.0) {
-        throw std::invalid_argument("Circle radius must be positive");
+        throw std::invalid_argument("Radius must be positive");
     }
 }
 
 inline void validateRequirementParameter(RequirementType type, const std::optional<double>& param) {
     switch (type) {
+        case RequirementType::ET_ELLIPSECIRCLETANGENT:
+        case RequirementType::ET_ELLIPSEARCTANGENT:
+        case RequirementType::ET_ELLIPSEELLIPSETANGENT:
         case RequirementType::ET_ARCARCTANGENT:
         case RequirementType::ET_CIRCLECIRCLETANGENT:
             if (!param || (*param != 0 && *param != 1 && *param != 2))
                 throw std::invalid_argument("Circle tangency kind must be 0, 1 or 2");
             break;
+        case RequirementType::ET_LINEELLIPSETANGENT:
         case RequirementType::ET_ARCLINETANGENT:
         case RequirementType::ET_LINECIRCLETANGENT:
             if (!param || (*param != -1 && *param != 1))
@@ -57,16 +61,24 @@ inline void validateRequirementParameter(RequirementType type, const std::option
             if (!param) throw std::invalid_argument("Axis symmetry needs an axis coordinate");
             requireFinite(*param);
             break;
+        case RequirementType::ET_ELLIPSERADIUSX:
+        case RequirementType::ET_ELLIPSERADIUSY:
+        case RequirementType::ET_ELLIPSEDIAMETERX:
+        case RequirementType::ET_ELLIPSEDIAMETERY:
         case RequirementType::ET_CIRCLERADIUS:
         case RequirementType::ET_ARCRADIUS:
+        case RequirementType::ET_ARCDIAMETER:
         case RequirementType::ET_CIRCLEDIAMETER:
             if (!param) throw std::invalid_argument("Size requirement needs a parameter");
             requirePositiveRadius(*param);
-            if (type == RequirementType::ET_CIRCLEDIAMETER) requirePositiveRadius(*param / 2.0);
+            if (type == RequirementType::ET_CIRCLEDIAMETER || type == RequirementType::ET_ARCDIAMETER ||
+                type == RequirementType::ET_ELLIPSEDIAMETERX || type == RequirementType::ET_ELLIPSEDIAMETERY)
+                requirePositiveRadius(*param / 2.0);
             break;
+        case RequirementType::ET_POINTELLIPSEDIST:
         case RequirementType::ET_POINTCIRCLEDIST:
         case RequirementType::ET_POINTARCDIST:
-            if (!param) throw std::invalid_argument("Point-circle/arc distance needs a parameter");
+            if (!param) throw std::invalid_argument("Signed distance needs a parameter");
             requireFinite(*param);
             break;
         case RequirementType::ET_POINTLINEDIST:
@@ -74,9 +86,14 @@ inline void validateRequirementParameter(RequirementType type, const std::option
         case RequirementType::ET_POINTPOINTHORIZONTALDIST:
         case RequirementType::ET_POINTPOINTVERTICALDIST:
         case RequirementType::ET_LINECIRCLEDIST:
+        case RequirementType::ET_LINEELLIPSEDIST:
         case RequirementType::ET_LINEARCDIST:
             if (!param) throw std::invalid_argument("Distance requirement needs a parameter");
             requireNonNegative(*param);
+            break;
+        case RequirementType::ET_ELLIPSEANGLE:
+            if (!param) throw std::invalid_argument("Ellipse angle needs a parameter");
+            requireFinite(*param);
             break;
         case RequirementType::ET_ARCANGLE:
             if (!param) throw std::invalid_argument("Arc angle needs a parameter");

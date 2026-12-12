@@ -186,6 +186,26 @@ std::optional<ID> GeometryStorage::createCircle(ID center,
     return id;
 }
 
+std::optional<ID> GeometryStorage::createEllipse(ID center, double radiusX, double radiusY,
+                                                  double angle, std::optional<ID> requestedId) {
+    auto* point = get<Point2D>(center);
+    if (!point) return std::nullopt;
+    auto ellipse = std::make_unique<Ellipse2D>(point, radiusX, radiusY, angle);
+    const ID id = acquireID(requestedId);
+    const auto slot = m_ellipseFree.empty() ? m_ellipseSlots.size() : m_ellipseFree.back();
+    if (m_ellipseFree.empty()) m_ellipseSlots.push_back(std::move(ellipse));
+    else {
+        m_ellipseFree.pop_back();
+        m_ellipseSlots[slot] = std::move(ellipse);
+    }
+    m_index.emplace(id, FigureEntry{FigureType::ET_ELLIPSE, static_cast<std::uint32_t>(slot)});
+    m_deps.linkCircle(id, center);
+    m_ellipseWithIdPos.emplace(id, m_ellipsesWithIds.size());
+    m_ellipsesWithIds.push_back({id, m_ellipseSlots[slot].get()});
+    ++m_topologyRevision;
+    return id;
+}
+
 std::optional<ID> GeometryStorage::createArc(ID p1,
                                               ID p2,
                                               ID center,
@@ -246,50 +266,15 @@ Point2D GeometryStorage::evaluateCurve(ID id, double parameter) const {
     Utils::requireFinite(parameter);
     const auto* curve = get<Curve2D>(id);
     if (!curve) throw std::runtime_error("Curve not found");
-    const auto& knots = curve->knots;
-    const std::size_t degree = curve->degree;
-    const std::size_t count = curve->pointIds.size();
-    const double first = curve->firstParameter(), last = curve->lastParameter();
-    if (curve->periodic) {
-        const double period = last - first;
-        // Normalize separately so subtraction cannot overflow for distant parameters.
-        double origin = std::fmod(first, period);
-        parameter = std::fmod(parameter, period);
-        if (origin < 0) origin += period;
-        if (parameter < 0) parameter += period;
-        parameter -= origin;
-        if (parameter < 0) parameter += period;
-        parameter += first;
-        if (parameter >= last) parameter = first;
-    } else if (parameter < first || parameter > last) {
-        throw std::out_of_range("Curve parameter is outside its domain");
-    }
-    const std::size_t end = count + (curve->periodic ? degree : 0);
-    const std::size_t span = parameter == last ?
-        std::lower_bound(knots.begin() + degree, knots.begin() + end + 1, parameter) - knots.begin() - 1 :
-        std::upper_bound(knots.begin() + degree, knots.begin() + end + 1, parameter) - knots.begin() - 1;
-    double maxWeight = 0;
-    for (std::size_t j = 0; j <= degree; ++j)
-        maxWeight = std::max(maxWeight, curve->weights[(span - degree + j) % count]);
-    std::vector<std::array<long double, 3>> values(degree + 1);
-    for (std::size_t j = 0; j <= degree; ++j) {
-        const std::size_t i = (span - degree + j) % count;
-        const auto* point = get<Point2D>(curve->pointIds[i]);
+    long double x = 0, y = 0;
+    for (const auto& term : curve->basis(parameter)) {
+        const auto* point = get<Point2D>(curve->pointIds[term.index]);
         if (!point) throw std::runtime_error("Curve control point not found");
         point->validate();
-        const long double weight = static_cast<long double>(curve->weights[i]) / maxWeight;
-        values[j] = {point->x() * weight, point->y() * weight, weight};
+        x += static_cast<long double>(term.coefficient) * point->x();
+        y += static_cast<long double>(term.coefficient) * point->y();
     }
-    for (std::size_t r = 1; r <= degree; ++r) {
-        for (std::size_t j = degree; j >= r; --j) {
-            const std::size_t i = span - degree + j;
-            const double alpha = (parameter - knots[i]) / (knots[i + degree - r + 1] - knots[i]);
-            for (std::size_t axis = 0; axis < 3; ++axis)
-                values[j][axis] = std::lerp(values[j - 1][axis], values[j][axis], alpha);
-        }
-    }
-    return {static_cast<double>(values[degree][0] / values[degree][2]),
-            static_cast<double>(values[degree][1] / values[degree][2])};
+    return {static_cast<double>(x), static_cast<double>(y)};
 }
 
 ID GeometryStorage::createFigure(FigureType type, const FigureData& data) {
@@ -302,6 +287,11 @@ ID GeometryStorage::createFigure(FigureType type, const FigureData& data) {
     Utils::requireFinite(data.center.y);
     Utils::requireNonNegative(data.radius);
     if (type == FigureType::ET_CIRCLE) Utils::requirePositiveRadius(data.radius);
+    if (type == FigureType::ET_ELLIPSE) {
+        Utils::requirePositiveRadius(data.radiusX);
+        Utils::requirePositiveRadius(data.radiusY);
+        Utils::requireFinite(data.angle);
+    }
     if (type == FigureType::ET_CURVE2D)
         Curve2D::validateData(data.degree, data.points.size(), data.weights, data.knots, data.periodic);
     switch (type) {
@@ -323,6 +313,10 @@ ID GeometryStorage::createFigure(FigureType type, const FigureData& data) {
                 throw std::runtime_error("Line creation failed");
             }
             return *lineId;
+        }
+        case FigureType::ET_ELLIPSE: {
+            const ID center = createPoint(data.center.x, data.center.y);
+            return createEllipse(center, data.radiusX, data.radiusY, data.angle).value();
         }
         case FigureType::ET_CIRCLE: {
             const ID c = createPoint(data.center.x, data.center.y);
@@ -369,6 +363,11 @@ RemoveResult GeometryStorage::removeFigureOnly(ID id) noexcept {
             eraseLineCache(id);
             m_lineSlots[ent.slot].reset();
             m_lineFree.push_back(ent.slot);
+            break;
+        case FigureType::ET_ELLIPSE:
+            eraseCachedById(id, m_ellipsesWithIds, m_ellipseWithIdPos);
+            m_ellipseSlots[ent.slot].reset();
+            m_ellipseFree.push_back(ent.slot);
             break;
         case FigureType::ET_CIRCLE:
             eraseCircleCache(id);
@@ -428,11 +427,13 @@ void GeometryStorage::clear() noexcept {
     ++m_topologyRevision;
     m_pointSlots.clear();
     m_lineSlots.clear();
+    m_ellipseSlots.clear();
     m_circleSlots.clear();
     m_arcSlots.clear();
     m_curveSlots.clear();
     m_pointFree.clear();
     m_lineFree.clear();
+    m_ellipseFree.clear();
     m_circleFree.clear();
     m_arcFree.clear();
     m_curveFree.clear();
@@ -440,11 +441,13 @@ void GeometryStorage::clear() noexcept {
     m_deps.clear();
     m_pointsWithIds.clear();
     m_linesWithIds.clear();
+    m_ellipsesWithIds.clear();
     m_circlesWithIds.clear();
     m_arcsWithIds.clear();
     m_curvesWithIds.clear();
     m_pointWithIdPos.clear();
     m_lineWithIdPos.clear();
+    m_ellipseWithIdPos.clear();
     m_circleWithIdPos.clear();
     m_arcWithIdPos.clear();
     m_curveWithIdPos.clear();
@@ -487,6 +490,12 @@ std::vector<ID> GeometryStorage::getIDsByType(FigureType type) const {
             for (const auto& r : m_linesWithIds) {
                 ids.push_back(r.id);
             }
+            return ids;
+        }
+        case FigureType::ET_ELLIPSE: {
+            std::vector<ID> ids;
+            ids.reserve(ellipseCount());
+            for (const auto& r : m_ellipsesWithIds) ids.push_back(r.id);
             return ids;
         }
         case FigureType::ET_CIRCLE: {
@@ -579,12 +588,13 @@ std::optional<ObjectGraph> GeometryStorage::buildObjectSubgraph(ID id) const {
 #ifndef NDEBUG
 bool GeometryStorage::validate() const noexcept {
     const std::size_t totalCached =
-        m_pointsWithIds.size() + m_linesWithIds.size() + m_circlesWithIds.size() + m_arcsWithIds.size() + m_curvesWithIds.size();
+        m_pointsWithIds.size() + m_linesWithIds.size() + m_circlesWithIds.size() +
+        m_ellipsesWithIds.size() + m_arcsWithIds.size() + m_curvesWithIds.size();
     if (m_index.size() != totalCached) {
         return false;
     }
     if (m_index.size() != m_pointWithIdPos.size() + m_lineWithIdPos.size() + m_circleWithIdPos.size() +
-                               m_arcWithIdPos.size() + m_curveWithIdPos.size()) {
+                               m_ellipseWithIdPos.size() + m_arcWithIdPos.size() + m_curveWithIdPos.size()) {
         return false;
     }
     for (const auto& [id, ent] : m_index) {
@@ -601,6 +611,9 @@ bool GeometryStorage::validate() const noexcept {
                 if (ent.slot >= m_lineSlots.size() || !m_lineSlots[ent.slot]) {
                     return false;
                 }
+                break;
+            case FigureType::ET_ELLIPSE:
+                if (ent.slot >= m_ellipseSlots.size() || !m_ellipseSlots[ent.slot]) return false;
                 break;
             case FigureType::ET_CIRCLE:
                 if (ent.slot >= m_circleSlots.size() || !m_circleSlots[ent.slot]) {
@@ -632,6 +645,9 @@ bool GeometryStorage::validate() const noexcept {
         if (pts.size() != 2) {
             return false;
         }
+    }
+    for (const auto& r : m_ellipsesWithIds) {
+        if (get<Ellipse2D>(r.id) != r.ptr || m_deps.pointsForFigure(r.id).size() != 1) return false;
     }
     for (const auto& r : m_circlesWithIds) {
         if (!contains(r.id) || get<Circle2D>(r.id) != r.ptr) {

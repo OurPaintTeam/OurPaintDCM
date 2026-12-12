@@ -16,7 +16,7 @@ struct DCMManager::Impl {
         explicit Geometry(Impl& document) : doc(document) {}
         struct FixedGeometry {
             std::unordered_set<Utils::ID> pointIds;
-            std::unordered_set<Utils::ID> circleIds;
+            std::unordered_set<Utils::ID> fixedShapes;
         };
         struct BatchUpdateContext {
             std::unordered_map<ComponentID, std::unordered_set<double*>>   lockedVarsByComponent;
@@ -69,6 +69,7 @@ struct DCMManager::Impl {
         std::vector<Utils::FigureDescriptor>   getAllFigures() const;
         std::vector<Utils::FigureDescriptor>   getAllPoints() const;
         std::vector<Utils::FigureDescriptor>   getAllLines() const;
+        std::vector<Utils::FigureDescriptor>   getAllEllipses() const;
         std::vector<Utils::FigureDescriptor>   getAllCircles() const;
         std::vector<Utils::FigureDescriptor>   getAllArcs() const;
         std::vector<Utils::FigureDescriptor>   getAllCurves() const;

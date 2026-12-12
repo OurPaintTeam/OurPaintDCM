@@ -41,6 +41,9 @@ struct RequirementDescriptor {
     double weight = 1.0;               ///< Finite non-negative residual multiplier; objective uses (weight * residual)^2.
                                        ///< Fixed and point-coincidence requirements use 1 (active) or 0 (disabled).
 
+    CurveEnd firstEnd = CurveEnd::END;
+    CurveEnd secondEnd = CurveEnd::START;
+
     /// @brief Default constructor
     RequirementDescriptor() = default;
 
@@ -67,6 +70,11 @@ struct RequirementDescriptor {
     /// @brief Create point-on-line descriptor
     static RequirementDescriptor pointOnLine(ID pointId, ID lineId) {
         return {RequirementType::ET_POINTONLINE, {pointId, lineId}};
+    }
+
+    /// Point may slide along the NURBS, including the endpoints of an open curve.
+    static RequirementDescriptor pointOnCurve(ID pointId, ID curveId) {
+        return {RequirementType::ET_POINTONCURVE, {pointId, curveId}};
     }
 
     /// @brief Create point-point distance descriptor
@@ -112,6 +120,11 @@ struct RequirementDescriptor {
     /// @brief Create line-on-circle descriptor
     static RequirementDescriptor lineOnCircle(ID lineId, ID circleId) {
         return {RequirementType::ET_LINEONCIRCLE, {lineId, circleId}};
+    }
+
+    /// A line is normal to a circle by passing through its center.
+    static RequirementDescriptor normalToCircle(ID lineId, ID circleId) {
+        return {RequirementType::ET_NORMALTOCIRCLE, {lineId, circleId}};
     }
 
     /// @brief Create line-in-circle descriptor
@@ -275,6 +288,131 @@ struct RequirementDescriptor {
         return {RequirementType::ET_ARCARCTANGENT,{first,second},static_cast<double>(kind)};
     }
 
+    static RequirementDescriptor arcDiameter(ID arc, double diameter) {
+        return {RequirementType::ET_ARCDIAMETER, {arc}, diameter};
+    }
+
+    static RequirementDescriptor equalArcRadius(ID first, ID second) {
+        return {RequirementType::ET_EQUALARCRADIUS, {first, second}};
+    }
+
+    static RequirementDescriptor equalCircleArcRadius(ID circle, ID arc) {
+        return {RequirementType::ET_EQUALCIRCLEARCRADIUS, {circle, arc}};
+    }
+
+    static RequirementDescriptor normalToArc(ID line, ID arc) {
+        return {RequirementType::ET_NORMALTOARC, {line, arc}};
+    }
+
+    static RequirementDescriptor lineOnArc(ID line, ID arc) {
+        return {RequirementType::ET_LINEONARC, {line, arc}};
+    }
+
+    /// Join two endpoints, oriented into the first endpoint and out of the second.
+    /// Each order includes position and all lower orders of geometric continuity.
+    static RequirementDescriptor curveG1(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG1, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
+    static RequirementDescriptor curveG2(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG2, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
+    static RequirementDescriptor curveG3(ID first, ID second, CurveEnd from = CurveEnd::END,
+                                         CurveEnd to = CurveEnd::START) {
+        RequirementDescriptor d{RequirementType::ET_CURVEG3, {first, second}};
+        d.firstEnd = from;
+        d.secondEnd = to;
+        return d;
+    }
+
+    static RequirementDescriptor fixEllipse(ID ellipse) {
+        return {RequirementType::ET_FIXELLIPSE, {ellipse}};
+    }
+
+    static RequirementDescriptor ellipseRadiusX(ID ellipse, double radius) {
+        return {RequirementType::ET_ELLIPSERADIUSX, {ellipse}, radius};
+    }
+
+    static RequirementDescriptor ellipseRadiusY(ID ellipse, double radius) {
+        return {RequirementType::ET_ELLIPSERADIUSY, {ellipse}, radius};
+    }
+
+    static RequirementDescriptor ellipseDiameterX(ID ellipse, double diameter) {
+        return {RequirementType::ET_ELLIPSEDIAMETERX, {ellipse}, diameter};
+    }
+
+    static RequirementDescriptor ellipseDiameterY(ID ellipse, double diameter) {
+        return {RequirementType::ET_ELLIPSEDIAMETERY, {ellipse}, diameter};
+    }
+
+    /// Orientation modulo pi, measured counterclockwise in radians.
+    static RequirementDescriptor ellipseAngle(ID ellipse, double radians) {
+        return {RequirementType::ET_ELLIPSEANGLE, {ellipse}, radians};
+    }
+
+    static RequirementDescriptor equalEllipseRadiusX(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADIUSX, {first, second}};
+    }
+
+    static RequirementDescriptor equalEllipseRadiusY(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADIUSY, {first, second}};
+    }
+
+    static RequirementDescriptor equalEllipseRadii(ID first, ID second) {
+        return {RequirementType::ET_EQUALELLIPSERADII, {first, second}};
+    }
+
+    static RequirementDescriptor pointOnEllipse(ID point, ID ellipse) {
+        return {RequirementType::ET_POINTONELLIPSE, {point, ellipse}};
+    }
+
+    /// Signed Euclidean distance, negative inside the ellipse.
+    static RequirementDescriptor pointEllipseDist(ID point, ID ellipse, double distance) {
+        return {RequirementType::ET_POINTELLIPSEDIST, {point, ellipse}, distance};
+    }
+
+    static RequirementDescriptor lineOnEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_LINEONELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineInEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_LINEINELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineEllipseDist(ID line, ID ellipse, double distance) {
+        return {RequirementType::ET_LINEELLIPSEDIST, {line, ellipse}, distance};
+    }
+
+    static RequirementDescriptor normalToEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_NORMALTOELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineEllipseTangent(ID line, ID ellipse, TangencySide side) {
+        return {RequirementType::ET_LINEELLIPSETANGENT, {line, ellipse}, static_cast<double>(side)};
+    }
+
+    static RequirementDescriptor ellipseCircleTangent(ID ellipse, ID circle, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSECIRCLETANGENT, {ellipse, circle}, static_cast<double>(kind)};
+    }
+
+    /// Uses the supporting circle of the arc, ignoring the angular sector.
+    static RequirementDescriptor ellipseArcTangent(ID ellipse, ID arc, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSEARCTANGENT, {ellipse, arc}, static_cast<double>(kind)};
+    }
+
+    static RequirementDescriptor ellipseEllipseTangent(ID first, ID second, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSEELLIPSETANGENT, {first, second}, static_cast<double>(kind)};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -291,17 +429,42 @@ struct RequirementDescriptor {
              type == RequirementType::ET_FIXPOINT ||
              type == RequirementType::ET_FIXLINE ||
              type == RequirementType::ET_FIXARC ||
+             type == RequirementType::ET_FIXELLIPSE ||
              type == RequirementType::ET_FIXCIRCLE)) {
             throw std::invalid_argument("Eliminated and fixed requirements must use weight 0 or 1");
         }
+        for (auto end : {firstEnd, secondEnd})
+            if (end != CurveEnd::START && end != CurveEnd::END)
+                throw std::invalid_argument("Invalid curve endpoint");
         switch (type) {
             case RequirementType::ET_SYMMETRICABOUTLINE:
             case RequirementType::ET_SYMMETRICABOUTPOINT:
                 if (objectIds.size() != 3)
                     throw std::invalid_argument("Symmetry requires exactly 3 object IDs");
                 break;
+            case RequirementType::ET_EQUALARCRADIUS:
+            case RequirementType::ET_EQUALCIRCLEARCRADIUS:
+            case RequirementType::ET_NORMALTOARC:
+            case RequirementType::ET_LINEONARC:
+            case RequirementType::ET_EQUALELLIPSERADIUSX:
+            case RequirementType::ET_EQUALELLIPSERADIUSY:
+            case RequirementType::ET_EQUALELLIPSERADII:
+            case RequirementType::ET_POINTONELLIPSE:
+            case RequirementType::ET_POINTELLIPSEDIST:
+            case RequirementType::ET_LINEONELLIPSE:
+            case RequirementType::ET_LINEINELLIPSE:
+            case RequirementType::ET_LINEELLIPSEDIST:
+            case RequirementType::ET_NORMALTOELLIPSE:
+            case RequirementType::ET_LINEELLIPSETANGENT:
+            case RequirementType::ET_ELLIPSECIRCLETANGENT:
+            case RequirementType::ET_ELLIPSEARCTANGENT:
+            case RequirementType::ET_ELLIPSEELLIPSETANGENT:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
+            case RequirementType::ET_CURVEG1:
+            case RequirementType::ET_CURVEG2:
+            case RequirementType::ET_CURVEG3:
+            case RequirementType::ET_POINTONCURVE:
             case RequirementType::ET_POINTPOINTDIST:
             case RequirementType::ET_POINTPOINTHORIZONTALDIST:
             case RequirementType::ET_POINTPOINTVERTICALDIST:
@@ -312,6 +475,7 @@ struct RequirementDescriptor {
             case RequirementType::ET_LINEARCDIST:
             case RequirementType::ET_LINEONCIRCLE:
             case RequirementType::ET_LINEINCIRCLE:
+            case RequirementType::ET_NORMALTOCIRCLE:
             case RequirementType::ET_LINELINEPARALLEL:
             case RequirementType::ET_LINELINEPERPENDICULAR:
             case RequirementType::ET_LINELINEANGLE:
@@ -336,6 +500,13 @@ struct RequirementDescriptor {
                     throw std::invalid_argument("Requirement type requires exactly 2 object IDs");
                 }
                 break;
+            case RequirementType::ET_ARCDIAMETER:
+            case RequirementType::ET_FIXELLIPSE:
+            case RequirementType::ET_ELLIPSERADIUSX:
+            case RequirementType::ET_ELLIPSERADIUSY:
+            case RequirementType::ET_ELLIPSEDIAMETERX:
+            case RequirementType::ET_ELLIPSEDIAMETERY:
+            case RequirementType::ET_ELLIPSEANGLE:
             case RequirementType::ET_VERTICAL:
             case RequirementType::ET_HORIZONTAL:
             case RequirementType::ET_ARCCENTERONPERPENDICULAR:

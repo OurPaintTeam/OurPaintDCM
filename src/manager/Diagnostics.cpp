@@ -85,6 +85,7 @@ RequirementChangeDiagnosis DCMManager::Impl::Diagnostics::addRequirementWithDiag
     options.validate();
     GeometrySolveState originalGeometry;
     saveGeometry(originalGeometry, doc.geometry._storage);
+    originalGeometry.saveParameters(*doc.requirements._reqSystem._curveContactParameters);
     const auto         requirement = doc.requirements.addRequirement(descriptor);
     GeometrySolveState editedGeometry;
     saveGeometry(editedGeometry, doc.geometry._storage);

@@ -1,3 +1,5 @@
+#include "core/CurveContinuity.h"
+#include "core/EllipseErrors.h"
 #include "RequirementFunctionFactory.h"
 #include "NumericValidation.h"
 
@@ -245,6 +247,42 @@ std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcRadius
         {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}, radius);
 }
 
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcDiameter(
+    Figures::Arc<Figures::Point2D>* arc, double diameter) {
+    Utils::requirePositiveRadius(diameter / 2);
+    return bind<PointPointDistanceError>(Utils::RequirementType::ET_ARCDIAMETER,
+        {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}, diameter / 2);
+}
+
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createEqualArcRadius(
+    Figures::Arc<Figures::Point2D>* first, Figures::Arc<Figures::Point2D>* second) {
+    return bind<EqualLengthError>(Utils::RequirementType::ET_EQUALARCRADIUS,
+        {first->p1->ptrX(), first->p1->ptrY(), first->p_center->ptrX(), first->p_center->ptrY(),
+         second->p1->ptrX(), second->p1->ptrY(), second->p_center->ptrX(), second->p_center->ptrY()});
+}
+
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createEqualCircleArcRadius(
+    Figures::Circle<Figures::Point2D>* circle, Figures::Arc<Figures::Point2D>* arc) {
+    return bind<PointOnCircleError>(Utils::RequirementType::ET_EQUALCIRCLEARCRADIUS,
+        {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY(), circle->ptrRadius()});
+}
+
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createNormalToArc(
+    Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc) {
+    return bind<PointOnSectionError>(Utils::RequirementType::ET_NORMALTOARC,
+        {arc->p_center->ptrX(), arc->p_center->ptrY(), line->p1->ptrX(), line->p1->ptrY(),
+         line->p2->ptrX(), line->p2->ptrY()});
+}
+
+std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::createLineOnArc(
+    Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc) {
+    std::vector<std::shared_ptr<RequirementFunction>> result;
+    for (auto* p : {line->p1, line->p2})
+        result.push_back(bind<PointOnArcError>(Utils::RequirementType::ET_LINEONARC,
+            {p->ptrX(), p->ptrY(), arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}));
+    return result;
+}
+
 std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcAngle(
     Figures::Arc<Figures::Point2D>* arc, double angle) {
     return bind<ArcAngleError>(Utils::RequirementType::ET_ARCANGLE,
@@ -378,6 +416,138 @@ std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::cr
         bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE, std::vector<VAR>{circle->center->ptrY()}, circle->center->y()),
         bind<FixCoordinateError>(Utils::RequirementType::ET_FIXCIRCLE, std::vector<VAR>{circle->ptrRadius()}, circle->radius)
     };
+}
+
+std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::createCurveContinuity(
+    Utils::RequirementType type, const CurveEndpoint& first, const CurveEndpoint& second) {
+    using enum Utils::RequirementType;
+    if (type != ET_CURVEG1 && type != ET_CURVEG2 && type != ET_CURVEG3)
+        throw std::invalid_argument("Expected curve continuity G1, G2 or G3");
+    const auto endpoint = [](const CurveEndpoint& input, bool incoming) {
+        const auto& curve = input.curve;
+        if (curve.periodic) throw std::invalid_argument("Joining endpoints requires open curves");
+        if (input.controls.size() != curve.pointIds.size())
+            throw std::invalid_argument("Curve control count mismatch");
+        const bool atEnd = input.end == Utils::CurveEnd::END;
+        Math::CurveEndpoint result{{}, curve.basis(atEnd ? curve.lastParameter() : curve.firstParameter()),
+                                   atEnd != incoming};
+        for (auto* p : input.controls) {
+            if (!p) throw std::invalid_argument("Null curve control");
+            result.controls.push_back({p->ptrX(), p->ptrY()});
+        }
+        return result;
+    };
+    const unsigned order = type == ET_CURVEG1 ? 1 : type == ET_CURVEG2 ? 2 : 3;
+    std::vector<std::shared_ptr<RequirementFunction>> rows;
+    for (auto& error : Math::curveContinuityErrors(order, endpoint(first, true), endpoint(second, false)))
+        rows.push_back(std::make_shared<RequirementFunction>(type, std::move(error)));
+    return rows;
+}
+
+namespace {
+using Binding = std::shared_ptr<RequirementFunction>;
+using Point = Figures::Point2D;
+using Line = Figures::Line<Point>;
+
+Math::PointCoordinates coordinates(Point* p) { return {p->ptrX(), p->ptrY()}; }
+
+Math::EllipseCoordinates coordinates(RequirementFunctionFactory::EllipseVariables e) {
+    return {coordinates(e.center), e.radiusX, e.radiusY, e.angle};
+}
+
+Binding pointEllipseBinding(Utils::RequirementType type, Point* p, RequirementFunctionFactory::EllipseVariables e,
+                            double distance = 0) {
+    return std::make_shared<RequirementFunction>(type,
+        Math::pointEllipseError(coordinates(p), coordinates(e), distance, type == Utils::RequirementType::ET_LINEINELLIPSE));
+}
+} // namespace
+
+using enum Utils::RequirementType;
+
+std::vector<Binding> RequirementFunctionFactory::createFixEllipse(EllipseVariables e, std::span<const double> targets) {
+    const auto vars = e.variables();
+    if (!targets.empty() && targets.size() != vars.size()) throw std::invalid_argument("Invalid ellipse targets");
+    std::vector<Binding> rows;
+    for (auto v : vars)
+        rows.push_back(bind<FixCoordinateError>(ET_FIXELLIPSE, {v}, targets.empty() ? *v : targets[rows.size()]));
+    return rows;
+}
+
+Binding RequirementFunctionFactory::createEllipseRadiusX(EllipseVariables e, double radius) {
+    return bind<CircleRadiusError>(ET_ELLIPSERADIUSX, {e.radiusX}, radius);
+}
+Binding RequirementFunctionFactory::createEllipseRadiusY(EllipseVariables e, double radius) {
+    return bind<CircleRadiusError>(ET_ELLIPSERADIUSY, {e.radiusY}, radius);
+}
+Binding RequirementFunctionFactory::createEllipseDiameterX(EllipseVariables e, double diameter) {
+    return bind<CircleRadiusError>(ET_ELLIPSEDIAMETERX, {e.radiusX}, diameter / 2);
+}
+Binding RequirementFunctionFactory::createEllipseDiameterY(EllipseVariables e, double diameter) {
+    return bind<CircleRadiusError>(ET_ELLIPSEDIAMETERY, {e.radiusY}, diameter / 2);
+}
+Binding RequirementFunctionFactory::createEqualEllipseRadiusX(EllipseVariables a, EllipseVariables b) {
+    return bind<EqualRadiusError>(ET_EQUALELLIPSERADIUSX, {a.radiusX, b.radiusX});
+}
+Binding RequirementFunctionFactory::createEqualEllipseRadiusY(EllipseVariables a, EllipseVariables b) {
+    return bind<EqualRadiusError>(ET_EQUALELLIPSERADIUSY, {a.radiusY, b.radiusY});
+}
+std::vector<Binding> RequirementFunctionFactory::createEqualEllipseRadii(EllipseVariables a, EllipseVariables b) {
+    return {bind<EqualRadiusError>(ET_EQUALELLIPSERADII, {a.radiusX, b.radiusX}),
+            bind<EqualRadiusError>(ET_EQUALELLIPSERADII, {a.radiusY, b.radiusY})};
+}
+
+Binding RequirementFunctionFactory::createEllipseAngle(EllipseVariables e, double radians) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEANGLE, Math::ellipseAngleError(e.angle, radians));
+}
+
+Binding RequirementFunctionFactory::createPointOnEllipse(Point* p, EllipseVariables e) {
+    return pointEllipseBinding(ET_POINTONELLIPSE, p, e);
+}
+
+Binding RequirementFunctionFactory::createPointEllipseDist(Point* p, EllipseVariables e, double distance) {
+    return pointEllipseBinding(ET_POINTELLIPSEDIST, p, e, distance);
+}
+
+std::vector<Binding> RequirementFunctionFactory::createLineOnEllipse(Line* line, EllipseVariables e) {
+    return {pointEllipseBinding(ET_LINEONELLIPSE, line->p1, e), pointEllipseBinding(ET_LINEONELLIPSE, line->p2, e)};
+}
+
+std::vector<Binding> RequirementFunctionFactory::createLineInEllipse(Line* line, EllipseVariables e) {
+    return {pointEllipseBinding(ET_LINEINELLIPSE, line->p1, e), pointEllipseBinding(ET_LINEINELLIPSE, line->p2, e)};
+}
+
+Binding RequirementFunctionFactory::createLineEllipseDist(Line* line, EllipseVariables e, double distance) {
+    return std::make_shared<RequirementFunction>(ET_LINEELLIPSEDIST, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Distance, distance));
+}
+
+Binding RequirementFunctionFactory::createNormalToEllipse(Line* line, EllipseVariables e) {
+    return std::make_shared<RequirementFunction>(ET_NORMALTOELLIPSE, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Normal));
+}
+
+Binding RequirementFunctionFactory::createLineEllipseTangent(Line* line, EllipseVariables e, Utils::TangencySide side) {
+    return std::make_shared<RequirementFunction>(ET_LINEELLIPSETANGENT, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Tangent,
+        static_cast<double>(side)));
+}
+
+Binding RequirementFunctionFactory::createEllipseEllipseTangent(
+    EllipseVariables a, EllipseVariables b, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEELLIPSETANGENT,
+        Math::ellipseEllipseTangentError(coordinates(a), coordinates(b), static_cast<double>(kind)));
+}
+
+Binding RequirementFunctionFactory::createEllipseCircleTangent(
+    EllipseVariables e, Point* center, double* radius, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSECIRCLETANGENT,
+        Math::ellipseCircleTangentError(coordinates(e), coordinates(center), radius, static_cast<double>(kind)));
+}
+
+Binding RequirementFunctionFactory::createEllipseArcTangent(
+    EllipseVariables e, Figures::Arc<Point>* arc, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEARCTANGENT, Math::ellipseArcTangentError(
+        coordinates(e), coordinates(arc->p_center), coordinates(arc->p1), static_cast<double>(kind)));
 }
 
 } // namespace OurPaintDCM::Function

@@ -26,8 +26,9 @@ DCMManager::Impl::Geometry::FixedGeometry DCMManager::Impl::Geometry::collectFix
                 fixed.pointIds.insert(dependencies.begin(), dependencies.end());
                 break;
             }
+            case Utils::RequirementType::ET_FIXELLIPSE:
             case Utils::RequirementType::ET_FIXCIRCLE: {
-                fixed.circleIds.insert(req.objectIds[0]);
+                fixed.fixedShapes.insert(req.objectIds[0]);
                 const auto dependencies = _storage.getDependencies(req.objectIds[0]);
                 if (!dependencies.empty()) {
                     fixed.pointIds.insert(dependencies[0]);
@@ -73,6 +74,8 @@ void DCMManager::Impl::Geometry::addDragLocks(Utils::ID                      fig
         for (const auto id : doc.components.getFiguresInComponent(comp.value())) {
             if (auto* point = _storage.get<Figures::Point2D>(id))
                 context.geometryState.savePoint(*point);
+            if (auto* ellipse = _storage.get<Figures::Ellipse2D>(id))
+                context.geometryState.saveEllipse(*ellipse);
             if (auto* circle = _storage.get<Figures::Circle2D>(id))
                 context.geometryState.saveCircle(*circle);
         }
@@ -182,6 +185,13 @@ void DCMManager::Impl::Geometry::validateFigureUpdate(const Utils::FigureUpdateD
             }
             validateLineUpdate({descriptor.figureId});
             break;
+        case Utils::FigureType::ET_ELLIPSE:
+            if (!descriptor.coords.empty() && descriptor.coords.size() != 2)
+                throw std::invalid_argument("Ellipse update requires two center coordinates");
+            if (descriptor.radiusX) Utils::requirePositiveRadius(*descriptor.radiusX);
+            if (descriptor.radiusY) Utils::requirePositiveRadius(*descriptor.radiusY);
+            Utils::requireFinite(descriptor.angle);
+            break;
         case Utils::FigureType::ET_CIRCLE:
             if (!descriptor.coords.empty() && descriptor.coords.size() != 2) {
                 throw std::invalid_argument("Circle update requires 2 center coordinates");
@@ -269,7 +279,7 @@ void DCMManager::Impl::Geometry::applyCircleUpdateNoSolve(const Utils::CircleUpd
     if (!descriptor.hasRadiusUpdate()) {
         return;
     }
-    if (fixedGeometry.circleIds.contains(descriptor.circleId)) {
+    if (fixedGeometry.fixedShapes.contains(descriptor.circleId)) {
         addDragLocks(descriptor.circleId, {}, context);
         return;
     }
@@ -316,6 +326,29 @@ void DCMManager::Impl::Geometry::applyFigureUpdateNoSolve(const Utils::FigureUpd
                 applyLineUpdateNoSolve({descriptor.figureId}, fixedGeometry, context);
             }
             break;
+        case Utils::FigureType::ET_ELLIPSE: {
+            const auto id = descriptor.figureId;
+            if (!descriptor.coords.empty() || descriptor.x || descriptor.y) {
+                const auto center = _storage.getDependencies(id).front();
+                applyPointUpdateNoSolve({center,
+                    descriptor.coords.empty() ? descriptor.x : descriptor.coords[0],
+                    descriptor.coords.empty() ? descriptor.y : descriptor.coords[1]}, fixedGeometry, context);
+            }
+            if (fixedGeometry.fixedShapes.contains(id)) {
+                addDragLocks(id, {}, context);
+                break;
+            }
+            auto* ellipse = _storage.get<Figures::Ellipse2D>(id);
+            const auto update = [&](double& variable, std::optional<double> value) {
+                if (!value) return;
+                addDragLocks(id, {&variable}, context, true);
+                variable = *value;
+            };
+            update(ellipse->radiusX, descriptor.radiusX);
+            update(ellipse->radiusY, descriptor.radiusY);
+            update(ellipse->angle, descriptor.angle);
+            break;
+        }
         case Utils::FigureType::ET_CIRCLE:
             applyCircleUpdateNoSolve(
                 {descriptor.figureId,
@@ -458,6 +491,7 @@ bool DCMManager::Impl::Geometry::updateFigures(const std::vector<Utils::FigureUp
         validateFigureUpdate(descriptor);
         needsPointResolution = needsPointResolution || descriptor.type == Utils::FigureType::ET_POINT2D ||
                                descriptor.type == Utils::FigureType::ET_LINE ||
+                               descriptor.type == Utils::FigureType::ET_ELLIPSE ||
                                descriptor.type == Utils::FigureType::ET_ARC ||
                                descriptor.type == Utils::FigureType::ET_CURVE2D ||
                                (descriptor.type == Utils::FigureType::ET_CIRCLE && !descriptor.coords.empty());

@@ -199,17 +199,15 @@ bool DCMManager::Impl::Solver::solveWithLockedVars(std::optional<ComponentID>   
     }
 
     GeometrySolveState geometryState;
+    geometryState.saveParameters(*doc.requirements._reqSystem._curveContactParameters);
     if (!cacheKey.componentId || !doc.requirements._reqSystemSyncedWithRecords) {
-        for (const auto& ref : doc.geometry._storage.pointsWithIds()) {
-            geometryState.savePoint(*doc.geometry._storage.get<Figures::Point2D>(ref.id));
-        }
-        for (const auto& ref : doc.geometry._storage.circlesWithIds()) {
-            geometryState.saveCircle(*doc.geometry._storage.get<Figures::Circle2D>(ref.id));
-        }
+        Internal::saveGeometry(geometryState, doc.geometry._storage);
     } else {
         for (const auto id : doc.components.getFiguresInComponent(*cacheKey.componentId)) {
             if (auto* point = doc.geometry._storage.get<Figures::Point2D>(id))
                 geometryState.savePoint(*point);
+            if (auto* ellipse = doc.geometry._storage.get<Figures::Ellipse2D>(id))
+                geometryState.saveEllipse(*ellipse);
             if (auto* circle = doc.geometry._storage.get<Figures::Circle2D>(id))
                 geometryState.saveCircle(*circle);
         }
@@ -457,6 +455,7 @@ std::unique_ptr<System::RequirementSystem> DCMManager::Impl::Solver::buildSubsys
         }
     }
 
+    subsystem->_curveContactParameters = doc.requirements._reqSystem._curveContactParameters;
     subsystem->replaceRequirements(
         descriptors, doc.requirements._reqSystem._reqIdGen.current(), doc.requirements._fixedRequirementTargets);
     return subsystem;

@@ -101,8 +101,64 @@ enum class RequirementType: uint8_t {
     /// Signed gap from a point to an arc's supporting circle.
     ET_POINTARCDIST,
     /// Non-negative clearance from a segment to an arc's supporting circle.
-    ET_LINEARCDIST
+    ET_LINEARCDIST,
+    /// A line passes through the center of a circle.
+    ET_NORMALTOCIRCLE,
+    /// Point lies on a NURBS and may slide along its parameter domain.
+    ET_POINTONCURVE,
+    /// Set the positive diameter of the supporting circle. The residual uses radius units.
+    ET_ARCDIAMETER,
+    /// Constrain two arcs to have equal radii.
+    ET_EQUALARCRADIUS,
+    /// Match the radius of an arc to the radius of a circle.
+    ET_EQUALCIRCLEARCRADIUS,
+    /// Require the supporting line to pass through the arc center.
+    ET_NORMALTOARC,
+    /// Place both endpoints on the supporting circle, regardless of the arc sweep.
+    ET_LINEONARC,
+    /// Join open NURBS endpoints with coincident positions and matching tangent directions.
+    ET_CURVEG1,
+    /// Enforce G1 continuity and equal signed curvature at the selected open NURBS endpoints.
+    ET_CURVEG2,
+    /// Enforce G2 continuity and equal curvature derivatives with respect to arc length.
+    ET_CURVEG3,
+    /// Fix the center, both semiaxes and orientation of the ellipse.
+    ET_FIXELLIPSE,
+    /// Set the positive length of the local X semiaxis.
+    ET_ELLIPSERADIUSX,
+    /// Set the positive length of the local Y semiaxis.
+    ET_ELLIPSERADIUSY,
+    /// Set the full length of the local X axis. The residual uses half that length.
+    ET_ELLIPSEDIAMETERX,
+    /// Set the full length of the local Y axis. The residual uses half that length.
+    ET_ELLIPSEDIAMETERY,
+    /// Set the counterclockwise orientation of the local X axis in radians, modulo pi.
+    ET_ELLIPSEANGLE,
+    /// Match the local X semiaxis lengths of two ellipses.
+    ET_EQUALELLIPSERADIUSX,
+    /// Match the local Y semiaxis lengths of two ellipses.
+    ET_EQUALELLIPSERADIUSY,
+    /// Match both corresponding semiaxes, leaving centers and orientations free.
+    ET_EQUALELLIPSERADII,
+    /// Place a point on the ellipse boundary.
+    ET_POINTONELLIPSE,
+    /// Set the signed shortest distance from a point to the ellipse, negative inside.
+    ET_POINTELLIPSEDIST,
+    /// Place both endpoints of the segment on the ellipse boundary.
+    ET_LINEONELLIPSE,
+    /// Keep the entire segment inside the ellipse or on its boundary.
+    ET_LINEINELLIPSE,
+    /// Set the non-negative clearance from the finite segment to the ellipse.
+    ET_LINEELLIPSEDIST,
+    /// Require the supporting line to be normal to the ellipse at a point of contact.
+    ET_NORMALTOELLIPSE,
+    ET_LINEELLIPSETANGENT,
+    ET_ELLIPSECIRCLETANGENT,
+    ET_ELLIPSEARCTANGENT,
+    ET_ELLIPSEELLIPSETANGENT
 };
+
+enum class CurveEnd : uint8_t { START, END };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.
 enum class TangencySide : int8_t { NEGATIVE = -1, POSITIVE = 1 };
@@ -127,7 +183,9 @@ enum class FigureType : uint8_t {
     ET_ARC,
 
     /// NURBS curve, including Bezier and polynomial B-splines.
-    ET_CURVE2D
+    ET_CURVE2D,
+    /// Oriented ellipse with a center point and two local semiaxes.
+    ET_ELLIPSE
 };
 /**
  * @brief Different modes of constraint solving.

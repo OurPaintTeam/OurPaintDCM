@@ -34,6 +34,15 @@ std::optional<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getFigure(Uti
             desc.coords = {line->p1->x(), line->p1->y(), line->p2->x(), line->p2->y()};
             break;
         }
+        case Utils::FigureType::ET_ELLIPSE: {
+            const auto* ellipse = _storage.get<Figures::Ellipse2D>(figureId);
+            if (!ellipse) return std::nullopt;
+            desc.coords = {ellipse->center->x(), ellipse->center->y()};
+            desc.radiusX = ellipse->radiusX;
+            desc.radiusY = ellipse->radiusY;
+            desc.angle = ellipse->angle;
+            break;
+        }
         case Utils::FigureType::ET_CIRCLE: {
             if (desc.pointIds.empty()) {
                 return std::nullopt;
@@ -188,6 +197,15 @@ std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllArcs() co
         desc.pointIds = rec->second.pointIds;
         desc.coords   = {p1->x(), p1->y(), p2->x(), p2->y(), center->x(), center->y()};
         result.push_back(std::move(desc));
+    }
+    return result;
+}
+
+std::vector<Utils::FigureDescriptor> DCMManager::Impl::Geometry::getAllEllipses() const {
+    std::vector<Utils::FigureDescriptor> result;
+    result.reserve(_storage.ellipseCount());
+    for (const auto& ref : _storage.ellipsesWithIds()) {
+        if (auto desc = getFigure(ref.id)) result.push_back(std::move(*desc));
     }
     return result;
 }
