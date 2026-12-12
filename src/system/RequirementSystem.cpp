@@ -289,6 +289,12 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
         case Utils::RequirementType::ET_ELLIPSEANGLE:
             functions.push_back(Factory::createEllipseAngle(resolveEllipse(ids[0]), *entry.param));
             break;
+        case Utils::RequirementType::ET_POINTONELLIPSE:
+            functions.push_back(Factory::createPointOnEllipse(resolvePoint(ids[0]), resolveEllipse(ids[1])));
+            break;
+        case Utils::RequirementType::ET_POINTELLIPSEDIST:
+            functions.push_back(Factory::createPointEllipseDist(resolvePoint(ids[0]), resolveEllipse(ids[1]), *entry.param));
+            break;
         case Utils::RequirementType::ET_CURVEG1:
         case Utils::RequirementType::ET_CURVEG2:
         case Utils::RequirementType::ET_CURVEG3: {
@@ -976,6 +982,14 @@ void RequirementSystem::addEqualEllipseRadiusY(Utils::ID first, Utils::ID second
 
 void RequirementSystem::addEqualEllipseRadii(Utils::ID first, Utils::ID second) {
     addRequirement(Utils::RequirementDescriptor::equalEllipseRadii(first, second));
+}
+
+void RequirementSystem::addPointOnEllipse(Utils::ID point, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::pointOnEllipse(point, ellipse));
+}
+
+void RequirementSystem::addPointEllipseDist(Utils::ID point, Utils::ID ellipse, double distance) {
+    addRequirement(Utils::RequirementDescriptor::pointEllipseDist(point, ellipse, distance));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

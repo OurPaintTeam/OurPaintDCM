@@ -139,7 +139,11 @@ enum class RequirementType: uint8_t {
     /// Match the local Y semiaxis lengths of two ellipses.
     ET_EQUALELLIPSERADIUSY,
     /// Match both corresponding semiaxes, leaving centers and orientations free.
-    ET_EQUALELLIPSERADII
+    ET_EQUALELLIPSERADII,
+    /// Place a point on the ellipse boundary.
+    ET_POINTONELLIPSE,
+    /// Set the signed shortest distance from a point to the ellipse, negative inside.
+    ET_POINTELLIPSEDIST
 };
 
 enum class CurveEnd : uint8_t { START, END };

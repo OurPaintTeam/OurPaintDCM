@@ -446,6 +446,20 @@ std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::cr
 
 namespace {
 using Binding = std::shared_ptr<RequirementFunction>;
+using Point = Figures::Point2D;
+using Line = Figures::Line<Point>;
+
+Math::PointCoordinates coordinates(Point* p) { return {p->ptrX(), p->ptrY()}; }
+
+Math::EllipseCoordinates coordinates(RequirementFunctionFactory::EllipseVariables e) {
+    return {coordinates(e.center), e.radiusX, e.radiusY, e.angle};
+}
+
+Binding pointEllipseBinding(Utils::RequirementType type, Point* p, RequirementFunctionFactory::EllipseVariables e,
+                            double distance = 0) {
+    return std::make_shared<RequirementFunction>(type,
+        Math::pointEllipseError(coordinates(p), coordinates(e), distance, false));
+}
 } // namespace
 
 using enum Utils::RequirementType;
@@ -484,6 +498,14 @@ std::vector<Binding> RequirementFunctionFactory::createEqualEllipseRadii(Ellipse
 
 Binding RequirementFunctionFactory::createEllipseAngle(EllipseVariables e, double radians) {
     return std::make_shared<RequirementFunction>(ET_ELLIPSEANGLE, Math::ellipseAngleError(e.angle, radians));
+}
+
+Binding RequirementFunctionFactory::createPointOnEllipse(Point* p, EllipseVariables e) {
+    return pointEllipseBinding(ET_POINTONELLIPSE, p, e);
+}
+
+Binding RequirementFunctionFactory::createPointEllipseDist(Point* p, EllipseVariables e, double distance) {
+    return pointEllipseBinding(ET_POINTELLIPSEDIST, p, e, distance);
 }
 
 } // namespace OurPaintDCM::Function

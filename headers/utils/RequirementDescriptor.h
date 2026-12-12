@@ -371,6 +371,15 @@ struct RequirementDescriptor {
         return {RequirementType::ET_EQUALELLIPSERADII, {first, second}};
     }
 
+    static RequirementDescriptor pointOnEllipse(ID point, ID ellipse) {
+        return {RequirementType::ET_POINTONELLIPSE, {point, ellipse}};
+    }
+
+    /// Signed Euclidean distance, negative inside the ellipse.
+    static RequirementDescriptor pointEllipseDist(ID point, ID ellipse, double distance) {
+        return {RequirementType::ET_POINTELLIPSEDIST, {point, ellipse}, distance};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -407,6 +416,8 @@ struct RequirementDescriptor {
             case RequirementType::ET_EQUALELLIPSERADIUSX:
             case RequirementType::ET_EQUALELLIPSERADIUSY:
             case RequirementType::ET_EQUALELLIPSERADII:
+            case RequirementType::ET_POINTONELLIPSE:
+            case RequirementType::ET_POINTELLIPSEDIST:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_CURVEG1:
