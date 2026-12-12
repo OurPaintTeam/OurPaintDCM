@@ -380,6 +380,26 @@ struct RequirementDescriptor {
         return {RequirementType::ET_POINTELLIPSEDIST, {point, ellipse}, distance};
     }
 
+    static RequirementDescriptor lineOnEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_LINEONELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineInEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_LINEINELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineEllipseDist(ID line, ID ellipse, double distance) {
+        return {RequirementType::ET_LINEELLIPSEDIST, {line, ellipse}, distance};
+    }
+
+    static RequirementDescriptor normalToEllipse(ID line, ID ellipse) {
+        return {RequirementType::ET_NORMALTOELLIPSE, {line, ellipse}};
+    }
+
+    static RequirementDescriptor lineEllipseTangent(ID line, ID ellipse, TangencySide side) {
+        return {RequirementType::ET_LINEELLIPSETANGENT, {line, ellipse}, static_cast<double>(side)};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -418,6 +438,11 @@ struct RequirementDescriptor {
             case RequirementType::ET_EQUALELLIPSERADII:
             case RequirementType::ET_POINTONELLIPSE:
             case RequirementType::ET_POINTELLIPSEDIST:
+            case RequirementType::ET_LINEONELLIPSE:
+            case RequirementType::ET_LINEINELLIPSE:
+            case RequirementType::ET_LINEELLIPSEDIST:
+            case RequirementType::ET_NORMALTOELLIPSE:
+            case RequirementType::ET_LINEELLIPSETANGENT:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_CURVEG1:

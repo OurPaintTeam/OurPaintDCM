@@ -47,6 +47,7 @@ inline void validateRequirementParameter(RequirementType type, const std::option
             if (!param || (*param != 0 && *param != 1 && *param != 2))
                 throw std::invalid_argument("Circle tangency kind must be 0, 1 or 2");
             break;
+        case RequirementType::ET_LINEELLIPSETANGENT:
         case RequirementType::ET_ARCLINETANGENT:
         case RequirementType::ET_LINECIRCLETANGENT:
             if (!param || (*param != -1 && *param != 1))
@@ -82,6 +83,7 @@ inline void validateRequirementParameter(RequirementType type, const std::option
         case RequirementType::ET_POINTPOINTHORIZONTALDIST:
         case RequirementType::ET_POINTPOINTVERTICALDIST:
         case RequirementType::ET_LINECIRCLEDIST:
+        case RequirementType::ET_LINEELLIPSEDIST:
         case RequirementType::ET_LINEARCDIST:
             if (!param) throw std::invalid_argument("Distance requirement needs a parameter");
             requireNonNegative(*param);

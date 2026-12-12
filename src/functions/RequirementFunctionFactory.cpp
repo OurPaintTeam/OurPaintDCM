@@ -458,7 +458,7 @@ Math::EllipseCoordinates coordinates(RequirementFunctionFactory::EllipseVariable
 Binding pointEllipseBinding(Utils::RequirementType type, Point* p, RequirementFunctionFactory::EllipseVariables e,
                             double distance = 0) {
     return std::make_shared<RequirementFunction>(type,
-        Math::pointEllipseError(coordinates(p), coordinates(e), distance, false));
+        Math::pointEllipseError(coordinates(p), coordinates(e), distance, type == Utils::RequirementType::ET_LINEINELLIPSE));
 }
 } // namespace
 
@@ -506,6 +506,30 @@ Binding RequirementFunctionFactory::createPointOnEllipse(Point* p, EllipseVariab
 
 Binding RequirementFunctionFactory::createPointEllipseDist(Point* p, EllipseVariables e, double distance) {
     return pointEllipseBinding(ET_POINTELLIPSEDIST, p, e, distance);
+}
+
+std::vector<Binding> RequirementFunctionFactory::createLineOnEllipse(Line* line, EllipseVariables e) {
+    return {pointEllipseBinding(ET_LINEONELLIPSE, line->p1, e), pointEllipseBinding(ET_LINEONELLIPSE, line->p2, e)};
+}
+
+std::vector<Binding> RequirementFunctionFactory::createLineInEllipse(Line* line, EllipseVariables e) {
+    return {pointEllipseBinding(ET_LINEINELLIPSE, line->p1, e), pointEllipseBinding(ET_LINEINELLIPSE, line->p2, e)};
+}
+
+Binding RequirementFunctionFactory::createLineEllipseDist(Line* line, EllipseVariables e, double distance) {
+    return std::make_shared<RequirementFunction>(ET_LINEELLIPSEDIST, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Distance, distance));
+}
+
+Binding RequirementFunctionFactory::createNormalToEllipse(Line* line, EllipseVariables e) {
+    return std::make_shared<RequirementFunction>(ET_NORMALTOELLIPSE, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Normal));
+}
+
+Binding RequirementFunctionFactory::createLineEllipseTangent(Line* line, EllipseVariables e, Utils::TangencySide side) {
+    return std::make_shared<RequirementFunction>(ET_LINEELLIPSETANGENT, Math::lineEllipseError(
+        coordinates(line->p1), coordinates(line->p2), coordinates(e), Math::LineEllipseRelation::Tangent,
+        static_cast<double>(side)));
 }
 
 } // namespace OurPaintDCM::Function

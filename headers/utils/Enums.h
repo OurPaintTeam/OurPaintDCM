@@ -143,7 +143,16 @@ enum class RequirementType: uint8_t {
     /// Place a point on the ellipse boundary.
     ET_POINTONELLIPSE,
     /// Set the signed shortest distance from a point to the ellipse, negative inside.
-    ET_POINTELLIPSEDIST
+    ET_POINTELLIPSEDIST,
+    /// Place both endpoints of the segment on the ellipse boundary.
+    ET_LINEONELLIPSE,
+    /// Keep the entire segment inside the ellipse or on its boundary.
+    ET_LINEINELLIPSE,
+    /// Set the non-negative clearance from the finite segment to the ellipse.
+    ET_LINEELLIPSEDIST,
+    /// Require the supporting line to be normal to the ellipse at a point of contact.
+    ET_NORMALTOELLIPSE,
+    ET_LINEELLIPSETANGENT
 };
 
 enum class CurveEnd : uint8_t { START, END };

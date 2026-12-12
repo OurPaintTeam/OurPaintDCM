@@ -128,6 +128,7 @@ void DCMManager::Impl::Requirements::updateRequirementParam(Utils::ID reqId, dou
 void DCMManager::Impl::Requirements::updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side) {
     const auto descriptor = getRequirement(reqId);
     if (!descriptor || (descriptor->type != Utils::RequirementType::ET_LINECIRCLETANGENT &&
+                        descriptor->type != Utils::RequirementType::ET_LINEELLIPSETANGENT &&
                         descriptor->type != Utils::RequirementType::ET_ARCLINETANGENT))
         throw std::invalid_argument("Requirement is not a line/circle tangency");
     updateRequirementParam(reqId, static_cast<double>(side));

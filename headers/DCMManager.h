@@ -285,7 +285,7 @@ public:
      * @throws std::runtime_error if requirement not found or has no parameter.
      */
     void updateRequirementParam(Utils::ID reqId, double newParam);
-    /// Explicitly switch the saved side of a line/circle or arc/line tangency.
+    /// Explicitly switch the saved side of a line tangency with a circle, arc or ellipse.
     void updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side);
     /// Switch containment/external contact for any circle/arc pair.
     void updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind);

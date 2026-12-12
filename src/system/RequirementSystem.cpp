@@ -295,6 +295,26 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
         case Utils::RequirementType::ET_POINTELLIPSEDIST:
             functions.push_back(Factory::createPointEllipseDist(resolvePoint(ids[0]), resolveEllipse(ids[1]), *entry.param));
             break;
+        case Utils::RequirementType::ET_LINEONELLIPSE:
+        case Utils::RequirementType::ET_LINEINELLIPSE:
+        case Utils::RequirementType::ET_LINEELLIPSEDIST:
+        case Utils::RequirementType::ET_NORMALTOELLIPSE:
+        case Utils::RequirementType::ET_LINEELLIPSETANGENT: {
+            const auto [a, b] = resolveLinePoints(ids[0]);
+            Figures::Line2D line(a, b);
+            const auto e = resolveEllipse(ids[1]);
+            if (entry.type == Utils::RequirementType::ET_LINEONELLIPSE)
+                functions = Factory::createLineOnEllipse(&line, e);
+            else if (entry.type == Utils::RequirementType::ET_LINEINELLIPSE)
+                functions = Factory::createLineInEllipse(&line, e);
+            else if (entry.type == Utils::RequirementType::ET_NORMALTOELLIPSE)
+                functions.push_back(Factory::createNormalToEllipse(&line, e));
+            else if (entry.type == Utils::RequirementType::ET_LINEELLIPSEDIST)
+                functions.push_back(Factory::createLineEllipseDist(&line, e, *entry.param));
+            else
+                functions.push_back(Factory::createLineEllipseTangent(&line, e, static_cast<Utils::TangencySide>(*entry.param)));
+            break;
+        }
         case Utils::RequirementType::ET_CURVEG1:
         case Utils::RequirementType::ET_CURVEG2:
         case Utils::RequirementType::ET_CURVEG3: {
@@ -990,6 +1010,26 @@ void RequirementSystem::addPointOnEllipse(Utils::ID point, Utils::ID ellipse) {
 
 void RequirementSystem::addPointEllipseDist(Utils::ID point, Utils::ID ellipse, double distance) {
     addRequirement(Utils::RequirementDescriptor::pointEllipseDist(point, ellipse, distance));
+}
+
+void RequirementSystem::addLineOnEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::lineOnEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineInEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::lineInEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineEllipseDist(Utils::ID line, Utils::ID ellipse, double distance) {
+    addRequirement(Utils::RequirementDescriptor::lineEllipseDist(line, ellipse, distance));
+}
+
+void RequirementSystem::addNormalToEllipse(Utils::ID line, Utils::ID ellipse) {
+    addRequirement(Utils::RequirementDescriptor::normalToEllipse(line, ellipse));
+}
+
+void RequirementSystem::addLineEllipseTangent(Utils::ID line, Utils::ID ellipse, Utils::TangencySide side) {
+    addRequirement(Utils::RequirementDescriptor::lineEllipseTangent(line, ellipse, side));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

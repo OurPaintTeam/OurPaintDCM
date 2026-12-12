@@ -45,6 +45,16 @@ public:
     static std::shared_ptr<RequirementFunction> createPointOnEllipse(Figures::Point2D* point, EllipseVariables ellipse);
     static std::shared_ptr<RequirementFunction> createPointEllipseDist(
         Figures::Point2D* point, EllipseVariables ellipse, double distance);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineOnEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineInEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::shared_ptr<RequirementFunction> createLineEllipseDist(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse, double distance);
+    static std::shared_ptr<RequirementFunction> createNormalToEllipse(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
+    static std::shared_ptr<RequirementFunction> createLineEllipseTangent(
+        Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse, Utils::TangencySide side);
 
     struct CurveEndpoint {
         const Figures::Curve2D& curve;
