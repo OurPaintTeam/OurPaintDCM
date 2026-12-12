@@ -14,6 +14,9 @@ void addVertexAll(ObjectGraph& g, const GeometryStorage& storage) {
     for (const auto& r : storage.linesWithIds()) {
         g.addVertex(r.id);
     }
+    for (const auto& r : storage.ellipsesWithIds()) {
+        g.addVertex(r.id);
+    }
     for (const auto& r : storage.circlesWithIds()) {
         g.addVertex(r.id);
     }
@@ -39,6 +42,9 @@ ObjectGraph GeometryGraphBuilder::buildObjectGraph(const GeometryStorage& storag
     ObjectGraph graph;
     addVertexAll(graph, storage);
     for (const auto& r : storage.linesWithIds()) {
+        wireFigureEdges(graph, r.id, storage);
+    }
+    for (const auto& r : storage.ellipsesWithIds()) {
         wireFigureEdges(graph, r.id, storage);
     }
     for (const auto& r : storage.circlesWithIds()) {

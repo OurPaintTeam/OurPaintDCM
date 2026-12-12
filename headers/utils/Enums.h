@@ -141,7 +141,9 @@ enum class FigureType : uint8_t {
     ET_ARC,
 
     /// NURBS curve, including Bezier and polynomial B-splines.
-    ET_CURVE2D
+    ET_CURVE2D,
+    /// Oriented ellipse with a center point and two local semiaxes.
+    ET_ELLIPSE
 };
 /**
  * @brief Different modes of constraint solving.

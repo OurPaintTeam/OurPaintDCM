@@ -97,6 +97,12 @@ RequirementFunctionSystem::Diagnosis RequirementSystem::diagnoseDetailed() const
         addCoordinate(point->ptrX());
         addCoordinate(point->ptrY());
     };
+    const auto addEllipse = [&](Utils::ID id) {
+        auto* ellipse = _storage->get<Figures::Ellipse2D>(id);
+        addCoordinate(&ellipse->radiusX);
+        addCoordinate(&ellipse->radiusY);
+        addCoordinate(&ellipse->angle);
+    };
     if (_storage) {
         if (_figureScope) {
             for (auto id : *_figureScope) {
@@ -104,11 +110,13 @@ RequirementFunctionSystem::Diagnosis RequirementSystem::diagnoseDetailed() const
                 if (!type) continue;
                 if (*type == Utils::FigureType::ET_POINT2D) addPoint(id);
                 else for (auto pointId : _storage->getDependencies(id)) addPoint(pointId);
+                if (*type == Utils::FigureType::ET_ELLIPSE) addEllipse(id);
                 if (*type == Utils::FigureType::ET_CIRCLE)
                     addCoordinate(_storage->get<Figures::Circle2D>(id)->ptrRadius());
             }
         } else {
             for (const auto& point : _storage->pointsWithIds()) addPoint(point.id);
+            for (const auto& ellipse : _storage->ellipsesWithIds()) addEllipse(ellipse.id);
             for (const auto& circle : _storage->circlesWithIds())
                 addCoordinate(_storage->get<Figures::Circle2D>(circle.id)->ptrRadius());
         }
@@ -1095,6 +1103,8 @@ std::vector<VAR> RequirementSystem::getFigureVariables(Utils::ID figureId) const
         variables.push_back(point->ptrY());
     };
     for (const auto id : _storage->getDependencies(figureId)) addPoint(id);
+    if (auto* ellipse = _storage->get<Figures::Ellipse2D>(figureId))
+        variables.insert(variables.end(), {&ellipse->radiusX, &ellipse->radiusY, &ellipse->angle});
     if (*type == Utils::FigureType::ET_CIRCLE)
         variables.push_back(_storage->get<Figures::Circle2D>(figureId)->ptrRadius());
     return variables;

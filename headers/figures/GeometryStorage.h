@@ -5,6 +5,7 @@
 #include "Point2D.h"
 #include "Line.h"
 #include "Circle.h"
+#include "Ellipse2D.h"
 #include "Arc.h"
 #include "Curve2D.h"
 #include "ID.h"
@@ -37,6 +38,7 @@ template <typename T>
 concept SupportedFigure = std::same_as<T, Point2D> ||
                           std::same_as<T, Line2D>  ||
                           std::same_as<T, Circle2D> ||
+                          std::same_as<T, Ellipse2D> ||
                           std::same_as<T, Arc2D> ||
                           std::same_as<T, Curve2D>;
 
@@ -75,6 +77,7 @@ struct FigureData {
     std::vector<double> weights;
     std::vector<double> knots;
     bool periodic = false;
+    double radiusX{}, radiusY{}, angle{};
 };
 
 /**
@@ -133,6 +136,18 @@ public:
                                                  std::optional<ID> requestedId = std::nullopt);
 
     /**
+     * @brief Create an ellipse referencing an existing center point.
+     * @param center ID of a live 2D point.
+     * @param radiusX Positive local X semiaxis length.
+     * @param radiusY Positive local Y semiaxis length.
+     * @param angle Counterclockwise rotation in radians.
+     * @param requestedId Optional explicit ID for restoration.
+     * @return Ellipse ID or std::nullopt if the center is missing or has the wrong type.
+     */
+    [[nodiscard]] std::optional<ID> createEllipse(ID center, double radiusX, double radiusY,
+                                                  double angle = 0, std::optional<ID> requestedId = std::nullopt);
+
+    /**
      * @brief Creates an arc through two points with a center point.
      * @param p1 First endpoint ID.
      * @param p2 Second endpoint ID.
@@ -155,9 +170,9 @@ public:
 
     /**
      * @brief Creates a figure from aggregated FigureData (may create nested points).
-     * @param type Figure kind (point, line, circle, arc).
+     * @param type Figure kind (point, line, circle, ellipse, arc or NURBS).
      * @param data Coordinates and radius as required by @p type.
-     * @return ID of the top-level created figure (for line/circle/arc) or point.
+     * @return ID of the top-level created figure (for compound figures) or point.
      * @throws std::runtime_error if @p data is inconsistent or creation fails.
      */
     [[nodiscard]] ID createFigure(FigureType type, const FigureData& data);
@@ -223,6 +238,8 @@ public:
     [[nodiscard]] std::size_t lineCount() const noexcept;
     /** @brief Number of live circles. */
     [[nodiscard]] std::size_t circleCount() const noexcept;
+    /** @brief Number of live ellipses. */
+    [[nodiscard]] std::size_t ellipseCount() const noexcept { return m_ellipsesWithIds.size(); }
     /** @brief Number of live arcs. */
     [[nodiscard]] std::size_t arcCount() const noexcept;
     /** @brief Number of live NURBS curves. */
@@ -277,6 +294,8 @@ public:
     [[nodiscard]] const std::vector<FigureRef<Line2D>>& linesWithIds() const noexcept { return m_linesWithIds; }
     /** @brief Read-only cache of all circles. */
     [[nodiscard]] const std::vector<FigureRef<Circle2D>>& circlesWithIds() const noexcept { return m_circlesWithIds; }
+    /** @brief Read-only cache of all ellipses. */
+    [[nodiscard]] const std::vector<FigureRef<Ellipse2D>>& ellipsesWithIds() const noexcept { return m_ellipsesWithIds; }
     /** @brief Read-only cache of all arcs. */
     [[nodiscard]] const std::vector<FigureRef<Arc2D>>& arcsWithIds() const noexcept { return m_arcsWithIds; }
     /** @brief Read-only cache of all NURBS curves. */
@@ -362,6 +381,8 @@ private:
     std::vector<std::size_t>              m_lineFree;
     std::vector<std::unique_ptr<Circle2D>> m_circleSlots;
     std::vector<std::size_t>              m_circleFree;
+    std::vector<std::unique_ptr<Ellipse2D>> m_ellipseSlots;
+    std::vector<std::size_t>               m_ellipseFree;
     std::vector<std::unique_ptr<Arc2D>> m_arcSlots;
     std::vector<std::size_t>              m_arcFree;
     std::vector<std::unique_ptr<Curve2D>> m_curveSlots;
@@ -374,12 +395,14 @@ private:
     std::vector<FigureRef<Point2D>>  m_pointsWithIds;
     std::vector<FigureRef<Line2D>>   m_linesWithIds;
     std::vector<FigureRef<Circle2D>> m_circlesWithIds;
+    std::vector<FigureRef<Ellipse2D>> m_ellipsesWithIds;
     std::vector<FigureRef<Arc2D>>    m_arcsWithIds;
     std::vector<FigureRef<Curve2D>>  m_curvesWithIds;
 
     std::unordered_map<ID, std::size_t> m_pointWithIdPos;
     std::unordered_map<ID, std::size_t> m_lineWithIdPos;
     std::unordered_map<ID, std::size_t> m_circleWithIdPos;
+    std::unordered_map<ID, std::size_t> m_ellipseWithIdPos;
     std::unordered_map<ID, std::size_t> m_arcWithIdPos;
     std::unordered_map<ID, std::size_t> m_curveWithIdPos;
 };
@@ -390,6 +413,7 @@ constexpr FigureType GeometryStorage::typeToEnum() noexcept {
     if constexpr (std::same_as<T, Point2D>)  return FigureType::ET_POINT2D;
     if constexpr (std::same_as<T, Line2D>)   return FigureType::ET_LINE;
     if constexpr (std::same_as<T, Circle2D>) return FigureType::ET_CIRCLE;
+    if constexpr (std::same_as<T, Ellipse2D>) return FigureType::ET_ELLIPSE;
     if constexpr (std::same_as<T, Arc2D>)    return FigureType::ET_ARC;
     if constexpr (std::same_as<T, Curve2D>)  return FigureType::ET_CURVE2D;
 }
@@ -408,6 +432,8 @@ T* GeometryStorage::get(ID id) noexcept {
         return m_lineSlots[s].get();
     } else if constexpr (std::same_as<T, Circle2D>) {
         return m_circleSlots[s].get();
+    } else if constexpr (std::same_as<T, Ellipse2D>) {
+        return m_ellipseSlots[s].get();
     } else if constexpr (std::same_as<T, Arc2D>) {
         return m_arcSlots[s].get();
     } else {
@@ -429,6 +455,8 @@ const T* GeometryStorage::get(ID id) const noexcept {
         return m_lineSlots[s].get();
     } else if constexpr (std::same_as<T, Circle2D>) {
         return m_circleSlots[s].get();
+    } else if constexpr (std::same_as<T, Ellipse2D>) {
+        return m_ellipseSlots[s].get();
     } else if constexpr (std::same_as<T, Arc2D>) {
         return m_arcSlots[s].get();
     } else {

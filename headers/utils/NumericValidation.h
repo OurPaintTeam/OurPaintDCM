@@ -36,7 +36,7 @@ constexpr void requireNonNegative(double value) {
 constexpr void requirePositiveRadius(double radius) {
     requireFinite(radius);
     if (radius <= 0.0) {
-        throw std::invalid_argument("Circle radius must be positive");
+        throw std::invalid_argument("Radius must be positive");
     }
 }
 
