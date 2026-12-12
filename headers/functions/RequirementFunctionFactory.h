@@ -112,6 +112,10 @@ public:
         Figures::Arc<Figures::Point2D>* first, Figures::Arc<Figures::Point2D>* second);
     static std::shared_ptr<RequirementFunction> createEqualCircleArcRadius(
         Figures::Circle<Figures::Point2D>* circle, Figures::Arc<Figures::Point2D>* arc);
+    static std::shared_ptr<RequirementFunction> createNormalToArc(
+        Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc);
+    static std::vector<std::shared_ptr<RequirementFunction>> createLineOnArc(
+        Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc);
     static std::shared_ptr<RequirementFunction> createArcAngle(
         Figures::Arc<Figures::Point2D>* arc, double angle);
     static std::shared_ptr<RequirementFunction> createCircleDiameter(

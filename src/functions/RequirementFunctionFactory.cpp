@@ -265,6 +265,22 @@ std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createEqualCirc
         {arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY(), circle->ptrRadius()});
 }
 
+std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createNormalToArc(
+    Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc) {
+    return bind<PointOnSectionError>(Utils::RequirementType::ET_NORMALTOARC,
+        {arc->p_center->ptrX(), arc->p_center->ptrY(), line->p1->ptrX(), line->p1->ptrY(),
+         line->p2->ptrX(), line->p2->ptrY()});
+}
+
+std::vector<std::shared_ptr<RequirementFunction>> RequirementFunctionFactory::createLineOnArc(
+    Figures::Line<Figures::Point2D>* line, Figures::Arc<Figures::Point2D>* arc) {
+    std::vector<std::shared_ptr<RequirementFunction>> result;
+    for (auto* p : {line->p1, line->p2})
+        result.push_back(bind<PointOnArcError>(Utils::RequirementType::ET_LINEONARC,
+            {p->ptrX(), p->ptrY(), arc->p1->ptrX(), arc->p1->ptrY(), arc->p_center->ptrX(), arc->p_center->ptrY()}));
+    return result;
+}
+
 std::shared_ptr<RequirementFunction> RequirementFunctionFactory::createArcAngle(
     Figures::Arc<Figures::Point2D>* arc, double angle) {
     return bind<ArcAngleError>(Utils::RequirementType::ET_ARCANGLE,

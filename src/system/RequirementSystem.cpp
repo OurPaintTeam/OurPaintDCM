@@ -458,6 +458,17 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
             functions.push_back(Function::RequirementFunctionFactory::createEqualCircleArcRadius(circle, &arc));
             break;
         }
+        case Utils::RequirementType::ET_NORMALTOARC:
+        case Utils::RequirementType::ET_LINEONARC: {
+            const auto [p, q] = resolveLinePoints(ids[0]);
+            Figures::Line2D line(p, q);
+            auto arc = resolvedArc(ids[1]);
+            if (entry.type == Utils::RequirementType::ET_NORMALTOARC)
+                functions.push_back(Function::RequirementFunctionFactory::createNormalToArc(&line, &arc));
+            else
+                functions = Function::RequirementFunctionFactory::createLineOnArc(&line, &arc);
+            break;
+        }
         case Utils::RequirementType::ET_EQUALRADIUS: {
             auto* first = requireGeometry(_storage->get<Figures::Circle2D>(ids[0]));
             auto* second = requireGeometry(_storage->get<Figures::Circle2D>(ids[1]));
@@ -845,6 +856,14 @@ void RequirementSystem::addEqualArcRadius(Utils::ID first, Utils::ID second) {
 
 void RequirementSystem::addEqualCircleArcRadius(Utils::ID circle, Utils::ID arc) {
     addRequirement(Utils::RequirementDescriptor::equalCircleArcRadius(circle, arc));
+}
+
+void RequirementSystem::addNormalToArc(Utils::ID line, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::normalToArc(line, arc));
+}
+
+void RequirementSystem::addLineOnArc(Utils::ID line, Utils::ID arc) {
+    addRequirement(Utils::RequirementDescriptor::lineOnArc(line, arc));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

@@ -205,6 +205,8 @@ public:
     void addArcDiameter(Utils::ID arc, double diameter);
     void addEqualArcRadius(Utils::ID first, Utils::ID second);
     void addEqualCircleArcRadius(Utils::ID circle, Utils::ID arc);
+    void addNormalToArc(Utils::ID line, Utils::ID arc);
+    void addLineOnArc(Utils::ID line, Utils::ID arc);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

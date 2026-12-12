@@ -297,6 +297,14 @@ struct RequirementDescriptor {
         return {RequirementType::ET_EQUALCIRCLEARCRADIUS, {circle, arc}};
     }
 
+    static RequirementDescriptor normalToArc(ID line, ID arc) {
+        return {RequirementType::ET_NORMALTOARC, {line, arc}};
+    }
+
+    static RequirementDescriptor lineOnArc(ID line, ID arc) {
+        return {RequirementType::ET_LINEONARC, {line, arc}};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -324,6 +332,8 @@ struct RequirementDescriptor {
                 break;
             case RequirementType::ET_EQUALARCRADIUS:
             case RequirementType::ET_EQUALCIRCLEARCRADIUS:
+            case RequirementType::ET_NORMALTOARC:
+            case RequirementType::ET_LINEONARC:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_POINTONCURVE:

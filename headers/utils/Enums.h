@@ -111,7 +111,11 @@ enum class RequirementType: uint8_t {
     /// Constrain two arcs to have equal radii.
     ET_EQUALARCRADIUS,
     /// Match the radius of an arc to the radius of a circle.
-    ET_EQUALCIRCLEARCRADIUS
+    ET_EQUALCIRCLEARCRADIUS,
+    /// Require the supporting line to pass through the arc center.
+    ET_NORMALTOARC,
+    /// Place both endpoints on the supporting circle, regardless of the arc sweep.
+    ET_LINEONARC
 };
 
 /// Signed normal of the supporting line directed from its first endpoint to its second.
