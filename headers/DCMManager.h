@@ -223,6 +223,12 @@ public:
     std::vector<Utils::FigureDescriptor> getAllLines() const;
 
     /**
+     * @brief Get all ellipse descriptors.
+     * @return Current center IDs, coordinates, semiaxis lengths and rotations.
+     */
+    std::vector<Utils::FigureDescriptor> getAllEllipses() const;
+
+    /**
      * @brief Get all circle descriptors.
      * @return Vector of FigureDescriptors for all circles.
      */

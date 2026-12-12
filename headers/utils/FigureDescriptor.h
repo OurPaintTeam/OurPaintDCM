@@ -26,6 +26,7 @@ struct FigureDescriptor {
     std::optional<double> x;
     std::optional<double> y;
     std::optional<double> radius;
+    std::optional<double> radiusX, radiusY, angle;
 
     unsigned degree = 0;
     std::vector<double> weights;
@@ -135,6 +136,38 @@ struct FigureDescriptor {
         return d;
     }
 
+    /**
+     * @brief Create an ellipse descriptor with a shared center.
+     * @param center Existing center point ID.
+     * @param rx Positive local X semiaxis length.
+     * @param ry Positive local Y semiaxis length.
+     * @param radians Counterclockwise rotation of the local X axis in radians.
+     * @return Descriptor referencing the given point.
+     */
+    static FigureDescriptor ellipse(ID center, double rx, double ry, double radians = 0) {
+        FigureDescriptor d{FigureType::ET_ELLIPSE, {center}};
+        d.radiusX = rx;
+        d.radiusY = ry;
+        d.angle = radians;
+        return d;
+    }
+
+    /**
+     * @brief Create an ellipse descriptor with a new center.
+     * @param cx Center X coordinate.
+     * @param cy Center Y coordinate.
+     * @param rx Positive local X semiaxis length.
+     * @param ry Positive local Y semiaxis length.
+     * @param radians Counterclockwise rotation of the local X axis in radians.
+     * @return Descriptor with center coordinates.
+     */
+    static FigureDescriptor ellipse(double cx, double cy, double rx, double ry, double radians = 0) {
+        auto d = ellipse(ID{}, rx, ry, radians);
+        d.pointIds.clear();
+        d.coords = {cx, cy};
+        return d;
+    }
+
     /// Create a NURBS using existing control point IDs.
     static FigureDescriptor curve(unsigned degree, std::vector<ID> pointIds,
                                   std::vector<double> weights, std::vector<double> knots,
@@ -199,6 +232,14 @@ struct FigureDescriptor {
                 if (!radius.has_value() || radius.value() <= 0) {
                     throw std::invalid_argument("Circle requires positive radius");
                 }
+                break;
+            case FigureType::ET_ELLIPSE:
+                if (coords.empty() ? pointIds.size() != 1 : coords.size() != 2)
+                    throw std::invalid_argument("Ellipse requires a center point or two coordinates");
+                if (!radiusX || !radiusY) throw std::invalid_argument("Ellipse requires both semiaxes");
+                requirePositiveRadius(*radiusX);
+                requirePositiveRadius(*radiusY);
+                requireFinite(angle);
                 break;
             case FigureType::ET_ARC:
                 if (!coords.empty() && coords.size() != 6) {

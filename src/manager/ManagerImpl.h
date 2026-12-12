@@ -69,6 +69,7 @@ struct DCMManager::Impl {
         std::vector<Utils::FigureDescriptor>   getAllFigures() const;
         std::vector<Utils::FigureDescriptor>   getAllPoints() const;
         std::vector<Utils::FigureDescriptor>   getAllLines() const;
+        std::vector<Utils::FigureDescriptor>   getAllEllipses() const;
         std::vector<Utils::FigureDescriptor>   getAllCircles() const;
         std::vector<Utils::FigureDescriptor>   getAllArcs() const;
         std::vector<Utils::FigureDescriptor>   getAllCurves() const;

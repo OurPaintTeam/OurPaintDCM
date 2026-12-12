@@ -76,6 +76,7 @@ std::vector<Utils::FigureDescriptor> DCMManager::getAllPoints() const { return _
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllLines() const { return _impl->geometry.getAllLines(); }
 
+std::vector<Utils::FigureDescriptor> DCMManager::getAllEllipses() const { return _impl->geometry.getAllEllipses(); }
 std::vector<Utils::FigureDescriptor> DCMManager::getAllCircles() const { return _impl->geometry.getAllCircles(); }
 
 std::vector<Utils::FigureDescriptor> DCMManager::getAllArcs() const { return _impl->geometry.getAllArcs(); }

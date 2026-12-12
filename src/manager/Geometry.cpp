@@ -65,6 +65,19 @@ Utils::ID DCMManager::Impl::Geometry::addFigure(const Utils::FigureDescriptor& d
             }
             break;
         }
+        case Utils::FigureType::ET_ELLIPSE: {
+            if (!descriptor.coords.empty()) {
+                const auto center = _storage.createPoint(descriptor.coords[0], descriptor.coords[1]);
+                registerPoint(center, descriptor.coords[0], descriptor.coords[1]);
+                storedDesc.pointIds = {center};
+            }
+            relatedFigures = storedDesc.pointIds;
+            const auto ellipse = _storage.createEllipse(relatedFigures.front(), *descriptor.radiusX,
+                *descriptor.radiusY, descriptor.angle.value_or(0), descriptor.id);
+            if (!ellipse) throw std::runtime_error("Invalid ellipse center");
+            figureId = *ellipse;
+            break;
+        }
         case Utils::FigureType::ET_CIRCLE: {
             if (descriptor.coords.size() == 2) {
                 const Utils::ID centerId = _storage.createPoint(descriptor.coords[0], descriptor.coords[1]);
