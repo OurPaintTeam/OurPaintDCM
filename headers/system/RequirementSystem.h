@@ -232,6 +232,9 @@ public:
     void addLineEllipseDist(Utils::ID line, Utils::ID ellipse, double distance);
     void addNormalToEllipse(Utils::ID line, Utils::ID ellipse);
     void addLineEllipseTangent(Utils::ID line, Utils::ID ellipse, Utils::TangencySide side);
+    void addEllipseCircleTangent(Utils::ID ellipse, Utils::ID circle, Utils::CircleTangencyKind kind);
+    void addEllipseArcTangent(Utils::ID ellipse, Utils::ID arc, Utils::CircleTangencyKind kind);
+    void addEllipseEllipseTangent(Utils::ID first, Utils::ID second, Utils::CircleTangencyKind kind);
     void addArcAngle(Utils::ID arcId, double angle);
     void addCircleDiameter(Utils::ID circleId, double diameter);
     void addEqualLength(Utils::ID line1Id, Utils::ID line2Id);

@@ -55,6 +55,12 @@ public:
         Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse);
     static std::shared_ptr<RequirementFunction> createLineEllipseTangent(
         Figures::Line<Figures::Point2D>* line, EllipseVariables ellipse, Utils::TangencySide side);
+    static std::shared_ptr<RequirementFunction> createEllipseEllipseTangent(
+        EllipseVariables first, EllipseVariables second, Utils::CircleTangencyKind kind);
+    static std::shared_ptr<RequirementFunction> createEllipseCircleTangent(
+        EllipseVariables first, Figures::Point2D* center, double* radius, Utils::CircleTangencyKind kind);
+    static std::shared_ptr<RequirementFunction> createEllipseArcTangent(
+        EllipseVariables first, Figures::Arc<Figures::Point2D>* arc, Utils::CircleTangencyKind kind);
 
     struct CurveEndpoint {
         const Figures::Curve2D& curve;

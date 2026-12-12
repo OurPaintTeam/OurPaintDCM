@@ -315,6 +315,22 @@ RequirementSystem::createRequirementFunctions(RequirementEntry& entry) {
                 functions.push_back(Factory::createLineEllipseTangent(&line, e, static_cast<Utils::TangencySide>(*entry.param)));
             break;
         }
+        case Utils::RequirementType::ET_ELLIPSECIRCLETANGENT:
+        case Utils::RequirementType::ET_ELLIPSEARCTANGENT:
+        case Utils::RequirementType::ET_ELLIPSEELLIPSETANGENT: {
+            const auto e = resolveEllipse(ids[0]);
+            const auto kind = static_cast<Utils::CircleTangencyKind>(*entry.param);
+            if (entry.type == Utils::RequirementType::ET_ELLIPSECIRCLETANGENT) {
+                const auto [center, radius] = resolveCircleData(ids[1]);
+                functions.push_back(Factory::createEllipseCircleTangent(e, center, radius, kind));
+            } else if (entry.type == Utils::RequirementType::ET_ELLIPSEARCTANGENT) {
+                auto arc = resolvedArc(ids[1]);
+                functions.push_back(Factory::createEllipseArcTangent(e, &arc, kind));
+            } else {
+                functions.push_back(Factory::createEllipseEllipseTangent(e, resolveEllipse(ids[1]), kind));
+            }
+            break;
+        }
         case Utils::RequirementType::ET_CURVEG1:
         case Utils::RequirementType::ET_CURVEG2:
         case Utils::RequirementType::ET_CURVEG3: {
@@ -1030,6 +1046,18 @@ void RequirementSystem::addNormalToEllipse(Utils::ID line, Utils::ID ellipse) {
 
 void RequirementSystem::addLineEllipseTangent(Utils::ID line, Utils::ID ellipse, Utils::TangencySide side) {
     addRequirement(Utils::RequirementDescriptor::lineEllipseTangent(line, ellipse, side));
+}
+
+void RequirementSystem::addEllipseCircleTangent(Utils::ID ellipse, Utils::ID circle, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseCircleTangent(ellipse, circle, kind));
+}
+
+void RequirementSystem::addEllipseArcTangent(Utils::ID ellipse, Utils::ID arc, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseArcTangent(ellipse, arc, kind));
+}
+
+void RequirementSystem::addEllipseEllipseTangent(Utils::ID first, Utils::ID second, Utils::CircleTangencyKind kind) {
+    addRequirement(Utils::RequirementDescriptor::ellipseEllipseTangent(first, second, kind));
 }
 
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {

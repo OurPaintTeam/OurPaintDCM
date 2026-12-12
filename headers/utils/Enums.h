@@ -152,7 +152,10 @@ enum class RequirementType: uint8_t {
     ET_LINEELLIPSEDIST,
     /// Require the supporting line to be normal to the ellipse at a point of contact.
     ET_NORMALTOELLIPSE,
-    ET_LINEELLIPSETANGENT
+    ET_LINEELLIPSETANGENT,
+    ET_ELLIPSECIRCLETANGENT,
+    ET_ELLIPSEARCTANGENT,
+    ET_ELLIPSEELLIPSETANGENT
 };
 
 enum class CurveEnd : uint8_t { START, END };

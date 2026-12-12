@@ -532,4 +532,22 @@ Binding RequirementFunctionFactory::createLineEllipseTangent(Line* line, Ellipse
         static_cast<double>(side)));
 }
 
+Binding RequirementFunctionFactory::createEllipseEllipseTangent(
+    EllipseVariables a, EllipseVariables b, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEELLIPSETANGENT,
+        Math::ellipseEllipseTangentError(coordinates(a), coordinates(b), static_cast<double>(kind)));
+}
+
+Binding RequirementFunctionFactory::createEllipseCircleTangent(
+    EllipseVariables e, Point* center, double* radius, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSECIRCLETANGENT,
+        Math::ellipseCircleTangentError(coordinates(e), coordinates(center), radius, static_cast<double>(kind)));
+}
+
+Binding RequirementFunctionFactory::createEllipseArcTangent(
+    EllipseVariables e, Figures::Arc<Point>* arc, Utils::CircleTangencyKind kind) {
+    return std::make_shared<RequirementFunction>(ET_ELLIPSEARCTANGENT, Math::ellipseArcTangentError(
+        coordinates(e), coordinates(arc->p_center), coordinates(arc->p1), static_cast<double>(kind)));
+}
+
 } // namespace OurPaintDCM::Function

@@ -400,6 +400,19 @@ struct RequirementDescriptor {
         return {RequirementType::ET_LINEELLIPSETANGENT, {line, ellipse}, static_cast<double>(side)};
     }
 
+    static RequirementDescriptor ellipseCircleTangent(ID ellipse, ID circle, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSECIRCLETANGENT, {ellipse, circle}, static_cast<double>(kind)};
+    }
+
+    /// Uses the supporting circle of the arc, ignoring the angular sector.
+    static RequirementDescriptor ellipseArcTangent(ID ellipse, ID arc, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSEARCTANGENT, {ellipse, arc}, static_cast<double>(kind)};
+    }
+
+    static RequirementDescriptor ellipseEllipseTangent(ID first, ID second, CircleTangencyKind kind) {
+        return {RequirementType::ET_ELLIPSEELLIPSETANGENT, {first, second}, static_cast<double>(kind)};
+    }
+
     // ==================== Validation ====================
 
     /**
@@ -443,6 +456,9 @@ struct RequirementDescriptor {
             case RequirementType::ET_LINEELLIPSEDIST:
             case RequirementType::ET_NORMALTOELLIPSE:
             case RequirementType::ET_LINEELLIPSETANGENT:
+            case RequirementType::ET_ELLIPSECIRCLETANGENT:
+            case RequirementType::ET_ELLIPSEARCTANGENT:
+            case RequirementType::ET_ELLIPSEELLIPSETANGENT:
             case RequirementType::ET_POINTLINEDIST:
             case RequirementType::ET_POINTONLINE:
             case RequirementType::ET_CURVEG1:

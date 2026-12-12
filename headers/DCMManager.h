@@ -287,7 +287,7 @@ public:
     void updateRequirementParam(Utils::ID reqId, double newParam);
     /// Explicitly switch the saved side of a line tangency with a circle, arc or ellipse.
     void updateLineCircleTangencySide(Utils::ID reqId, Utils::TangencySide side);
-    /// Switch containment/external contact for any circle/arc pair.
+    /// Switch containment/external contact for a pair of circles, arcs or ellipses.
     void updateCircleCircleTangencyKind(Utils::ID reqId, Utils::CircleTangencyKind kind);
 
     /// Update a requirement's residual weight and invalidate cached solve state.

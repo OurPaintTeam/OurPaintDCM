@@ -42,6 +42,9 @@ constexpr void requirePositiveRadius(double radius) {
 
 inline void validateRequirementParameter(RequirementType type, const std::optional<double>& param) {
     switch (type) {
+        case RequirementType::ET_ELLIPSECIRCLETANGENT:
+        case RequirementType::ET_ELLIPSEARCTANGENT:
+        case RequirementType::ET_ELLIPSEELLIPSETANGENT:
         case RequirementType::ET_ARCARCTANGENT:
         case RequirementType::ET_CIRCLECIRCLETANGENT:
             if (!param || (*param != 0 && *param != 1 && *param != 2))
