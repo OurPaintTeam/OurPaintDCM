@@ -874,6 +874,10 @@ void RequirementSystem::addLineOnArc(Utils::ID line, Utils::ID arc) {
     addRequirement(Utils::RequirementDescriptor::lineOnArc(line, arc));
 }
 
+void RequirementSystem::addPointOnCurve(Utils::ID point, Utils::ID curve) {
+    addRequirement(Utils::RequirementDescriptor::pointOnCurve(point, curve));
+}
+
 void RequirementSystem::addArcAngle(Utils::ID arcId, double angle) {
     addRequirement(Utils::RequirementDescriptor::arcAngle(arcId, angle));
 }
