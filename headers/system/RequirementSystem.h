@@ -56,6 +56,10 @@ class RequirementSystem : public RequirementFunctionSystem {
     using CurveContactParameters = std::unordered_map<Utils::ID, std::shared_ptr<double>>;
     std::shared_ptr<CurveContactParameters> _curveContactParameters = std::make_shared<CurveContactParameters>();
 
+    std::size_t _requirementFunctionCount = 0;
+    std::size_t _boundClearGeneration = 0;
+    std::optional<std::size_t> _boundTopologyRevision;
+    std::vector<std::shared_ptr<Function::RequirementFunction>> createRequirementFunctions(RequirementEntry& entry);
     void rebuildFunctionsAndAliases();
     /** Replaces all records and rebuilds function state once; used by DCM restoration. */
     void replaceRequirements(const std::vector<Utils::RequirementDescriptor>& descriptors,

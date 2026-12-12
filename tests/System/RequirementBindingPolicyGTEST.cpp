@@ -54,3 +54,20 @@ TEST(RequirementBindingPolicy, DefaultBindingsContinueApplyingFixedTargetsAndAli
 }
 
 } // namespace
+
+TEST(RequirementBindingPolicy, OrdinaryAdditionReappliesExistingFixesAndCoincidentCoordinates) {
+    GeometryStorage storage;
+    const auto a = storage.createPoint(0, 1);
+    const auto b = storage.createPoint(3, 4);
+    const auto c = storage.createPoint(10, 1);
+    RequirementSystem system(&storage);
+    system.addRequirement(RequirementDescriptor::fixPoint(a));
+    system.addRequirement(RequirementDescriptor::pointOnPoint(a, b));
+    storage.get<Point2D>(a)->x() = 20;
+    storage.get<Point2D>(b)->x() = 30;
+    system.addRequirement(RequirementDescriptor::pointPointDist(a, c, 10));
+    EXPECT_DOUBLE_EQ(storage.get<Point2D>(a)->x(), 0);
+    EXPECT_DOUBLE_EQ(storage.get<Point2D>(b)->x(), 0);
+    EXPECT_DOUBLE_EQ(storage.get<Point2D>(a)->y(), 1);
+    EXPECT_DOUBLE_EQ(storage.get<Point2D>(b)->y(), 1);
+}

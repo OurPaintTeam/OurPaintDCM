@@ -319,3 +319,31 @@ TEST(GeometryStorageTest, ValidateAfterStress) {
     EXPECT_TRUE(storage.validate());
 }
 #endif
+
+TEST(GeometryStorageTest, TopologyRevisionTracksEditsAndClear) {
+    GeometryStorage storage;
+    auto revision = storage.topologyRevision();
+    const auto a = storage.createPoint(0, 0);
+    EXPECT_NE(storage.topologyRevision(), revision);
+    revision = storage.topologyRevision();
+    storage.get<Point2D>(a)->x() = 3;
+    EXPECT_EQ(storage.topologyRevision(), revision);
+    EXPECT_FALSE(storage.createLine(a, ID(999)));
+    EXPECT_EQ(storage.topologyRevision(), revision);
+    const auto b = storage.createPoint(1, 0);
+    revision = storage.topologyRevision();
+    const auto line = storage.createLine(a, b).value();
+    EXPECT_NE(storage.topologyRevision(), revision);
+    revision = storage.topologyRevision();
+    ASSERT_EQ(storage.remove(line), RemoveResult::Ok);
+    EXPECT_NE(storage.topologyRevision(), revision);
+    revision = storage.topologyRevision();
+    EXPECT_EQ(storage.remove(line), RemoveResult::NotFound);
+    EXPECT_EQ(storage.topologyRevision(), revision);
+
+    ASSERT_EQ(storage.remove(b), RemoveResult::Ok);
+    EXPECT_NE(storage.topologyRevision(), revision);
+    revision = storage.topologyRevision();
+    storage.clear();
+    EXPECT_NE(storage.topologyRevision(), revision);
+}
