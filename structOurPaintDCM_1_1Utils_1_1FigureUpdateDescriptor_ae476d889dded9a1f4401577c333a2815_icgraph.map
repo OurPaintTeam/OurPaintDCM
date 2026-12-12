@@ -1,0 +1,10 @@
+<map id="OurPaintDCM::Utils::FigureUpdateDescriptor::ellipse" name="OurPaintDCM::Utils::FigureUpdateDescriptor::ellipse">
+<area shape="rect" id="Node000001" title=" " alt="" coords="508,32,691,93"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1DCMManager.html#a9f8860183fe72e54e6f53bc575bad1cd" title="Update any subset of the center, semiaxes and rotation of an ellipse." alt="" coords="257,5,460,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="490,47,460,45,460,40,495,47"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1DCMManager.html#ada04848b7e4942e3227f629887604e2e" title="Apply a batch of ellipse edits." alt="" coords="257,75,460,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="495,77,461,85,460,80,490,78"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1DCMManager.html#ad41feed7cf746a6cbced1e94eef2bf35" title=" " alt="" coords="5,40,209,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="239,44,210,51,209,46,244,43"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="239,81,209,79,209,74,244,81"/>
+</map>

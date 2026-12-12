@@ -1,0 +1,8 @@
+<map id="OurPaintDCM::Figures::GeometryStorage::ellipseCount" name="OurPaintDCM::Figures::GeometryStorage::ellipseCount">
+<area shape="rect" id="Node000001" title="Number of live ellipses." alt="" coords="561,29,794,74"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="723,14,707,10,678,8,651,10,634,15,627,21,629,30,624,27,622,19,631,10,650,5,678,3,708,5,728,14"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a547d36cba359b045ab73697bbe827163" title="Lists all IDs of a given figure type (order matches internal cache order)." alt="" coords="272,29,513,74"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="543,52,513,54,513,49,548,52"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="5,29,224,74"/>
+<area shape="poly" id="edge3_Node000002_Node000003" title=" " alt="" coords="253,52,224,54,224,49,259,52"/>
+</map>

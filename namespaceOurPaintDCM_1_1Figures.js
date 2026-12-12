@@ -3,6 +3,7 @@ var namespaceOurPaintDCM_1_1Figures =
     [ "Arc", "structOurPaintDCM_1_1Figures_1_1Arc.html", "structOurPaintDCM_1_1Figures_1_1Arc" ],
     [ "Circle", "structOurPaintDCM_1_1Figures_1_1Circle.html", "structOurPaintDCM_1_1Figures_1_1Circle" ],
     [ "Curve2D", "structOurPaintDCM_1_1Figures_1_1Curve2D.html", "structOurPaintDCM_1_1Figures_1_1Curve2D" ],
+    [ "Ellipse2D", "structOurPaintDCM_1_1Figures_1_1Ellipse2D.html", "structOurPaintDCM_1_1Figures_1_1Ellipse2D" ],
     [ "GeometryDependencyIndex", "classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex.html", "classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex" ],
     [ "GeometryGraphBuilder", "classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html", "classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder" ],
     [ "FigureEntry", "structOurPaintDCM_1_1Figures_1_1FigureEntry.html", "structOurPaintDCM_1_1Figures_1_1FigureEntry" ],

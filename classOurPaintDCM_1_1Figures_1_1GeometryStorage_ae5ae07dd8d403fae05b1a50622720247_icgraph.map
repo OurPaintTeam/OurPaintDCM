@@ -1,5 +1,11 @@
 <map id="OurPaintDCM::Figures::GeometryStorage::pointsWithIds" name="OurPaintDCM::Figures::GeometryStorage::pointsWithIds">
-<area shape="rect" id="Node000001" title="Read&#45;only cache of all points for fast iteration (IDs + const pointers)." alt="" coords="219,5,460,50"/>
-<area shape="rect" id="Node000002" href="$namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb" title=" " alt="" coords="5,5,171,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,28,171,30,171,25,205,27"/>
+<area shape="rect" id="Node000001" title="Read&#45;only cache of all points for fast iteration (IDs + const pointers)." alt="" coords="795,40,1037,85"/>
+<area shape="rect" id="Node000002" href="$namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb" title=" " alt="" coords="582,40,747,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="777,62,748,65,748,60,782,62"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a9e9474e2fecd96ec2a8be47ae5527206" title=" " alt="" coords="281,40,534,85"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="564,62,535,65,534,60,569,62"/>
+<area shape="rect" id="Node000004" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a68e2056fa77ba561a3ac0e5743834dac" title=" " alt="" coords="17,5,221,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="263,46,221,43,221,37,268,45"/>
+<area shape="rect" id="Node000005" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#ac6b661a35d2f208dc1748bec3ea57e25" title=" " alt="" coords="5,75,233,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="262,80,233,86,233,81,268,79"/>
 </map>

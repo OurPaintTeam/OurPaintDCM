@@ -1,0 +1,7 @@
+<map id="OurPaintDCM::Figures::Ellipse2D" name="OurPaintDCM::Figures::Ellipse2D">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,217,168,262"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Figures_1_1Point2D.html" title="2D point structure." alt="" coords="5,99,168,144"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="89,158,89,217,84,216,84,162"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1Figures_1_1PointBase.html" title=" " alt="" coords="5,5,168,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="87,63,89,99,84,98,86,68"/>
+</map>

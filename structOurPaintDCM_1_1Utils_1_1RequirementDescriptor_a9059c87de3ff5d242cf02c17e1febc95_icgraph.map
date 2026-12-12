@@ -1,0 +1,5 @@
+<map id="OurPaintDCM::Utils::RequirementDescriptor::normalToCircle" name="OurPaintDCM::Utils::RequirementDescriptor::normalToCircle">
+<area shape="rect" id="Node000001" title="A line is normal to a circle by passing through its center." alt="" coords="218,5,398,67"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a53113ad9acaeb56910adc84ac12eb6b9" title="Add a line normal to a circle by requiring its center on the line." alt="" coords="5,5,170,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,36,170,39,170,34,205,36"/>
+</map>

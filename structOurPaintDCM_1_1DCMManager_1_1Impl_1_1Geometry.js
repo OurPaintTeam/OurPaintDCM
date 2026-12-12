@@ -16,6 +16,7 @@ var structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry =
     [ "getAllArcs", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#afbee681b9171f7676bf08530ac559044", null ],
     [ "getAllCircles", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a0180ac38564a013b6befa071d7c916a0", null ],
     [ "getAllCurves", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a37ba68ed6518915828c37a8ff0338351", null ],
+    [ "getAllEllipses", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a77f118b51850d9b5d1c4fc69092774b8", null ],
     [ "getAllFigures", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#abca3820dfe151864dc50f10f2d45892e", null ],
     [ "getAllLines", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#ac40f4833b69a4da9d8add226ef9268a2", null ],
     [ "getAllPoints", "structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#aa3d19025911669d2c1ee1fb3b44cbf2d", null ],

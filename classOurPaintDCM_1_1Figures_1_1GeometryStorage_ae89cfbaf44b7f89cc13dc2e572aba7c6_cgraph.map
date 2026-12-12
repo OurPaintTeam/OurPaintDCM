@@ -1,0 +1,12 @@
+<map id="OurPaintDCM::Figures::GeometryStorage::createEllipse" name="OurPaintDCM::Figures::GeometryStorage::createEllipse">
+<area shape="rect" id="Node000001" title="Create an ellipse referencing an existing center point." alt="" coords="5,40,242,85"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#acf3a3d6689ddfeff0c60d91941454860" title="Uses a requested ID or allocates the next automatic one." alt="" coords="290,5,504,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="241,45,277,43,272,44,243,50"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a62a4b5b4374ad2df26dc8611111690a0" title="Mutable access to a figure by ID and expected type." alt="" coords="310,75,484,119"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="242,75,297,84,292,84,242,80"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abba15b83d0e995b133cef7f2dac33b15" title="Maps C++ figure type to FigureType enum." alt="" coords="552,75,784,119"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="484,94,539,97,534,97,484,100"/>
+<area shape="poly" id="edge5_Node000004_Node000004" title=" " alt="" coords="617,73,615,64,624,56,642,50,668,48,697,50,716,60,711,59,696,56,668,53,643,55,627,60,620,66,622,76"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#adfc608a6cdf13e3011d8a2a3d6a51512" title="Constructs an empty storage; IDs start from the generator default." alt="" coords="832,66,1050,128"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="785,94,820,97,814,97,785,100"/>
+</map>

@@ -9,11 +9,12 @@ var searchData=
   ['firstparameter_6',['firstParameter',['../structOurPaintDCM_1_1Figures_1_1Curve2D.html#a98cab9052fc4106a4e0a7155c7149054',1,'OurPaintDCM::Figures::Curve2D']]],
   ['fixarc_7',['fixArc',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#aafe2d2e1fcdbdf200da1f822042bf5a2',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
   ['fixcircle_8',['fixCircle',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a1cd9c60e802e64997e66207a3928547d',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
-  ['fixline_9',['fixLine',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#ae5e7bcf38c383c73cc04caa5e2c656fe',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
-  ['fixpoint_10',['fixPoint',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a135b683e85e55b270fabb0a1b7630f12',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
-  ['forgeteditedfigures_11',['forgetEditedFigures',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a98d7497d13e1cbe9bce13ce796b38135',1,'OurPaintDCM::DCMManager::Impl::Solver']]],
-  ['freearc_12',['freeArc',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a45940f0403c90ff111121517c5b0e882',1,'OurPaintDCM::Figures::GeometryStorage']]],
-  ['freecircle_13',['freeCircle',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ad16fa2c6dfca859416fe2b2076728024',1,'OurPaintDCM::Figures::GeometryStorage']]],
-  ['freeline_14',['freeLine',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a37afd384304cc10a7454bdd05c9dfd83',1,'OurPaintDCM::Figures::GeometryStorage']]],
-  ['freepoint_15',['freePoint',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ab7c88caf09f7fdea4299c51236e7d78b',1,'OurPaintDCM::Figures::GeometryStorage']]]
+  ['fixellipse_9',['fixEllipse',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a632477040abdbcc7d22d504a4202a35b',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
+  ['fixline_10',['fixLine',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#ae5e7bcf38c383c73cc04caa5e2c656fe',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
+  ['fixpoint_11',['fixPoint',['../structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a135b683e85e55b270fabb0a1b7630f12',1,'OurPaintDCM::Utils::RequirementDescriptor']]],
+  ['forgeteditedfigures_12',['forgetEditedFigures',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a98d7497d13e1cbe9bce13ce796b38135',1,'OurPaintDCM::DCMManager::Impl::Solver']]],
+  ['freearc_13',['freeArc',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a45940f0403c90ff111121517c5b0e882',1,'OurPaintDCM::Figures::GeometryStorage']]],
+  ['freecircle_14',['freeCircle',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ad16fa2c6dfca859416fe2b2076728024',1,'OurPaintDCM::Figures::GeometryStorage']]],
+  ['freeline_15',['freeLine',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a37afd384304cc10a7454bdd05c9dfd83',1,'OurPaintDCM::Figures::GeometryStorage']]],
+  ['freepoint_16',['freePoint',['../classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ab7c88caf09f7fdea4299c51236e7d78b',1,'OurPaintDCM::Figures::GeometryStorage']]]
 ];

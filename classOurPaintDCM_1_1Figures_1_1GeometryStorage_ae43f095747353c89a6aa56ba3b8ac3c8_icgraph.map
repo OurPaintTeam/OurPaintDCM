@@ -1,11 +1,9 @@
 <map id="OurPaintDCM::Figures::GeometryStorage::arcsWithIds" name="OurPaintDCM::Figures::GeometryStorage::arcsWithIds">
-<area shape="rect" id="Node000001" title="Read&#45;only cache of all arcs." alt="" coords="773,56,1002,101"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a9c296000107e045b88f7249a28ee9a6f" title="Full object graph: every live ID as vertex; edges join each figure to its point IDs." alt="" coords="546,48,725,110"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="755,79,726,81,726,76,760,79"/>
-<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a01c4378da09c06d5ef7aeedf48117fec" title=" " alt="" coords="294,5,476,67"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="528,61,476,54,476,49,533,61"/>
-<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1d5491ee08660e8d9ee895d9e251464e" title="Full object graph: all vertices plus edges between figures and their points." alt="" coords="272,91,498,152"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="533,96,499,105,498,100,528,97"/>
-<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="5,99,224,144"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="253,122,224,124,224,119,259,121"/>
+<area shape="rect" id="Node000001" title="Read&#45;only cache of all arcs." alt="" coords="507,56,735,101"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a9c296000107e045b88f7249a28ee9a6f" title="Full object graph: every live ID as vertex; edges join each figure to its point IDs." alt="" coords="280,48,459,110"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="489,79,460,81,459,76,494,79"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a01c4378da09c06d5ef7aeedf48117fec" title=" " alt="" coords="28,5,209,67"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="262,62,210,54,210,49,267,60"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1d5491ee08660e8d9ee895d9e251464e" title="Full object graph: all vertices plus edges between figures and their points." alt="" coords="5,91,232,152"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="262,97,232,105,231,100,267,96"/>
 </map>

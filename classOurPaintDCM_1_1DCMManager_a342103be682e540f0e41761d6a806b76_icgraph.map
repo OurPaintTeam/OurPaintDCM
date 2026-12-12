@@ -1,5 +1,8 @@
 <map id="OurPaintDCM::DCMManager::updateFigure" name="OurPaintDCM::DCMManager::updateFigure">
-<area shape="rect" id="Node000001" title="Update any supported figure by unified update descriptor." alt="" coords="257,5,460,50"/>
+<area shape="rect" id="Node000001" title="Update any supported figure by unified update descriptor." alt="" coords="508,5,711,50"/>
 <area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1DCMManager.html#ad41feed7cf746a6cbced1e94eef2bf35" title=" " alt="" coords="5,5,209,50"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,28,209,30,209,25,244,27"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="489,23,460,25,257,25,210,26,209,21,257,20,460,20,495,23"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1DCMManager.html#a9f8860183fe72e54e6f53bc575bad1cd" title="Update any subset of the center, semiaxes and rotation of an ellipse." alt="" coords="257,35,460,79"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="495,41,461,48,460,42,490,42"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="239,44,209,42,209,37,244,43"/>
 </map>

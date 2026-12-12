@@ -1,0 +1,5 @@
+<map id="OurPaintDCM::Utils::RequirementDescriptor::pointOnCurve" name="OurPaintDCM::Utils::RequirementDescriptor::pointOnCurve">
+<area shape="rect" id="Node000001" title="Point may slide along the NURBS, including the endpoints of an open curve." alt="" coords="218,5,398,67"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#a3a17c012276cf50b5c96651718fbc1db" title=" " alt="" coords="5,5,170,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,36,170,39,170,34,205,36"/>
+</map>

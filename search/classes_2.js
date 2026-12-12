@@ -24,5 +24,6 @@ var searchData=
   ['constraintrankanalysis_21',['ConstraintRankAnalysis',['../structOurPaintDCM_1_1System_1_1Detail_1_1ConstraintRankAnalysis.html',1,'OurPaintDCM::System::Detail']]],
   ['constraintrankdiagnosis_22',['ConstraintRankDiagnosis',['../structOurPaintDCM_1_1System_1_1ConstraintRankDiagnosis.html',1,'OurPaintDCM::System']]],
   ['constraintsolvediagnosis_23',['ConstraintSolveDiagnosis',['../structOurPaintDCM_1_1ConstraintSolveDiagnosis.html',1,'OurPaintDCM']]],
-  ['curve2d_24',['Curve2D',['../structOurPaintDCM_1_1Figures_1_1Curve2D.html',1,'OurPaintDCM::Figures']]]
+  ['curve2d_24',['Curve2D',['../structOurPaintDCM_1_1Figures_1_1Curve2D.html',1,'OurPaintDCM::Figures']]],
+  ['curveendpoint_25',['CurveEndpoint',['../structOurPaintDCM_1_1Function_1_1RequirementFunctionFactory_1_1CurveEndpoint.html',1,'OurPaintDCM::Function::RequirementFunctionFactory']]]
 ];

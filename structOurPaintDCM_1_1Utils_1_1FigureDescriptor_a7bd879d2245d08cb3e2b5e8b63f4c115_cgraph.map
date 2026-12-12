@@ -1,0 +1,8 @@
+<map id="OurPaintDCM::Utils::FigureDescriptor::ellipse" name="OurPaintDCM::Utils::FigureDescriptor::ellipse">
+<area shape="rect" id="Node000001" title="Create an ellipse descriptor with a new center." alt="" coords="5,40,151,102"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a3a81ff690d427307e697005871c38341" title="Create an ellipse descriptor with a shared center." alt="" coords="199,5,344,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="150,55,186,51,180,53,151,60"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ae8c93c96c9e6912dcc3bed9d5a004f36" title=" " alt="" coords="392,40,537,102"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="151,74,199,76,344,76,379,77,374,78,344,81,199,81,151,79"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="344,47,379,55,374,55,344,52"/>
+</map>

@@ -1,13 +1,15 @@
 <map id="OurPaintDCM::System::RequirementSystem::buildDependencyGraph" name="OurPaintDCM::System::RequirementSystem::buildDependencyGraph">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,101,187,162"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a9c296000107e045b88f7249a28ee9a6f" title="Full object graph: every live ID as vertex; edges join each figure to its point IDs." alt="" coords="235,101,414,162"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="187,129,222,131,217,133,188,134"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,136,187,197"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a9c296000107e045b88f7249a28ee9a6f" title="Full object graph: every live ID as vertex; edges join each figure to its point IDs." alt="" coords="235,136,414,197"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="186,164,222,165,217,167,188,169"/>
 <area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae43f095747353c89a6aa56ba3b8ac3c8" title="Read&#45;only cache of all arcs." alt="" coords="470,5,698,50"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="380,98,461,60,484,54,479,56,463,65,383,103"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="358,133,404,95,461,60,478,55,473,57,463,65,408,99,361,137"/>
 <area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a86fdaf33645554fa756915cd74ad954e" title="Read&#45;only cache of all circles." alt="" coords="462,75,706,119"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="414,117,450,115,445,116,415,122"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="414,140,486,123,481,125,415,145"/>
 <area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a03cd34945c42778b6c2d7df8febecc93" title="Read&#45;only cache of all NURBS curves." alt="" coords="462,144,706,189"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="414,141,449,148,444,148,415,146"/>
-<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#aed808f2fda9f304afacdcd1f7afbd8f7" title="Read&#45;only cache of all lines." alt="" coords="468,213,700,258"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="382,161,463,199,484,208,479,208,461,203,381,166"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="414,164,449,166,444,167,415,169"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a7fba8d418b07bdbf43f514c7e19d58d0" title="Read&#45;only cache of all ellipses." alt="" coords="483,213,685,274"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="415,190,471,209,466,209,414,196"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#aed808f2fda9f304afacdcd1f7afbd8f7" title="Read&#45;only cache of all lines." alt="" coords="468,299,700,343"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="354,195,403,242,432,264,463,284,476,293,471,292,461,289,429,269,400,246,353,200"/>
 </map>

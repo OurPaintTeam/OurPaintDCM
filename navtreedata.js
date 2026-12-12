@@ -43,6 +43,7 @@ var NAVTREE =
         [ "All", "functions.html", "functions_dup" ],
         [ "Functions", "functions_func.html", "functions_func" ],
         [ "Variables", "functions_vars.html", "functions_vars" ],
+        [ "Typedefs", "functions_type.html", null ],
         [ "Enumerations", "functions_enum.html", null ],
         [ "Related Symbols", "functions_rela.html", null ]
       ] ]
@@ -60,14 +61,16 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "Arc_8h.html",
-"classOurPaintDCM_1_1Figures_1_1GeometryDependencyIndex.html#a0cf4afd6afeca57159e05f0b37cf5cb6",
-"classOurPaintDCM_1_1Function_1_1RequirementFunction.html#aa7761cb62d3a981af68cbcbc4f47f08f",
-"classOurPaintDCM_1_1System_1_1RequirementFunctionSystem.html#a94848099df549a22205fddfe0e870ad2",
-"functions_h.html",
-"structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Components.html#aa76e3e9cc73b6645df0978c440c3cfd0",
-"structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver_1_1Cache_1_1Component.html#a8b8a34e0bb1f8ed3f9c9dfc57038dca7",
-"structOurPaintDCM_1_1System_1_1ConstraintCompatibilityDiagnosis.html",
-"structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a59b29d73c34a2ca8839774f998015780"
+"classOurPaintDCM_1_1DCMManager_1_1Snapshot.html#ab76c9225acfe8520608fa334a378991f",
+"classOurPaintDCM_1_1Figures_1_1IDGenerator.html#a77167a3ee53bbda8323b2b69dc3e2121",
+"classOurPaintDCM_1_1System_1_1ConstraintDiagnosticLimitExceeded.html",
+"classOurPaintDCM_1_1System_1_1RequirementSystem.html#ab233bc2f7225f7f0639f96610c81f14f",
+"namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a31ec5ebc51b978d1d51d16e64eb83abd",
+"structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry.html#a537271616bffee09dfe81f15febb5f97",
+"structOurPaintDCM_1_1Figures_1_1Curve2D.html#a521490eedbdfcd269c63ee8a91a83941",
+"structOurPaintDCM_1_1System_1_1ConstraintDependency.html#a36995e670b1c2b6aea24fe266d392951",
+"structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a685d7f7f31173423c57cceb106f8fe03",
+"structOurPaintDCM_1_1Utils_1_1RequirementDescriptor.html#a9e5fbccf067c8296853b782c9f8aec95"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

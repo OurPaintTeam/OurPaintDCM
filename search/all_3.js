@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['basis_0',['basis',['../structOurPaintDCM_1_1System_1_1ConstraintCompatibilityDiagnosis.html#a299bf74559f7526b6e0d5af08b023d5d',1,'OurPaintDCM::System::ConstraintCompatibilityDiagnosis']]],
+  ['basis_0',['basis',['../structOurPaintDCM_1_1System_1_1ConstraintCompatibilityDiagnosis.html#a299bf74559f7526b6e0d5af08b023d5d',1,'OurPaintDCM::System::ConstraintCompatibilityDiagnosis::basis'],['../structOurPaintDCM_1_1Figures_1_1Curve2D.html#aaca1ad512bd9a8fff8c801fe85d73c0f',1,'OurPaintDCM::Figures::Curve2D::basis()']]],
   ['batchupdatecontext_1',['BatchUpdateContext',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Geometry_1_1BatchUpdateContext.html',1,'OurPaintDCM::DCMManager::Impl::Geometry']]],
   ['bind_2',['bind',['../classOurPaintDCM_1_1Function_1_1RequirementFunctionFactory.html#ae2d9495b2b3fcc711a8c0b3d0c044448',1,'OurPaintDCM::Function::RequirementFunctionFactory']]],
   ['block_3',['Block',['../structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver_1_1Cache_1_1Component_1_1Block.html',1,'OurPaintDCM::DCMManager::Impl::Solver::Cache::Component']]],

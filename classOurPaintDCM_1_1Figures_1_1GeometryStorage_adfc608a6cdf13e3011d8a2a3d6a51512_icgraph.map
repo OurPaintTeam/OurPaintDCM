@@ -1,48 +1,58 @@
 <map id="OurPaintDCM::Figures::GeometryStorage::GeometryStorage" name="OurPaintDCM::Figures::GeometryStorage::GeometryStorage">
-<area shape="rect" id="Node000001" title="Constructs an empty storage; IDs start from the generator default." alt="" coords="1334,168,1551,230"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abd806f3c9795daf8cab4e48a618805dd" title=" " alt="" coords="1061,5,1278,67"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1393,157,1343,119,1285,81,1263,70,1263,65,1287,77,1346,115,1398,158"/>
-<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a984881eaf111c10ec7719c993ba8b5f2" title="Move&#45;constructs; source is left in a valid empty state." alt="" coords="1061,91,1278,152"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1316,164,1279,155,1279,150,1322,163"/>
-<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0266509fe0ca0bca3645970b642d569" title=" " alt="" coords="1061,176,1279,221"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1316,199,1280,201,1279,196,1321,198"/>
-<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="5,578,224,622"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1316,229,1286,236,1104,258,920,261,667,261,551,259,457,261,415,269,371,283,325,305,273,338,243,364,216,394,172,462,142,527,125,578,120,576,137,525,168,459,212,391,239,360,270,334,322,301,369,278,413,264,457,256,550,254,667,256,920,256,1104,252,1286,231,1321,227"/>
-<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abba15b83d0e995b133cef7f2dac33b15" title="Maps C++ figure type to FigureType enum." alt="" coords="1054,379,1286,424"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1390,238,1203,381,1200,376,1385,240"/>
-<area shape="poly" id="edge29_Node000006_Node000006" title=" " alt="" coords="1209,364,1196,360,1170,358,1146,360,1132,365,1126,371,1127,380,1122,377,1121,369,1129,360,1145,354,1170,353,1197,355,1215,364"/>
-<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a188541eee0fe2f9e808b444a459396ca" title="Const access to a figure by ID and expected type." alt="" coords="832,379,1006,424"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1035,402,1007,404,1006,399,1041,401"/>
-<area shape="rect" id="Node000008" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a62a4b5b4374ad2df26dc8611111690a0" title="Mutable access to a figure by ID and expected type." alt="" coords="832,507,1006,552"/>
-<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1113,430,966,509,964,504,1108,432"/>
-<area shape="poly" id="edge26_Node000008_Node000005" title=" " alt="" coords="814,526,784,527,639,525,527,528,415,540,272,564,202,580,200,575,271,559,414,534,526,522,639,519,784,522,819,525"/>
-<area shape="rect" id="Node000009" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ac5445f4f2f67cd4973d9d78f8455ae5c" title="Creates an arc through two points with a center point." alt="" coords="562,536,776,581"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="814,542,777,549,776,544,819,541"/>
-<area shape="rect" id="Node000011" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1db8de13e90373f4a63d04cf04c97455" title="Creates a circle with given center and radius." alt="" coords="554,606,784,650"/>
-<area shape="poly" id="edge12_Node000008_Node000011" title=" " alt="" coords="864,558,785,596,752,608,750,603,783,591,859,560"/>
-<area shape="rect" id="Node000012" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a15e18a8197cb45f31a486a3106e160dd" title="Creates a NURBS referencing existing points; nullopt if a control ID is invalid." alt="" coords="553,675,784,720"/>
-<area shape="poly" id="edge15_Node000008_Node000012" title=" " alt="" coords="894,563,847,617,817,643,786,665,761,677,760,672,783,661,814,639,843,613,889,565"/>
-<area shape="rect" id="Node000013" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1553e7abc4def94e41466a6aae0e410c" title="Creates a line through two existing points." alt="" coords="558,744,779,789"/>
-<area shape="poly" id="edge18_Node000008_Node000013" title=" " alt="" coords="905,564,887,606,860,651,827,696,786,734,766,746,764,741,783,730,823,692,856,648,882,603,901,567"/>
-<area shape="rect" id="Node000014" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#af8c35571d12a7a86d789d4e35ee8cf9f" title="Creates a point at (x, y)." alt="" coords="556,814,782,858"/>
-<area shape="poly" id="edge21_Node000008_Node000014" title=" " alt="" coords="911,565,897,620,871,684,835,748,812,778,786,804,768,816,766,811,783,799,808,774,831,745,867,682,892,619,908,569"/>
-<area shape="rect" id="Node000015" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a2986b19480279b956d48dd98d57dc914" title="Evaluate C(u) using rational de Boor. Periodic parameters wrap into one period." alt="" coords="284,348,493,410"/>
-<area shape="poly" id="edge24_Node000008_Node000015" title=" " alt="" coords="880,496,855,470,830,438,816,407,811,381,803,357,795,347,783,337,744,318,702,308,659,305,614,307,530,325,458,350,455,345,528,320,614,302,659,299,703,303,746,313,786,333,799,343,808,355,816,379,822,406,835,435,859,466,885,497"/>
-<area shape="rect" id="Node000016" href="$namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb" title=" " alt="" coords="586,347,751,392"/>
-<area shape="poly" id="edge27_Node000008_Node000016" title=" " alt="" coords="887,495,841,450,813,427,783,406,752,392,752,387,786,402,816,422,845,446,892,496"/>
-<area shape="rect" id="Node000017" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ad46e286ecbbd4094a480f68e4dee525c" title="Validates index, caches, slot occupancy, and dependency arity in debug builds." alt="" coords="566,416,771,461"/>
-<area shape="poly" id="edge28_Node000008_Node000017" title=" " alt="" coords="839,502,783,483,734,464,733,459,785,478,845,501"/>
-<area shape="poly" id="edge11_Node000009_Node000005" title=" " alt="" coords="545,570,225,595,224,589,547,566"/>
-<area shape="rect" id="Node000010" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a437365f2eb6fd5e1bd6fe4ecc081b240" title="Creates a figure from aggregated FigureData (may create nested points)." alt="" coords="272,638,505,682"/>
-<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="571,587,554,596,443,640,441,635,552,591,576,585"/>
-<area shape="poly" id="edge10_Node000010_Node000005" title=" " alt="" coords="266,635,220,626,219,620,271,633"/>
-<area shape="poly" id="edge14_Node000011_Node000005" title=" " alt="" coords="536,624,225,608,224,603,540,619"/>
-<area shape="poly" id="edge13_Node000011_Node000010" title=" " alt="" coords="535,644,506,649,505,644,541,642"/>
-<area shape="poly" id="edge17_Node000012_Node000005" title=" " alt="" coords="535,714,475,719,407,718,338,712,271,697,234,683,198,665,143,626,143,620,201,660,236,679,272,692,339,706,408,713,475,714,540,713"/>
-<area shape="poly" id="edge16_Node000012_Node000010" title=" " alt="" coords="535,680,506,678,505,673,540,680"/>
-<area shape="poly" id="edge20_Node000013_Node000005" title=" " alt="" coords="540,771,479,770,409,762,338,747,271,725,230,704,192,677,136,626,137,620,195,673,232,699,273,720,340,742,410,756,479,764,545,770"/>
-<area shape="poly" id="edge19_Node000013_Node000010" title=" " alt="" coords="571,739,552,735,437,686,438,681,554,730,576,739"/>
-<area shape="poly" id="edge23_Node000014_Node000005" title=" " alt="" coords="538,837,475,835,406,823,336,804,270,776,223,742,182,700,149,659,129,625,129,620,154,656,186,697,226,738,273,771,338,799,407,818,476,829,543,837"/>
-<area shape="poly" id="edge22_Node000014_Node000010" title=" " alt="" coords="562,807,552,804,509,776,469,744,409,686,411,681,472,740,512,772,554,799,567,808"/>
-<area shape="poly" id="edge25_Node000015_Node000005" title=" " alt="" coords="337,422,146,579,142,575,338,417"/>
+<area shape="rect" id="Node000001" title="Constructs an empty storage; IDs start from the generator default." alt="" coords="1368,168,1585,230"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abd806f3c9795daf8cab4e48a618805dd" title=" " alt="" coords="1095,5,1312,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1427,157,1377,119,1319,81,1297,70,1297,65,1321,77,1380,115,1432,158"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a984881eaf111c10ec7719c993ba8b5f2" title="Move&#45;constructs; source is left in a valid empty state." alt="" coords="1095,91,1312,152"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="1350,164,1313,155,1313,150,1356,163"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0266509fe0ca0bca3645970b642d569" title=" " alt="" coords="1095,176,1313,221"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="1350,200,1314,201,1313,196,1355,198"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="10,543,228,588"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1350,229,1320,236,1138,258,954,261,699,261,634,259,577,254,479,245,433,247,387,255,337,273,282,304,250,328,222,358,198,391,178,425,147,492,129,543,124,542,142,490,173,423,194,388,218,354,247,324,279,299,335,269,386,250,433,242,479,240,577,249,634,254,699,256,954,256,1138,252,1320,231,1355,227"/>
+<area shape="rect" id="Node000006" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#abba15b83d0e995b133cef7f2dac33b15" title="Maps C++ figure type to FigureType enum." alt="" coords="1088,394,1320,438"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1427,238,1235,396,1232,391,1422,241"/>
+<area shape="poly" id="edge35_Node000006_Node000006" title=" " alt="" coords="1243,379,1230,375,1204,372,1180,374,1166,379,1160,385,1161,394,1156,392,1155,384,1163,375,1179,369,1204,367,1231,370,1249,379"/>
+<area shape="rect" id="Node000007" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a188541eee0fe2f9e808b444a459396ca" title="Const access to a figure by ID and expected type." alt="" coords="866,394,1040,438"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="1069,417,1041,419,1040,414,1074,416"/>
+<area shape="rect" id="Node000008" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a62a4b5b4374ad2df26dc8611111690a0" title="Mutable access to a figure by ID and expected type." alt="" coords="866,536,1040,581"/>
+<area shape="poly" id="edge7_Node000006_Node000008" title=" " alt="" coords="1152,445,995,538,993,534,1147,448"/>
+<area shape="poly" id="edge29_Node000008_Node000005" title=" " alt="" coords="919,525,874,488,847,471,817,457,773,445,727,436,634,430,540,436,448,451,363,473,286,498,169,545,166,541,284,493,361,468,447,446,539,431,634,424,728,431,774,439,819,452,849,466,877,484,924,525"/>
+<area shape="rect" id="Node000009" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ac5445f4f2f67cd4973d9d78f8455ae5c" title="Creates an arc through two points with a center point." alt="" coords="593,467,807,512"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="852,532,784,515,784,510,857,531"/>
+<area shape="rect" id="Node000011" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1db8de13e90373f4a63d04cf04c97455" title="Creates a circle with given center and radius." alt="" coords="585,536,815,581"/>
+<area shape="poly" id="edge12_Node000008_Node000011" title=" " alt="" coords="848,559,816,561,815,556,854,558"/>
+<area shape="rect" id="Node000012" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a15e18a8197cb45f31a486a3106e160dd" title="Creates a NURBS referencing existing points; nullopt if a control ID is invalid." alt="" coords="584,606,816,650"/>
+<area shape="poly" id="edge15_Node000008_Node000012" title=" " alt="" coords="852,587,785,608,783,603,857,585"/>
+<area shape="rect" id="Node000013" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae89cfbaf44b7f89cc13dc2e572aba7c6" title="Create an ellipse referencing an existing center point." alt="" coords="582,675,818,720"/>
+<area shape="poly" id="edge18_Node000008_Node000013" title=" " alt="" coords="919,591,873,631,820,665,793,677,791,672,817,660,870,627,914,593"/>
+<area shape="rect" id="Node000014" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a1553e7abc4def94e41466a6aae0e410c" title="Creates a line through two existing points." alt="" coords="590,744,810,789"/>
+<area shape="poly" id="edge21_Node000008_Node000014" title=" " alt="" coords="935,593,889,667,857,703,820,734,799,746,797,741,817,730,853,699,885,663,931,597"/>
+<area shape="rect" id="Node000015" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#af8c35571d12a7a86d789d4e35ee8cf9f" title="Creates a point at (x, y)." alt="" coords="587,814,813,858"/>
+<area shape="poly" id="edge24_Node000008_Node000015" title=" " alt="" coords="943,594,927,644,901,700,866,756,844,781,820,804,801,816,799,811,817,799,840,777,861,752,896,697,922,642,939,598"/>
+<area shape="rect" id="Node000016" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a2986b19480279b956d48dd98d57dc914" title="Evaluate C(u) using rational de Boor. Periodic parameters wrap into one period." alt="" coords="303,313,512,375"/>
+<area shape="poly" id="edge27_Node000008_Node000016" title=" " alt="" coords="918,524,891,492,864,452,851,417,847,387,839,360,831,349,817,337,781,318,742,305,702,297,661,295,579,301,506,315,504,310,578,295,660,290,702,292,744,300,783,313,820,333,835,345,844,358,852,386,856,416,869,450,895,489,924,525"/>
+<area shape="rect" id="Node000017" href="$namespaceOurPaintDCM_1_1Internal.html#aa45b97c8be734bd3072ca1f715895abb" title=" " alt="" coords="618,883,783,928"/>
+<area shape="poly" id="edge30_Node000008_Node000017" title=" " alt="" coords="948,595,936,657,912,731,895,770,874,807,849,842,820,873,803,885,784,894,782,889,800,880,817,869,845,839,869,805,890,768,907,730,930,656,944,598"/>
+<area shape="rect" id="Node000021" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ad46e286ecbbd4094a480f68e4dee525c" title="Validates index, caches, slot occupancy, and dependency arity in debug builds." alt="" coords="598,347,803,392"/>
+<area shape="poly" id="edge34_Node000008_Node000021" title=" " alt="" coords="925,523,879,468,849,439,817,413,783,395,783,390,820,409,853,435,883,464,931,524"/>
+<area shape="poly" id="edge11_Node000009_Node000005" title=" " alt="" coords="576,507,281,545,230,552,227,548,280,540,579,502"/>
+<area shape="rect" id="Node000010" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a437365f2eb6fd5e1bd6fe4ecc081b240" title="Creates a figure from aggregated FigureData (may create nested points)." alt="" coords="291,628,524,673"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="593,519,583,527,541,551,500,578,436,630,432,626,497,574,538,546,581,522,598,517"/>
+<area shape="poly" id="edge10_Node000010_Node000005" title=" " alt="" coords="313,625,197,591,196,586,317,622"/>
+<area shape="poly" id="edge14_Node000011_Node000005" title=" " alt="" coords="568,562,229,567,228,562,571,558"/>
+<area shape="poly" id="edge13_Node000011_Node000010" title=" " alt="" coords="603,587,583,596,478,630,475,625,581,591,608,585"/>
+<area shape="poly" id="edge17_Node000012_Node000005" title=" " alt="" coords="567,616,229,580,228,575,571,612"/>
+<area shape="poly" id="edge16_Node000012_Node000010" title=" " alt="" coords="567,639,525,644,524,639,572,637"/>
+<area shape="poly" id="edge20_Node000013_Node000005" title=" " alt="" coords="564,715,499,719,426,716,352,707,280,688,238,668,199,642,142,591,141,586,202,638,240,664,282,683,353,702,427,711,499,714,569,713"/>
+<area shape="poly" id="edge19_Node000013_Node000010" title=" " alt="" coords="564,677,525,672,524,667,569,676"/>
+<area shape="poly" id="edge23_Node000014_Node000005" title=" " alt="" coords="572,775,505,775,429,767,352,751,280,724,233,695,192,659,158,622,136,591,136,586,162,618,196,655,236,691,282,719,354,745,430,762,505,769,577,774"/>
+<area shape="poly" id="edge22_Node000014_Node000010" title=" " alt="" coords="599,739,581,735,512,706,453,676,453,671,515,701,583,730,604,739"/>
+<area shape="poly" id="edge26_Node000015_Node000005" title=" " alt="" coords="569,844,501,843,426,833,350,813,314,799,279,781,251,761,225,738,182,685,149,632,130,591,130,586,154,629,186,682,229,734,254,757,282,777,316,794,352,808,427,828,502,838,574,843"/>
+<area shape="poly" id="edge25_Node000015_Node000010" title=" " alt="" coords="591,807,581,804,534,774,491,739,428,676,429,671,495,735,537,769,583,799,596,808"/>
+<area shape="poly" id="edge28_Node000016_Node000005" title=" " alt="" coords="324,385,282,413,241,446,202,482,142,544,138,541,198,478,237,442,279,409,327,381"/>
+<area shape="rect" id="Node000018" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a9e9474e2fecd96ec2a8be47ae5527206" title=" " alt="" coords="281,883,534,928"/>
+<area shape="poly" id="edge31_Node000017_Node000018" title=" " alt="" coords="599,906,534,908,534,903,605,905"/>
+<area shape="rect" id="Node000019" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#a68e2056fa77ba561a3ac0e5743834dac" title=" " alt="" coords="17,918,221,962"/>
+<area shape="poly" id="edge32_Node000018_Node000019" title=" " alt="" coords="263,923,222,931,221,925,268,922"/>
+<area shape="rect" id="Node000020" href="$structOurPaintDCM_1_1DCMManager_1_1Impl_1_1Solver.html#ac6b661a35d2f208dc1748bec3ea57e25" title=" " alt="" coords="5,848,233,893"/>
+<area shape="poly" id="edge33_Node000018_Node000020" title=" " alt="" coords="262,889,233,887,233,882,268,888"/>
 </map>

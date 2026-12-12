@@ -1,0 +1,5 @@
+<map id="OurPaintDCM::Utils::RequirementDescriptor::ellipseArcTangent" name="OurPaintDCM::Utils::RequirementDescriptor::ellipseArcTangent">
+<area shape="rect" id="Node000001" title="Uses the supporting circle of the arc, ignoring the angular sector." alt="" coords="222,5,402,67"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1System_1_1RequirementSystem.html#abbe037f0f72ce343641e487105c6850d" title=" " alt="" coords="5,5,174,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,36,174,39,174,34,209,36"/>
+</map>

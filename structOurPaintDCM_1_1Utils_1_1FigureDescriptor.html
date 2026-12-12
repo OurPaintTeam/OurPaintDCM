@@ -128,6 +128,10 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:aa54015e574592cc045366b03399a8e8c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create descriptor for an arc.  <br /></td></tr>
 <tr class="memitem:a13247f10afd8486f856a840e66d88e31" id="r_a13247f10afd8486f856a840e66d88e31"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a13247f10afd8486f856a840e66d88e31">arc</a> (double x1, double y1, double x2, double y2, double cx, double cy)</td></tr>
 <tr class="memdesc:a13247f10afd8486f856a840e66d88e31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create descriptor for an arc by coordinates.  <br /></td></tr>
+<tr class="memitem:a3a81ff690d427307e697005871c38341" id="r_a3a81ff690d427307e697005871c38341"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3a81ff690d427307e697005871c38341">ellipse</a> (<a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">ID</a> center, double rx, double ry, double radians=0)</td></tr>
+<tr class="memdesc:a3a81ff690d427307e697005871c38341"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an ellipse descriptor with a shared center.  <br /></td></tr>
+<tr class="memitem:a7bd879d2245d08cb3e2b5e8b63f4c115" id="r_a7bd879d2245d08cb3e2b5e8b63f4c115"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7bd879d2245d08cb3e2b5e8b63f4c115">ellipse</a> (double cx, double cy, double rx, double ry, double radians=0)</td></tr>
+<tr class="memdesc:a7bd879d2245d08cb3e2b5e8b63f4c115"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an ellipse descriptor with a new center.  <br /></td></tr>
 <tr class="memitem:a685d7f7f31173423c57cceb106f8fe03" id="r_a685d7f7f31173423c57cceb106f8fe03"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a685d7f7f31173423c57cceb106f8fe03">curve</a> (unsigned <a class="el" href="#adf0016086013b2f2d77469829e21ce21">degree</a>, std::vector&lt; <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">ID</a> &gt; <a class="el" href="#aa4142725a8ffbd00060061664d3875de">pointIds</a>, std::vector&lt; double &gt; <a class="el" href="#a8049d9fb68828acef683f5a2425186c0">weights</a>, std::vector&lt; double &gt; <a class="el" href="#a59b29d73c34a2ca8839774f998015780">knots</a>, bool <a class="el" href="#a39cfc398a0c5afe97ee898d293c4d11b">periodic</a>=false)</td></tr>
 <tr class="memdesc:a685d7f7f31173423c57cceb106f8fe03"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a NURBS using existing control point IDs.  <br /></td></tr>
 <tr class="memitem:abd1941fc61b77632eab689e56497f465" id="r_abd1941fc61b77632eab689e56497f465"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abd1941fc61b77632eab689e56497f465">curve</a> (unsigned <a class="el" href="#adf0016086013b2f2d77469829e21ce21">degree</a>, std::vector&lt; double &gt; <a class="el" href="#ac73faa0614a5b39fd0b155951bf96367">coords</a>, std::vector&lt; double &gt; <a class="el" href="#a8049d9fb68828acef683f5a2425186c0">weights</a>, std::vector&lt; double &gt; <a class="el" href="#a59b29d73c34a2ca8839774f998015780">knots</a>, bool <a class="el" href="#a39cfc398a0c5afe97ee898d293c4d11b">periodic</a>=false)</td></tr>
@@ -142,6 +146,9 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:af13ed5b529134591e2088b898ad89702" id="r_af13ed5b529134591e2088b898ad89702"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af13ed5b529134591e2088b898ad89702">x</a></td></tr>
 <tr class="memitem:a9d71836883ec78cb88732617d3efce6a" id="r_a9d71836883ec78cb88732617d3efce6a"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9d71836883ec78cb88732617d3efce6a">y</a></td></tr>
 <tr class="memitem:a421e32cd0d08220f13fe3d903f64897f" id="r_a421e32cd0d08220f13fe3d903f64897f"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a421e32cd0d08220f13fe3d903f64897f">radius</a></td></tr>
+<tr class="memitem:a5da14148552e9a8c48487234c654b935" id="r_a5da14148552e9a8c48487234c654b935"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5da14148552e9a8c48487234c654b935">radiusX</a></td></tr>
+<tr class="memitem:ab9ff743edadd25cd0f3b3982f7252677" id="r_ab9ff743edadd25cd0f3b3982f7252677"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab9ff743edadd25cd0f3b3982f7252677">radiusY</a></td></tr>
+<tr class="memitem:a853a6ca905b9050a324f033bd621d9ab" id="r_a853a6ca905b9050a324f033bd621d9ab"><td class="memItemLeft" align="right" valign="top">std::optional&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a853a6ca905b9050a324f033bd621d9ab">angle</a></td></tr>
 <tr class="memitem:adf0016086013b2f2d77469829e21ce21" id="r_adf0016086013b2f2d77469829e21ce21"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf0016086013b2f2d77469829e21ce21">degree</a> = 0</td></tr>
 <tr class="memitem:a8049d9fb68828acef683f5a2425186c0" id="r_a8049d9fb68828acef683f5a2425186c0"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8049d9fb68828acef683f5a2425186c0">weights</a></td></tr>
 <tr class="memitem:a59b29d73c34a2ca8839774f998015780" id="r_a59b29d73c34a2ca8839774f998015780"><td class="memItemLeft" align="right" valign="top">std::vector&lt; double &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a59b29d73c34a2ca8839774f998015780">knots</a></td></tr>
@@ -178,26 +185,31 @@ Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="structOurPaintDCM_1_1Utils_1_1FigureDescriptor_ae8c93c96c9e6912dcc3bed9d5a004f36_icgraph.png" border="0" usemap="#astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_ae8c93c96c9e6912dcc3bed9d5a004f36_icgraph" loading="lazy" alt=""/></div>
 <map name="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_ae8c93c96c9e6912dcc3bed9d5a004f36_icgraph" id="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_ae8c93c96c9e6912dcc3bed9d5a004f36_icgraph">
-<area shape="rect" title=" " alt="" coords="462,297,607,358"/>
+<area shape="rect" title=" " alt="" coords="462,357,607,418"/>
 <area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a13247f10afd8486f856a840e66d88e31" title="Create descriptor for an arc by coordinates." alt="" coords="242,5,406,50"/>
-<area shape="poly" title=" " alt="" coords="521,281,507,232,485,174,454,115,434,88,412,64,399,53,398,48,416,60,438,85,458,112,490,172,512,230,526,282"/>
+<area shape="poly" title=" " alt="" coords="526,340,515,280,494,206,460,130,438,95,412,64,400,53,399,48,416,60,443,92,465,128,499,204,520,279,531,342"/>
 <area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#aa54015e574592cc045366b03399a8e8c" title="Create descriptor for an arc." alt="" coords="242,75,406,119"/>
-<area shape="poly" title=" " alt="" coords="513,282,474,207,446,168,412,134,397,122,396,117,416,130,450,165,478,205,519,283"/>
+<area shape="poly" title=" " alt="" coords="520,341,506,294,484,238,453,182,412,134,399,123,398,117,416,130,457,179,488,236,511,292,526,342"/>
 <area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ac11d2ebe9e47cbab9ded1ec9823de9aa" title="Create descriptor for a circle by center coordinates." alt="" coords="251,144,396,205"/>
-<area shape="poly" title=" " alt="" coords="492,286,455,253,412,219,396,208,395,203,416,215,458,248,497,286"/>
+<area shape="poly" title=" " alt="" coords="508,343,468,281,442,248,412,219,397,207,397,202,416,215,446,245,472,278,513,343"/>
 <area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#adc6a70772bfdc414024e43d6b1e1d776" title="Create descriptor for a circle." alt="" coords="251,229,396,290"/>
-<area shape="poly" title=" " alt="" coords="445,300,397,286,397,280,450,299"/>
-<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#abd1941fc61b77632eab689e56497f465" title="Create a NURBS with owned controls as x,y coordinate pairs." alt="" coords="5,336,186,381"/>
-<area shape="poly" title=" " alt="" coords="445,336,187,355,186,349,448,332"/>
+<area shape="poly" title=" " alt="" coords="473,349,413,311,384,294,383,289,415,307,478,348"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#abd1941fc61b77632eab689e56497f465" title="Create a NURBS with owned controls as x,y coordinate pairs." alt="" coords="5,344,186,389"/>
+<area shape="poly" title=" " alt="" coords="444,360,414,356,355,350,295,350,187,356,185,351,295,344,355,345,414,350,449,359"/>
 <area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a685d7f7f31173423c57cceb106f8fe03" title="Create a NURBS using existing control point IDs." alt="" coords="234,365,414,410"/>
-<area shape="poly" title=" " alt="" coords="445,354,406,367,404,362,450,351"/>
-<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ae92b9ff24e25e5f5c77d79e6ece75229" title="Create descriptor for a line by coordinates." alt="" coords="240,435,408,479"/>
-<area shape="poly" title=" " alt="" coords="491,367,455,399,415,425,392,436,390,432,413,420,451,394,486,370"/>
-<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#af73b30a1e52c255045c45677612d6776" title="Create descriptor for a line." alt="" coords="240,504,408,549"/>
-<area shape="poly" title=" " alt="" coords="512,371,472,435,446,466,416,494,396,506,394,501,412,490,442,463,468,432,508,374"/>
-<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ac2b1f253189ac414431a5ca699d6a758" title="Create descriptor for a 2D point." alt="" coords="235,573,412,618"/>
-<area shape="poly" title=" " alt="" coords="523,371,508,418,485,469,454,519,416,563,399,575,397,570,412,559,450,516,480,466,503,416,519,375"/>
-<area shape="poly" title=" " alt="" coords="216,375,187,372,185,367,221,373"/>
+<area shape="poly" title=" " alt="" coords="444,389,415,390,414,385,449,387"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a7bd879d2245d08cb3e2b5e8b63f4c115" title="Create an ellipse descriptor with a new center." alt="" coords="23,438,168,500"/>
+<area shape="poly" title=" " alt="" coords="445,415,415,425,285,448,170,464,167,459,284,443,413,420,450,413"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a3a81ff690d427307e697005871c38341" title="Create an ellipse descriptor with a shared center." alt="" coords="251,485,396,546"/>
+<area shape="poly" title=" " alt="" coords="473,429,415,469,385,486,382,482,413,464,477,426"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ae92b9ff24e25e5f5c77d79e6ece75229" title="Create descriptor for a line by coordinates." alt="" coords="240,571,408,615"/>
+<area shape="poly" title=" " alt="" coords="514,430,474,498,447,531,416,560,397,572,394,568,412,556,443,528,469,495,510,434"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#af73b30a1e52c255045c45677612d6776" title="Create descriptor for a line." alt="" coords="240,640,408,685"/>
+<area shape="poly" title=" " alt="" coords="523,431,509,480,486,532,455,584,416,630,399,642,397,637,412,626,451,581,481,529,504,478,520,435"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ac2b1f253189ac414431a5ca699d6a758" title="Create descriptor for a 2D point." alt="" coords="235,709,412,754"/>
+<area shape="poly" title=" " alt="" coords="529,432,518,493,497,564,463,636,442,669,416,699,400,711,398,706,412,695,437,666,459,633,492,562,513,492,526,436"/>
+<area shape="poly" title=" " alt="" coords="216,379,187,377,185,372,221,376"/>
+<area shape="poly" title=" " alt="" coords="234,499,169,486,168,481,239,497"/>
 </map>
 </div>
 
@@ -617,6 +629,147 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
+<a id="a7bd879d2245d08cb3e2b5e8b63f4c115" name="a7bd879d2245d08cb3e2b5e8b63f4c115"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7bd879d2245d08cb3e2b5e8b63f4c115">&#9670;&#160;</a></span>ellipse() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a> OurPaintDCM::Utils::FigureDescriptor::ellipse </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>cx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>cy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>rx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>ry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radians</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Create an ellipse descriptor with a new center. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cx</td><td>Center X coordinate. </td></tr>
+    <tr><td class="paramname">cy</td><td>Center Y coordinate. </td></tr>
+    <tr><td class="paramname">rx</td><td>Positive local X semiaxis length. </td></tr>
+    <tr><td class="paramname">ry</td><td>Positive local Y semiaxis length. </td></tr>
+    <tr><td class="paramname">radians</td><td>Counterclockwise rotation of the local X axis in radians. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Descriptor with center coordinates. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structOurPaintDCM_1_1Utils_1_1FigureDescriptor_a7bd879d2245d08cb3e2b5e8b63f4c115_cgraph.png" border="0" usemap="#astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a7bd879d2245d08cb3e2b5e8b63f4c115_cgraph" loading="lazy" alt=""/></div>
+<map name="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a7bd879d2245d08cb3e2b5e8b63f4c115_cgraph" id="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a7bd879d2245d08cb3e2b5e8b63f4c115_cgraph">
+<area shape="rect" title="Create an ellipse descriptor with a new center." alt="" coords="5,40,151,102"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a3a81ff690d427307e697005871c38341" title="Create an ellipse descriptor with a shared center." alt="" coords="199,5,344,67"/>
+<area shape="poly" title=" " alt="" coords="150,55,186,51,180,53,151,60"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ae8c93c96c9e6912dcc3bed9d5a004f36" title=" " alt="" coords="392,40,537,102"/>
+<area shape="poly" title=" " alt="" coords="151,74,199,76,344,76,379,77,374,78,344,81,199,81,151,79"/>
+<area shape="poly" title=" " alt="" coords="344,47,379,55,374,55,344,52"/>
+</map>
+</div>
+
+</div>
+</div>
+<a id="a3a81ff690d427307e697005871c38341" name="a3a81ff690d427307e697005871c38341"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a81ff690d427307e697005871c38341">&#9670;&#160;</a></span>ellipse() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ae8c93c96c9e6912dcc3bed9d5a004f36">FigureDescriptor</a> OurPaintDCM::Utils::FigureDescriptor::ellipse </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html">ID</a></td>          <td class="paramname"><span class="paramname"><em>center</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>rx</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>ry</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radians</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Create an ellipse descriptor with a shared center. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">center</td><td>Existing center point <a class="el" href="structOurPaintDCM_1_1Utils_1_1ID.html" title="Strongly typed wrapper for an unsigned long long identifier.">ID</a>. </td></tr>
+    <tr><td class="paramname">rx</td><td>Positive local X semiaxis length. </td></tr>
+    <tr><td class="paramname">ry</td><td>Positive local Y semiaxis length. </td></tr>
+    <tr><td class="paramname">radians</td><td>Counterclockwise rotation of the local X axis in radians. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Descriptor referencing the given point. </dd></dl>
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_cgraph.png" border="0" usemap="#astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_cgraph" loading="lazy" alt=""/></div>
+<map name="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_cgraph" id="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_cgraph">
+<area shape="rect" title="Create an ellipse descriptor with a shared center." alt="" coords="5,5,151,67"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#ae8c93c96c9e6912dcc3bed9d5a004f36" title=" " alt="" coords="199,5,344,67"/>
+<area shape="poly" title=" " alt="" coords="151,34,186,36,180,37,151,39"/>
+</map>
+</div>
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><img src="structOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_icgraph.png" border="0" usemap="#astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_icgraph" loading="lazy" alt=""/></div>
+<map name="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_icgraph" id="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_a3a81ff690d427307e697005871c38341_icgraph">
+<area shape="rect" title="Create an ellipse descriptor with a shared center." alt="" coords="199,5,344,67"/>
+<area shape="rect" href="structOurPaintDCM_1_1Utils_1_1FigureDescriptor.html#a7bd879d2245d08cb3e2b5e8b63f4c115" title="Create an ellipse descriptor with a new center." alt="" coords="5,5,151,67"/>
+<area shape="poly" title=" " alt="" coords="181,37,151,39,151,34,186,36"/>
+</map>
+</div>
+
+</div>
+</div>
 <a id="ae92b9ff24e25e5f5c77d79e6ece75229" name="ae92b9ff24e25e5f5c77d79e6ece75229"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae92b9ff24e25e5f5c77d79e6ece75229">&#9670;&#160;</a></span>line() <span class="overload">[1/2]</span></h2>
 
@@ -812,19 +965,17 @@ Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><img src="structOurPaintDCM_1_1Utils_1_1FigureDescriptor_af1a43faa50e20ca3ebe7a3c75ceee954_cgraph.png" border="0" usemap="#astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_af1a43faa50e20ca3ebe7a3c75ceee954_cgraph" loading="lazy" alt=""/></div>
 <map name="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_af1a43faa50e20ca3ebe7a3c75ceee954_cgraph" id="astructOurPaintDCM_1_1Utils_1_1FigureDescriptor_af1a43faa50e20ca3ebe7a3c75ceee954_cgraph">
-<area shape="rect" title="Validate descriptor fields for the given figure type." alt="" coords="5,55,151,117"/>
-<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#a43757230430230c98e28b886fa685c32" title=" " alt="" coords="643,64,789,108"/>
-<area shape="poly" title=" " alt="" coords="150,58,241,32,352,11,413,5,475,3,536,7,596,18,636,33,674,56,668,55,634,38,595,23,535,12,475,8,413,10,353,16,242,37,152,63"/>
-<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#ab147d3dfbb9b895aac22476639df5c7d" title=" " alt="" coords="432,33,587,78"/>
-<area shape="poly" title=" " alt="" coords="151,78,418,59,416,65,152,84"/>
-<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#a8d48225b0556798ea39a309eaf5af05b" title=" " alt="" coords="424,153,595,198"/>
-<area shape="poly" title=" " alt="" coords="127,115,162,133,199,148,252,160,306,168,411,177,406,178,306,174,251,165,198,153,160,138,126,120"/>
-<area shape="rect" href="structOurPaintDCM_1_1Figures_1_1Curve2D.html#aa71c132ba3c4d05a9dc82a5ddd4d5d9d" title=" " alt="" coords="199,93,376,138"/>
-<area shape="poly" title=" " alt="" coords="151,94,185,100,180,102,151,99"/>
-<area shape="poly" title=" " alt="" coords="587,64,631,73,625,73,587,70"/>
-<area shape="poly" title=" " alt="" coords="562,150,646,116,651,114,564,155"/>
-<area shape="poly" title=" " alt="" coords="376,107,630,91,625,93,377,112"/>
-<area shape="poly" title=" " alt="" coords="372,90,420,80,415,81,373,95"/>
+<area shape="rect" title="Validate descriptor fields for the given figure type." alt="" coords="5,56,151,118"/>
+<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#a43757230430230c98e28b886fa685c32" title=" " alt="" coords="424,30,569,75"/>
+<area shape="poly" title=" " alt="" coords="119,54,156,32,198,15,247,5,287,3,376,15,417,25,411,26,376,20,286,9,248,10,199,20,159,37,122,58"/>
+<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#ab147d3dfbb9b895aac22476639df5c7d" title=" " alt="" coords="210,30,364,75"/>
+<area shape="poly" title=" " alt="" coords="150,73,197,66,192,69,152,78"/>
+<area shape="rect" href="namespaceOurPaintDCM_1_1Utils.html#a8d48225b0556798ea39a309eaf5af05b" title=" " alt="" coords="202,99,373,144"/>
+<area shape="poly" title=" " alt="" coords="151,96,189,104,184,106,151,102"/>
+<area shape="rect" href="structOurPaintDCM_1_1Figures_1_1Curve2D.html#ae892647e80410c3b97e3d85debb26c18" title=" " alt="" coords="199,169,376,213"/>
+<area shape="poly" title=" " alt="" coords="130,116,200,154,214,162,209,162,197,159,129,121"/>
+<area shape="poly" title=" " alt="" coords="365,50,411,52,405,53,365,55"/>
+<area shape="poly" title=" " alt="" coords="356,96,410,81,415,79,358,101"/>
 </map>
 </div>
 <div class="dynheader">
@@ -841,6 +992,20 @@ Here is the caller graph for this function:</div>
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a853a6ca905b9050a324f033bd621d9ab" name="a853a6ca905b9050a324f033bd621d9ab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a853a6ca905b9050a324f033bd621d9ab">&#9670;&#160;</a></span>angle</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;double&gt; OurPaintDCM::Utils::FigureDescriptor::angle</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="ac73faa0614a5b39fd0b155951bf96367" name="ac73faa0614a5b39fd0b155951bf96367"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac73faa0614a5b39fd0b155951bf96367">&#9670;&#160;</a></span>coords</h2>
 
@@ -933,6 +1098,34 @@ Here is the caller graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">std::optional&lt;double&gt; OurPaintDCM::Utils::FigureDescriptor::radius</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5da14148552e9a8c48487234c654b935" name="a5da14148552e9a8c48487234c654b935"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5da14148552e9a8c48487234c654b935">&#9670;&#160;</a></span>radiusX</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;double&gt; OurPaintDCM::Utils::FigureDescriptor::radiusX</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab9ff743edadd25cd0f3b3982f7252677" name="ab9ff743edadd25cd0f3b3982f7252677"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab9ff743edadd25cd0f3b3982f7252677">&#9670;&#160;</a></span>radiusY</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::optional&lt;double&gt; OurPaintDCM::Utils::FigureDescriptor::radiusY</td>
         </tr>
       </table>
 </div><div class="memdoc">

@@ -1,0 +1,9 @@
+<map id="OurPaintDCM::DCMManager::updateEllipse" name="OurPaintDCM::DCMManager::updateEllipse">
+<area shape="rect" id="Node000001" title="Update any subset of the center, semiaxes and rotation of an ellipse." alt="" coords="5,52,209,97"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Utils_1_1FigureUpdateDescriptor.html#ae476d889dded9a1f4401577c333a2815" title=" " alt="" coords="267,5,450,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="209,57,254,52,249,53,210,62"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1DCMManager.html#a342103be682e540f0e41761d6a806b76" title="Update any supported figure by unified update descriptor." alt="" coords="257,91,460,136"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="209,88,244,95,238,96,209,93"/>
+<area shape="rect" id="Node000003" href="$structOurPaintDCM_1_1Utils_1_1FigureUpdateDescriptor.html#aee3a89272ff37156b80673ba3b87abb9" title=" " alt="" coords="508,5,691,67"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="450,34,495,36,490,36,451,39"/>
+</map>

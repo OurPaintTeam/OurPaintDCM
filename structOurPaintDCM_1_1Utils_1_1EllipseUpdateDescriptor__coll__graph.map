@@ -1,0 +1,5 @@
+<map id="OurPaintDCM::Utils::EllipseUpdateDescriptor" name="OurPaintDCM::Utils::EllipseUpdateDescriptor">
+<area shape="rect" id="Node000001" title="Descriptor for updating ellipse semiaxes, rotation and center." alt="" coords="5,106,192,151"/>
+<area shape="rect" id="Node000002" href="$structOurPaintDCM_1_1Utils_1_1ID.html" title="Strongly typed wrapper for an unsigned long long identifier." alt="" coords="15,5,182,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="100,47,101,106,96,105,97,51"/>
+</map>

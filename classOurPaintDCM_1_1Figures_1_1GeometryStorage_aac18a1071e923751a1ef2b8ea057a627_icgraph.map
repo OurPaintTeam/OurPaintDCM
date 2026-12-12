@@ -1,12 +1,11 @@
 <map id="OurPaintDCM::Figures::GeometryStorage::getType" name="OurPaintDCM::Figures::GeometryStorage::getType">
-<area shape="rect" id="Node000001" title="Returns the stored FigureType for an ID, if present." alt="" coords="773,99,977,144"/>
-<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a2252f871ca19bbfac2b03d7072ab1449" title=" " alt="" coords="546,5,725,67"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="794,93,724,70,725,65,799,94"/>
-<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a7f6d373db3dda20f0d99a7d9af872995" title="Local neighbourhood around id: vertex id, adjacent figures/points, and edges among them." alt="" coords="546,91,725,152"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="755,122,726,124,726,119,760,121"/>
-<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="5,134,224,178"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="797,148,726,167,591,179,455,182,329,178,224,170,224,165,329,172,455,176,591,174,725,162,792,149"/>
-<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a06b553516b5a4ef350fdbf2c266893ce" title="Local subgraph around id: the object, its neighbours, and edges among them." alt="" coords="272,91,498,152"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="528,122,498,124,498,119,533,121"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="253,138,224,145,224,140,259,138"/>
+<area shape="rect" id="Node000001" title="Returns the stored FigureType for an ID, if present." alt="" coords="546,99,749,144"/>
+<area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a2252f871ca19bbfac2b03d7072ab1449" title=" " alt="" coords="299,5,478,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="560,94,479,68,479,63,565,94"/>
+<area shape="rect" id="Node000003" href="$classOurPaintDCM_1_1Figures_1_1GeometryGraphBuilder.html#a7f6d373db3dda20f0d99a7d9af872995" title="Local neighbourhood around id: vertex id, adjacent figures/points, and edges among them." alt="" coords="299,91,478,152"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="528,122,479,124,479,119,533,121"/>
+<area shape="rect" id="Node000005" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#ae0250e836e9d53173d35ebcea5784378" title="Move&#45;assigns; source is left in a valid empty state." alt="" coords="280,176,498,221"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="558,148,467,179,465,173,553,149"/>
+<area shape="rect" id="Node000004" href="$classOurPaintDCM_1_1Figures_1_1GeometryStorage.html#a06b553516b5a4ef350fdbf2c266893ce" title="Local subgraph around id: the object, its neighbours, and edges among them." alt="" coords="5,91,232,152"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="281,122,233,124,232,119,286,121"/>
 </map>

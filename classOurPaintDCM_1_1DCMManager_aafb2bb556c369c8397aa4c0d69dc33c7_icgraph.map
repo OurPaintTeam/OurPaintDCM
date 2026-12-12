@@ -1,5 +1,5 @@
 <map id="OurPaintDCM::DCMManager::updateLineCircleTangencySide" name="OurPaintDCM::DCMManager::updateLineCircleTangencySide">
-<area shape="rect" id="Node000001" title="Explicitly switch the saved side of a line/circle or arc/line tangency." alt="" coords="257,5,484,50"/>
+<area shape="rect" id="Node000001" title="Explicitly switch the saved side of a line tangency with a circle, arc or ellipse." alt="" coords="257,5,484,50"/>
 <area shape="rect" id="Node000002" href="$classOurPaintDCM_1_1DCMManager.html#ad41feed7cf746a6cbced1e94eef2bf35" title=" " alt="" coords="5,5,209,50"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="238,28,209,30,209,25,244,27"/>
 </map>

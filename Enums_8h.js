@@ -5,12 +5,17 @@ var Enums_8h =
       [ "OurPaintDCM::Utils::CircleTangencyKind::FIRST_CONTAINS_SECOND", "namespaceOurPaintDCM_1_1Utils.html#ab645409a2e80572dfe1eb4a90d52c83ea4920b21558185dfb9ffdddebce2e3b54", null ],
       [ "OurPaintDCM::Utils::CircleTangencyKind::SECOND_CONTAINS_FIRST", "namespaceOurPaintDCM_1_1Utils.html#ab645409a2e80572dfe1eb4a90d52c83eae2f17fe892955d9c9dd80ebbe55108ad", null ]
     ] ],
+    [ "OurPaintDCM::Utils::CurveEnd", "namespaceOurPaintDCM_1_1Utils.html#abc9722f7ea8144553abc5bdb15e92656", [
+      [ "OurPaintDCM::Utils::CurveEnd::START", "namespaceOurPaintDCM_1_1Utils.html#abc9722f7ea8144553abc5bdb15e92656ab078ffd28db767c502ac367053f6e0ac", null ],
+      [ "OurPaintDCM::Utils::CurveEnd::END", "namespaceOurPaintDCM_1_1Utils.html#abc9722f7ea8144553abc5bdb15e92656ab1a326c06d88bf042f73d70f50197905", null ]
+    ] ],
     [ "OurPaintDCM::Utils::FigureType", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1", [
       [ "OurPaintDCM::Utils::FigureType::ET_POINT2D", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a5c4c1a7ec89c97c9f50ebdd563c1e1f2", null ],
       [ "OurPaintDCM::Utils::FigureType::ET_LINE", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a95d6faf610ee5aadcbc3b9bac87edf06", null ],
       [ "OurPaintDCM::Utils::FigureType::ET_CIRCLE", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a90594dabe3661828ebdd51b2c16fe590", null ],
       [ "OurPaintDCM::Utils::FigureType::ET_ARC", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1aed036b4faa73f77c338c711c8f151ce0", null ],
-      [ "OurPaintDCM::Utils::FigureType::ET_CURVE2D", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a31ec5ebc51b978d1d51d16e64eb83abd", null ]
+      [ "OurPaintDCM::Utils::FigureType::ET_CURVE2D", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a31ec5ebc51b978d1d51d16e64eb83abd", null ],
+      [ "OurPaintDCM::Utils::FigureType::ET_ELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a04b4a3b6dcee5e30db2920a0034287c1a833269b3ed172898f33aaf7687cd9671", null ]
     ] ],
     [ "OurPaintDCM::Utils::RequirementType", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9", [
       [ "OurPaintDCM::Utils::RequirementType::ET_POINTLINEDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9abe4a3a36298dfdf6e56940984f36015a", null ],
@@ -57,7 +62,36 @@ var Enums_8h =
       [ "OurPaintDCM::Utils::RequirementType::ET_ARCRADIUS", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a941054b8d94f675626a1cf1076a11ee0", null ],
       [ "OurPaintDCM::Utils::RequirementType::ET_ARCANGLE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a73301cfa820da315b67b1d44dc225289", null ],
       [ "OurPaintDCM::Utils::RequirementType::ET_POINTARCDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a10711742a674312e1fcb991c4c7d3168", null ],
-      [ "OurPaintDCM::Utils::RequirementType::ET_LINEARCDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ad57a7ebd2afc982868ad65c3e9ae90c3", null ]
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEARCDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ad57a7ebd2afc982868ad65c3e9ae90c3", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_NORMALTOCIRCLE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9aeb16239fb907477ceb7deffc87c2bd38", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_POINTONCURVE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ab900f7abde2bdb4c8fc9b6ff1e966f39", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ARCDIAMETER", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a644a332f23b3491f5559dc51c013aadc", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_EQUALARCRADIUS", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a28d0e0f4cac3e39a8d4b893ed8f45ce9", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_EQUALCIRCLEARCRADIUS", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a164493bca06cefc77b9160a1cc09283f", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_NORMALTOARC", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a8e4d0e2305b52c9478231fe83b1cbb73", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEONARC", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a7efd1f0796caa09039b516eb754a18a0", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_CURVEG1", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a37e25b1a9fd501e74361464f1ac37747", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_CURVEG2", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9aac1c4e38e3387f48867efa7c74e96a1d", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_CURVEG3", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a63ea9af71d51603074c40039b1ed72b1", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_FIXELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a94851279fe0fdd3921fa73d19eefa7f0", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSERADIUSX", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a9f76c909798ab9238d510a85d2a60b8a", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSERADIUSY", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a021486b58307ebf2c87eb93902a8da8a", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSEDIAMETERX", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9acec8d184e377cbd664f20a834ec4d9cd", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSEDIAMETERY", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ab5ba501de399d416a76eb44f2159eff2", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSEANGLE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ae6afb320160390a324ca127cb143dca7", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_EQUALELLIPSERADIUSX", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a18a8a075a3577624baecf86fdac635f4", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_EQUALELLIPSERADIUSY", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a413b98bad4e6670e78e3b3e006eb84ca", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_EQUALELLIPSERADII", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a7731bb0c9ca2b0af0c467235fc152b40", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_POINTONELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a91bb8dff8b6623171d274ca1d7abc5a7", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_POINTELLIPSEDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ada2aec20f586510888f522d82f512260", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEONELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9abba34090c731421a9342a0932e5e5061", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEINELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a7aeca3072168cda50dded987a9d6b5d7", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEELLIPSEDIST", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9ad297026dcd4f093ad9cdcc226903575c", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_NORMALTOELLIPSE", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a5a085ea34945b01b4eb4e36434187448", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_LINEELLIPSETANGENT", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a076542425d420c55fcc5d46f801eb55e", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSECIRCLETANGENT", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a10bbc2d7432912dff64438402cfdff95", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSEARCTANGENT", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9a3433c31709fe08eaa77835bcdf62433d", null ],
+      [ "OurPaintDCM::Utils::RequirementType::ET_ELLIPSEELLIPSETANGENT", "namespaceOurPaintDCM_1_1Utils.html#a640e0a0fd14fb2852b0080e87304d5b9adee9908ed00a1b60f8e8530eab286f64", null ]
     ] ],
     [ "OurPaintDCM::Utils::SolveMode", "namespaceOurPaintDCM_1_1Utils.html#a6f2b4a61c8ed5b8b772f8424adf5af15", [
       [ "OurPaintDCM::Utils::SolveMode::GLOBAL", "namespaceOurPaintDCM_1_1Utils.html#a6f2b4a61c8ed5b8b772f8424adf5af15a6eecfba72d12922ee1dead07a0ef3334", null ],
