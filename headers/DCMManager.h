@@ -149,6 +149,20 @@ public:
     bool updateLines(const std::vector<Utils::LineUpdateDescriptor>& descriptors);
 
     /**
+     * @brief Update any subset of the center, semiaxes and rotation of an ellipse.
+     * @param descriptor Ellipse ID and optional replacement values.
+     * @return False if the drag solve fails and the edit is rolled back.
+     * @throws std::runtime_error If the ID does not identify an ellipse.
+     */
+    bool updateEllipse(const Utils::EllipseUpdateDescriptor& descriptor);
+    /**
+     * @brief Apply a batch of ellipse edits.
+     * @param descriptors Updates validated before the first edit.
+     * @return False if the drag solve fails and the batch is rolled back.
+     */
+    bool updateEllipses(const std::vector<Utils::EllipseUpdateDescriptor>& descriptors);
+
+    /**
      * @brief Update circle center and/or radius.
      * @param descriptor CircleUpdateDescriptor with new values.
      * @throws std::runtime_error if circle not found.

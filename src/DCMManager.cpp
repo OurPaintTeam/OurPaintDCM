@@ -40,6 +40,17 @@ bool DCMManager::updateLines(const std::vector<Utils::LineUpdateDescriptor>& des
     return _impl->geometry.updateLines(descriptors);
 }
 
+bool DCMManager::updateEllipse(const Utils::EllipseUpdateDescriptor& descriptor) {
+    return updateFigure(Utils::FigureUpdateDescriptor::ellipse(descriptor));
+}
+
+bool DCMManager::updateEllipses(const std::vector<Utils::EllipseUpdateDescriptor>& descriptors) {
+    std::vector<Utils::FigureUpdateDescriptor> updates;
+    updates.reserve(descriptors.size());
+    for (const auto& d : descriptors) updates.push_back(Utils::FigureUpdateDescriptor::ellipse(d));
+    return updateFigures(updates);
+}
+
 bool DCMManager::updateCircle(const Utils::CircleUpdateDescriptor& descriptor) {
     return _impl->geometry.updateCircle(descriptor);
 }

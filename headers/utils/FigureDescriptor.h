@@ -368,6 +368,15 @@ struct ArcUpdateDescriptor {
 };
 
 /**
+ * @brief Descriptor for updating ellipse semiaxes, rotation and center.
+ */
+struct EllipseUpdateDescriptor {
+    ID ellipseId;
+    std::optional<double> newRadiusX, newRadiusY, newAngle;
+    std::optional<double> newCenterX, newCenterY;
+};
+
+/**
  * @brief Unified descriptor for updating any supported figure.
  */
 struct FigureUpdateDescriptor {
@@ -377,6 +386,7 @@ struct FigureUpdateDescriptor {
     std::optional<double> x;
     std::optional<double> y;
     std::optional<double> radius;
+    std::optional<double> radiusX, radiusY, angle;
 
     FigureUpdateDescriptor(ID id, FigureType figureType)
         : figureId(id), type(figureType) {}
@@ -411,6 +421,25 @@ struct FigureUpdateDescriptor {
     static FigureUpdateDescriptor circleRadius(ID id, double r) {
         FigureUpdateDescriptor d{id, FigureType::ET_CIRCLE};
         d.radius = r;
+        return d;
+    }
+
+    static FigureUpdateDescriptor ellipse(const EllipseUpdateDescriptor& update) {
+        FigureUpdateDescriptor d{update.ellipseId, FigureType::ET_ELLIPSE};
+        d.x = update.newCenterX;
+        d.y = update.newCenterY;
+        d.radiusX = update.newRadiusX;
+        d.radiusY = update.newRadiusY;
+        d.angle = update.newAngle;
+        return d;
+    }
+
+    static FigureUpdateDescriptor ellipse(ID id, double cx, double cy, double rx, double ry, double radians = 0) {
+        FigureUpdateDescriptor d{id, FigureType::ET_ELLIPSE};
+        d.coords = {cx, cy};
+        d.radiusX = rx;
+        d.radiusY = ry;
+        d.angle = radians;
         return d;
     }
 

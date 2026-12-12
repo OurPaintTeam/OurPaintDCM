@@ -16,7 +16,7 @@ struct DCMManager::Impl {
         explicit Geometry(Impl& document) : doc(document) {}
         struct FixedGeometry {
             std::unordered_set<Utils::ID> pointIds;
-            std::unordered_set<Utils::ID> circleIds;
+            std::unordered_set<Utils::ID> fixedShapes;
         };
         struct BatchUpdateContext {
             std::unordered_map<ComponentID, std::unordered_set<double*>>   lockedVarsByComponent;
