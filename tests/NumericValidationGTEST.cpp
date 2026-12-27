@@ -128,8 +128,7 @@ TEST(NumericValidationTest, ConstraintParametersAreCheckedOnAddAndUpdate) {
     const auto otherLine = manager.addFigure(FigureDescriptor::line(0, 1, 3, 5));
     const auto circle = manager.addFigure(FigureDescriptor::circle(0, 1, 2));
     const auto before = manager.getAllFigures();
-    for (auto descriptor : {RequirementDescriptor::pointLineDist(point, line, 1),
-                            RequirementDescriptor::pointPointDist(point, second, 5),
+    for (auto descriptor : {RequirementDescriptor::pointPointDist(point, second, 5),
                             RequirementDescriptor::lineCircleDist(line, circle, 1),
                             RequirementDescriptor::lineLineAngle(line, otherLine, 1)}) {
         const auto requirement = manager.addRequirement(descriptor);
@@ -163,6 +162,52 @@ TEST(NumericValidationTest, ConstraintParametersAreCheckedOnAddAndUpdate) {
         EXPECT_TRUE(RequirementDescriptor::pointPointDist(point, second, distance).validate());
     }
     expectSameFigures(manager, before);
+}
+
+TEST(NumericValidationTest, PointLineDistanceAcceptsSignedValuesOnAddAndUpdate) {
+    for (const auto solver : {SolverType::LEVENBERG_MARQUARDT, SolverType::DOGLEG,
+                              SolverType::GAUSS_NEWTON, SolverType::NEWTON}) {
+        for (const auto mode : {SolveMode::GLOBAL, SolveMode::DRAG}) {
+            for (const double sign : {-1.0, 1.0}) {
+                SCOPED_TRACE(static_cast<int>(solver));
+                SCOPED_TRACE(static_cast<int>(mode));
+                SCOPED_TRACE(sign);
+                DCMManager manager;
+                manager.setSolver(solver);
+                manager.setSolveMode(mode);
+                const auto line = manager.addFigure(sign == -1.0 ? FigureDescriptor::line(0, 0, 10, 0)
+                                                                : FigureDescriptor::line(10, 0, 0, 0));
+                const auto point = manager.addFigure(FigureDescriptor::point(5, -2 * sign));
+                manager.addRequirement(RequirementDescriptor::fixLine(line));
+                const auto fixed = manager.getFigure(line)->coords;
+                const auto distance = manager.addRequirement(RequirementDescriptor::pointLineDist(point, line, -2));
+                ASSERT_TRUE(manager.solve());
+                EXPECT_NEAR(*manager.getFigure(point)->y, -2 * sign, 1e-6);
+                for (const double value : {-3.0, 2.0, 0.0, -1.0}) {
+                    manager.updateRequirementParam(distance, value);
+                    ASSERT_TRUE(manager.solve());
+                    EXPECT_NEAR(*manager.getFigure(point)->x, 5, 1e-6);
+                    EXPECT_NEAR(*manager.getFigure(point)->y, value * sign, 1e-6);
+                    EXPECT_EQ(manager.getFigure(line)->coords, fixed);
+                    EXPECT_DOUBLE_EQ(*manager.getRequirement(distance)->param, value);
+                }
+                const auto before = manager.getAllFigures();
+                const auto count = manager.requirementCount();
+                for (const double invalid : invalidNumbers) {
+                    EXPECT_THROW(manager.addRequirement(RequirementDescriptor::pointLineDist(point, line, invalid)),
+                                 std::invalid_argument);
+                    EXPECT_THROW(manager.updateRequirementParam(distance, invalid), std::invalid_argument);
+                    EXPECT_EQ(manager.requirementCount(), count);
+                    EXPECT_DOUBLE_EQ(*manager.getRequirement(distance)->param, -1.0);
+                }
+                auto missing = RequirementDescriptor::pointLineDist(point, line, -1);
+                missing.param.reset();
+                EXPECT_THROW(manager.addRequirement(missing), std::invalid_argument);
+                EXPECT_EQ(manager.requirementCount(), count);
+                expectSameFigures(manager, before);
+            }
+        }
+    }
 }
 
 TEST(NumericValidationTest, StorageRejectsInvalidNumbersWithoutConsumingIdsOrCreatingNestedPoints) {
