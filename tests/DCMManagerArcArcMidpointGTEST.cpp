@@ -83,3 +83,56 @@ TEST(DCMManagerArcArcMidpoint, RejectsWrongTypesParametersAndIncompatibleFixedAr
         EXPECT_THROW(descriptor.validate(), std::invalid_argument);
     }
 }
+
+TEST(DCMManagerArcArcMidpoint, LargeOpeningEditDoesNotThrowAndSmallerEditsRecover) {
+    for (const auto solver : {SolverType::LEVENBERG_MARQUARDT, SolverType::DOGLEG,
+                              SolverType::GAUSS_NEWTON, SolverType::NEWTON}) {
+        for (const auto mode : {SolveMode::GLOBAL, SolveMode::DRAG}) {
+            SCOPED_TRACE(::testing::Message() << "solver=" << static_cast<int>(solver)
+                                              << " mode=" << static_cast<int>(mode));
+            DCMManager m;
+            m.setSolver(solver);
+            m.setSolveMode(mode);
+            const double t = -0.8, u = t + 1.1, sweep = 4.7;
+            const double qx = 2 + 2*std::cos(t) - std::cos(u), qy = 3 + 2*std::sin(t) - std::sin(u);
+            const auto point = [&](double x, double y) { return m.addFigure(FigureDescriptor::point(x, y)); };
+            const auto p = point(2, 3), q = point(qx, qy);
+            const auto a = point(2 + 2*std::cos(t-0.7), 3 + 2*std::sin(t-0.7));
+            const auto b = point(2 + 2*std::cos(t+0.7), 3 + 2*std::sin(t+0.7));
+            const auto c = point(qx + std::cos(u-sweep/2), qy + std::sin(u-sweep/2));
+            const auto d = point(qx + std::cos(u+sweep/2), qy + std::sin(u+sweep/2));
+            const auto first = m.addFigure(FigureDescriptor::arc(a, b, p));
+            const auto second = m.addFigure(FigureDescriptor::arc(c, d, q));
+            m.addRequirement(RequirementDescriptor::fixArc(first));
+            m.addRequirement(RequirementDescriptor::fixPoint(q));
+            m.addRequirement(RequirementDescriptor::arcArcMidpoint(first, second));
+            const auto angle = m.addRequirement(RequirementDescriptor::arcAngle(second, sweep));
+            const auto fixed = m.getFigure(first)->coords, center = m.getFigure(q)->coords;
+            const auto component = m.getComponentForFigure(c);
+            auto expectGeometry = [&](double target) {
+                const auto arc = m.getFigure(second)->coords;
+                EXPECT_NEAR(arc[0], qx + std::cos(u-target/2), 2e-6);
+                EXPECT_NEAR(arc[1], qy + std::sin(u-target/2), 2e-6);
+                EXPECT_NEAR(arc[2], qx + std::cos(u+target/2), 2e-6);
+                EXPECT_NEAR(arc[3], qy + std::sin(u+target/2), 2e-6);
+            };
+            m.updateRequirementParam(angle, 0.8);
+            bool solved = false;
+            ASSERT_NO_THROW(solved = m.solve(component));
+            EXPECT_EQ(m.getFigure(first)->coords, fixed);
+            EXPECT_EQ(m.getFigure(q)->coords, center);
+            if (solved) {
+                expectGeometry(0.8);
+            } else {
+                // Continue from the valid partial iterate; no snapshot reset.
+                for (double target : {4.0, 3.4, 2.8, 2.2, 1.6, 1.0, 0.8}) {
+                    m.updateRequirementParam(angle, target);
+                    ASSERT_TRUE(m.solve(component));
+                    expectGeometry(target);
+                    EXPECT_EQ(m.getFigure(first)->coords, fixed);
+                    EXPECT_EQ(m.getFigure(q)->coords, center);
+                }
+            }
+        }
+    }
+}
