@@ -59,6 +59,38 @@ TEST(DCMManagerStationarySolveTest, ExactWrongDirectionsSolveWithEitherLineFixed
     }
 }
 
+TEST(DCMManagerStationarySolveTest, AnchoredParallelSegmentsReachRequestedAngleWithEverySolver) {
+    const double pi = std::acos(-1.0);
+    for (const auto solver : {SolverType::LEVENBERG_MARQUARDT, SolverType::DOGLEG,
+                              SolverType::GAUSS_NEWTON, SolverType::NEWTON}) {
+        for (const auto mode : {SolveMode::GLOBAL, SolveMode::DRAG}) {
+            for (const bool perpendicular : {true, false}) {
+                SCOPED_TRACE(::testing::Message() << static_cast<int>(solver) << '/' << static_cast<int>(mode)
+                                                  << " perpendicular=" << perpendicular);
+                DCMManager m;
+                m.setSolver(solver);
+                m.setSolveMode(mode);
+                const auto base = m.addFigure(FigureDescriptor::line(0, 0, 5, 0));
+                const auto line = m.addFigure(FigureDescriptor::line(0, 3, 2, 3));
+                const auto ends = m.getFigure(line)->pointIds;
+                m.addRequirement(RequirementDescriptor::fixLine(base));
+                m.addRequirement(RequirementDescriptor::fixPoint(ends[0]));
+                m.addRequirement(RequirementDescriptor::pointPointDist(ends[0], ends[1], 2));
+                m.addRequirement(perpendicular ? RequirementDescriptor::lineLinePerpendicular(base, line)
+                                               : RequirementDescriptor::lineLineAngle(base, line, pi/3));
+                EXPECT_TRUE(m.solve(m.getComponentForFigure(line)));
+                const auto coords = m.getFigure(line)->coords;
+                EXPECT_EQ(m.getFigure(base)->coords, (std::vector<double>{0, 0, 5, 0}));
+                EXPECT_DOUBLE_EQ(coords[0], 0);
+                EXPECT_DOUBLE_EQ(coords[1], 3);
+                const double length = std::hypot(coords[2] - coords[0], coords[3] - coords[1]);
+                EXPECT_NEAR(length, 2.0, 1e-6);
+                EXPECT_NEAR((coords[2] - coords[0])/length, perpendicular ? 0.0 : 0.5, 1e-6);
+            }
+        }
+    }
+}
+
 TEST(DCMManagerStationarySolveTest, AnglesSolveFromExactlyParallelAndAntiparallelLines) {
     const double pi = std::acos(-1.0);
     for (const auto mode : {SolveMode::GLOBAL, SolveMode::LOCAL, SolveMode::DRAG}) {
