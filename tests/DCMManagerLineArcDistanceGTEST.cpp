@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <limits>
+#include <numbers>
 
 using namespace OurPaintDCM;
 using namespace OurPaintDCM::Utils;
@@ -177,4 +178,54 @@ TEST(DCMManagerLineArcDistance, FactoryAndSystemBindTheDerivedRadius) {
     EXPECT_DOUBLE_EQ(system.getFunctions()[0]->mathematical()->evaluate(), -4);
     geometry->p1->x() = 3; geometry->p1->y() = 4;
     EXPECT_DOUBLE_EQ(system.getFunctions()[0]->mathematical()->evaluate(), 1);
+}
+
+TEST(DCMManagerLineArcDistance, RankDeficientClearanceEditDoesNotThrow) {
+    for (auto solver : {SolverType::LEVENBERG_MARQUARDT, SolverType::DOGLEG,
+                        SolverType::GAUSS_NEWTON, SolverType::NEWTON}) {
+        for (auto mode : {SolveMode::GLOBAL, SolveMode::DRAG}) {
+            SCOPED_TRACE(static_cast<int>(solver));
+            SCOPED_TRACE(static_cast<int>(mode));
+            DCMManager m;
+            m.setSolver(solver);
+            m.setSolveMode(mode);
+            const double t = -0.8;
+            const auto point = [&](double x, double y) {
+                return m.addFigure(FigureDescriptor::point(2 + (x*std::cos(t)-y*std::sin(t)),
+                                                          3 + (x*std::sin(t)+y*std::cos(t))));
+            };
+            const auto p = point(0, 0), q = point(-4, 0);
+            const auto line = m.addFigure(FigureDescriptor::line(q, p));
+            const auto c = point(2, 2), a = point(2.6, 2), b = point(2, 2.6);
+            const auto arc = m.addFigure(FigureDescriptor::arc(a, b, c));
+            m.addRequirement(RequirementDescriptor::fixLine(line));
+            m.addRequirement(RequirementDescriptor::arcRadius(arc, 0.6));
+            m.addRequirement(RequirementDescriptor::arcAngle(arc, std::numbers::pi / 2));
+            const auto id = m.addRequirement(RequirementDescriptor::lineArcDist(line, arc, std::hypot(2.0, 2.0) - 0.6));
+            const auto fixed = m.getFigure(line)->coords;
+            m.updateRequirementParam(id, 0.4);
+            ASSERT_TRUE(m.solve(m.getComponentForFigure(c)));
+            ASSERT_NEAR(gap(m, line, arc), 0.4, 1e-6);
+            const auto before = m.getFigure(arc)->coords;
+            m.updateRequirementParam(id, 1.4);
+            bool solved = false;
+            EXPECT_NO_THROW(solved = m.solve(m.getComponentForFigure(c)));
+            EXPECT_EQ(m.getFigure(line)->coords, fixed);
+            EXPECT_EQ(m.getSolver(), solver);
+            const auto after = m.getFigure(arc)->coords;
+            if (solved) {
+                EXPECT_NEAR(gap(m, line, arc), 1.4, 1e-6);
+                EXPECT_NEAR(std::hypot(after[0]-after[4], after[1]-after[5]), 0.6, 1e-6);
+                const double ax = after[0]-after[4], ay = after[1]-after[5];
+                const double bx = after[2]-after[4], by = after[3]-after[5];
+                EXPECT_NEAR(std::atan2(ax*by-ay*bx, ax*bx+ay*by), std::numbers::pi / 2, 1e-6);
+            } else {
+                EXPECT_EQ(after, before);
+            }
+            m.updateRequirementParam(id, 0.4);
+            EXPECT_TRUE(m.solve(m.getComponentForFigure(c)));
+            EXPECT_NEAR(gap(m, line, arc), 0.4, 1e-6);
+            EXPECT_EQ(m.getFigure(line)->coords, fixed);
+        }
+    }
 }
