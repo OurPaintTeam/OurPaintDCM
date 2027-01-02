@@ -49,3 +49,44 @@ TEST(DCMManagerHorizontalDistance, ZeroProjectionAliasesAndInvalidInput) {
     m.addRequirement(RequirementDescriptor::pointOnPoint(a, p));
     EXPECT_FALSE(m.solve());
 }
+
+TEST(DCMManagerHorizontalDistance, ZeroProjectionCanBeEditedByEverySolver) {
+    for (auto solver : {SolverType::LEVENBERG_MARQUARDT, SolverType::DOGLEG,
+                        SolverType::GAUSS_NEWTON, SolverType::NEWTON}) {
+        for (auto mode : {SolveMode::GLOBAL, SolveMode::DRAG}) {
+            for (bool reversed : {false, true}) {
+                SCOPED_TRACE(static_cast<int>(solver));
+                SCOPED_TRACE(static_cast<int>(mode));
+                SCOPED_TRACE(reversed);
+                DCMManager m;
+                m.setSolver(solver);
+                m.setSolveMode(mode);
+                const auto a = m.addFigure(FigureDescriptor::point(1, 2));
+                const auto p = m.addFigure(FigureDescriptor::point(1, 7));
+                m.addRequirement(RequirementDescriptor::fixPoint(a));
+                const auto distance = m.addRequirement(RequirementDescriptor::pointPointHorizontalDist(
+                    reversed ? p : a, reversed ? a : p, 2));
+                for (double value : {2.0, 0.0, 3.0, 1.0, 0.0}) {
+                    m.updateRequirementParam(distance, value);
+                    ASSERT_TRUE(m.solve());
+                    EXPECT_DOUBLE_EQ(*m.getFigure(a)->x, 1);
+                    EXPECT_DOUBLE_EQ(*m.getFigure(a)->y, 2);
+                    EXPECT_NEAR(std::abs(*m.getFigure(p)->x - 1), value, 1e-6);
+                    EXPECT_DOUBLE_EQ(*m.getFigure(p)->y, 7);
+                    EXPECT_EQ(m.getRequirementSystem().diagnoseDetailed().degreesOfFreedom, 1u);
+                }
+                m.addRequirement(RequirementDescriptor::fixPoint(p));
+                const auto beforeA = m.getFigure(a)->coords;
+                const auto beforeP = m.getFigure(p)->coords;
+                m.updateRequirementParam(distance, 2);
+                EXPECT_FALSE(m.solve());
+                EXPECT_EQ(m.getFigure(a)->coords, beforeA);
+                EXPECT_EQ(m.getFigure(p)->coords, beforeP);
+                m.updateRequirementParam(distance, 0);
+                EXPECT_TRUE(m.solve());
+                EXPECT_EQ(m.getFigure(a)->coords, beforeA);
+                EXPECT_EQ(m.getFigure(p)->coords, beforeP);
+            }
+        }
+    }
+}
